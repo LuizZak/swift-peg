@@ -112,9 +112,9 @@ class FixtureTestRunner {
         grammarFileUrls: [URL]
     ) throws -> [FixtureTestsFile] {
 
+        /*
         var result: [FixtureTestsFile] = []
 
-        /*
         for grammarFileUrl in grammarFileUrls {
             let file = try self.collectFixtures(grammarFileUrl: grammarFileUrl)
             result.append(file)
@@ -122,19 +122,21 @@ class FixtureTestRunner {
         // */
 
         //*
-        var _error: Swift.Error?
+
+        let result = ConcurrentValue<[FixtureTestsFile]>(wrappedValue: [])
+        let error = ConcurrentValue<Swift.Error?>(wrappedValue: nil)
         let queue = OperationQueue()
 
         for grammarFileUrl in grammarFileUrls {
             queue.addOperation {
                 do {
-                    let file = try self.collectFixtures(grammarFileUrl: grammarFileUrl)
-                    queue.addBarrierBlock {
-                        result.append(file)
+                    let file = try Self.collectFixtures(grammarFileUrl: grammarFileUrl)
+                    result.modifyingValue { value in
+                        value.append(file)
                     }
-                } catch {
-                    queue.addBarrierBlock {
-                        _error = _error ?? error
+                } catch let e {
+                    _=error.modifyingValue { error in
+                        error ?? e
                     }
                 }
             }
@@ -142,22 +144,22 @@ class FixtureTestRunner {
 
         queue.waitUntilAllOperationsAreFinished()
 
-        if let _error {
-            throw _error
+        if let error = error.wrappedValue {
+            throw error
         }
         // */
 
-        return result
+        return result.wrappedValue
     }
 
     /// Collects all recognized test fixtures from a given grammar file URL.
-    func collectFixtures(
+    static func collectFixtures(
         grammarFileUrl: URL
     ) throws -> FixtureTestsFile {
         let source = try String(contentsOf: grammarFileUrl)
-        let grammar = try parse(source: source)
+        let grammar = try Self.parse(source: source)
 
-        let fixtures = try collectFixtures(
+        let fixtures = try Self.collectFixtures(
             from: grammar,
             grammarFileUrl: grammarFileUrl
         )
@@ -191,7 +193,7 @@ class FixtureTestRunner {
 
     /// Returns `grammar` or attempts to parse a `@grammar` meta-property, returning
     /// the result of the parsing then.
-    func resolveGrammar(
+    static func resolveGrammar(
         _ grammar: SwiftPEGGrammar.Grammar,
         url: URL
     ) throws -> (SwiftPEGGrammar.Grammar, LineDiagnosticTarget) {
@@ -199,14 +201,14 @@ class FixtureTestRunner {
             let grammarProp = grammar.test_metaProperty(named: Self.grammarProp),
             let value = grammarProp.values.first?.test_valueString
         {
-            let parsed = try parse(source: value)
-            return (parsed, GrammarLineContext.grammarMetaProperty(self, url, grammarProp))
+            let parsed = try Self.parse(source: value)
+            return (parsed, GrammarLineContext.grammarMetaProperty(url, grammarProp))
         }
 
-        return (grammar, GrammarLineContext.grammar(self, url))
+        return (grammar, GrammarLineContext.grammar(url))
     }
 
-    func parse(source: String) throws -> SwiftPEGGrammar.Grammar {
+    static func parse(source: String) throws -> SwiftPEGGrammar.Grammar {
         let tokenizer = GrammarRawTokenizer(source: source)
         let parser = GrammarParser(raw: tokenizer)
 
@@ -256,7 +258,6 @@ class FixtureTestRunner {
     }
 
     func recordFailure(_ message: String, file: String, line: Int, expected: Bool) {
-        //tester.recordFailure(withDescription: message, inFile: file, atLine: line, expected: expected)
         Issue.record(
             Comment(stringLiteral: message),
             sourceLocation: .init(
@@ -283,20 +284,20 @@ class FixtureTestRunner {
     /// Wraps a grammar or grammar's meta property so diagnostic messages can
     /// be pinpointed to the correct file/line during tests.
     enum GrammarLineContext: LineDiagnosticTarget {
-        case grammar(FixtureTestRunner, URL)
-        case grammarMetaProperty(FixtureTestRunner, URL, SwiftPEGGrammar.Meta)
+        case grammar(URL)
+        case grammarMetaProperty(URL, SwiftPEGGrammar.Meta)
 
         var fileUrl: URL {
             switch self {
-            case .grammar(_, let url),
-                .grammarMetaProperty(_, let url, _):
+            case .grammar(let url),
+                .grammarMetaProperty(let url, _):
                 return url
             }
         }
 
         func diagnoseError(message: String, line: Int) {
             switch self {
-            case .grammar(_, let url):
+            case .grammar(let url):
                 Issue.record(
                     Comment(stringLiteral: message),
                     sourceLocation: .init(
@@ -307,7 +308,7 @@ class FixtureTestRunner {
                     )
                 )
 
-            case .grammarMetaProperty(_, let url, let meta):
+            case .grammarMetaProperty(let url, let meta):
                 let lineOffset =
                     if let location = meta.location as? FileSourceLocation {
                         location.line

@@ -5,20 +5,20 @@ import Foundation
 extension FixtureTestRunner {
     /// Collects all recognized test fixtures from a given grammar object, parsed
     /// from a given file URL.
-    func collectFixtures(
+    static func collectFixtures(
         from grammar: SwiftPEGGrammar.Grammar,
         grammarFileUrl: URL
     ) throws -> [FixtureTest] {
         // Figure out if the test grammar is the file itself or if a provided
         // grammar source should be used, instead.
-        let (grammarToTest, diagnostics) = try resolveGrammar(
+        let (grammarToTest, diagnostics) = try Self.resolveGrammar(
             grammar,
             url: grammarFileUrl
         )
         var fixtures: [FixtureTest] = []
 
         if
-            let test = expectedParserTest(
+            let test = Self.expectedParserTest(
                 file: grammar,
                 grammarToTest: grammarToTest,
                 diagnosticTarget: diagnostics
@@ -27,7 +27,7 @@ extension FixtureTestRunner {
             fixtures.append(test)
         }
         if
-            let test = expectedTokenTypeTest(
+            let test = Self.expectedTokenTypeTest(
                 file: grammar,
                 grammarToTest: grammarToTest,
                 diagnosticTarget: diagnostics
@@ -45,7 +45,7 @@ extension FixtureTestRunner {
     ///
     /// If `file` has no `@expectedParser` meta-property, `nil` is returned,
     /// instead.
-    func expectedParserTest(
+    static func expectedParserTest(
         file: SwiftPEGGrammar.Grammar,
         grammarToTest: SwiftPEGGrammar.Grammar,
         diagnosticTarget: any LineDiagnosticTarget
@@ -59,7 +59,6 @@ extension FixtureTestRunner {
         }
 
         let target = GrammarLineContext.grammarMetaProperty(
-            self,
             diagnosticTarget.fileUrl,
             expectedParserProp
         )
@@ -88,7 +87,7 @@ extension FixtureTestRunner {
     ///
     /// If `file` has no `@expectedTokenType` meta-property, `nil` is returned,
     /// instead.
-    func expectedTokenTypeTest(
+    static func expectedTokenTypeTest(
         file: SwiftPEGGrammar.Grammar,
         grammarToTest: SwiftPEGGrammar.Grammar,
         diagnosticTarget: any LineDiagnosticTarget
@@ -102,7 +101,6 @@ extension FixtureTestRunner {
         }
 
         let target = GrammarLineContext.grammarMetaProperty(
-            self,
             diagnosticTarget.fileUrl,
             expectedTokenTypeProp
         )
