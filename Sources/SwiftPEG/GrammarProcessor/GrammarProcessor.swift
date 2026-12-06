@@ -445,6 +445,7 @@ public class GrammarProcessor {
         print(item)
     }
 
+    // TODO: Change the node references to a proper Sendable structure that can cross thread barriers
     /// An error that can be raised by `GrammarProcessor` during grammar analysis and parser
     /// generation.
     public enum GrammarProcessorError: Error, CustomStringConvertible, @unchecked Sendable {
