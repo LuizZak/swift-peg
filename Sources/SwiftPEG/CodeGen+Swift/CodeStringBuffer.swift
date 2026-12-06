@@ -393,7 +393,7 @@ public class CodeStringBuffer {
         }
     }
 
-    enum IndentationMode: Hashable {
+    enum IndentationMode: Hashable, Sendable {
         case spaces(Int)
         case tabs(Int)
 
@@ -410,7 +410,7 @@ public class CodeStringBuffer {
 
     /// Specifies a line to prefix to the next non-empty line emitted by the
     /// producer. Used to suffix declarations with comments.
-    public enum PendingPrefix {
+    public enum PendingPrefix: Sendable {
         case lineComment(String)
         case docComment(String)
     }

@@ -1,13 +1,13 @@
 {
-  "originHash" : "93553e3098036d9ed29c7cf16a95017f6f994e2035b6cc60fadd25783e628f84",
+  "originHash" : "228ee590266eca495bffed6c158aec2912cce68311f078d6121bc7d4f08d4366",
   "pins" : [
     {
       "identity" : "console",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LuizZak/Console.git",
       "state" : {
-        "revision" : "9f4946929b7aac54ecc642c3ef15ec4fc05618a0",
-        "version" : "0.14.1"
+        "revision" : "9a6ce066b21f470ad02ac93ddcc3fe2b460e14f5",
+        "version" : "0.15.0"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-argument-parser.git",
       "state" : {
-        "revision" : "0fbc8848e389af3bb55c182bc19ca9d5dc2f255b",
-        "version" : "1.4.0"
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
       }
     },
     {

@@ -1,7 +1,7 @@
 /// Rule dependency graph type that grammar processors produce containing
 /// relationship information between rules in a grammar file that where collected
 /// during processing.
-public struct RuleDependencyGraph {
+public struct RuleDependencyGraph: Sendable {
     /// The type of node (or vertex) in this graph.
     /// Represents names of rules from a grammar file.
     public typealias Node = String
@@ -21,7 +21,7 @@ public struct RuleDependencyGraph {
     }
 
     /// An edge in a rule dependency graph.
-    public struct Edge: Hashable {
+    public struct Edge: Hashable, Sendable {
         public var start: String
         public var end: String
 

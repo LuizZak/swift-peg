@@ -3,7 +3,7 @@ import Console
 import SwiftPEG
 
 /// A collection of test fixtures that came from a single file.
-struct FixtureTestsFile {
+struct FixtureTestsFile: @unchecked Sendable {
     var file: URL
     var grammar: SwiftPEGGrammar.Grammar
     var fixtures: [FixtureTest]

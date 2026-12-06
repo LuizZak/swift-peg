@@ -211,7 +211,7 @@ public class SwiftCodeGen {
     }
 
     /// Describes an error that can be raised during Swift parser code generation.
-    public enum Error: Swift.Error, CustomStringConvertible {
+    public enum Error: Swift.Error, CustomStringConvertible, Sendable {
         /// Issued during token type code generation, indicates that a token
         /// definition was found that has no syntax defined, so a unified token
         /// type cannot be generated.
@@ -257,7 +257,7 @@ public class SwiftCodeGen {
     }
 
     /// Settings that can be specified during parser code generation.
-    public struct ParserGenSettings {
+    public struct ParserGenSettings: Sendable, BitwiseCopyable {
         /// Gets the static default settings configuration.
         public static let `default`: Self = Self(
             omitUnreachable: false,
@@ -332,7 +332,7 @@ public class SwiftCodeGen {
     }
 
     /// Settings that can be specified during token type code generation.
-    public struct TokenTypeGenSettings {
+    public struct TokenTypeGenSettings: Sendable {
         /// Gets the static default settings configuration.
         public static let `default`: Self = Self(
             emitInlinable: false,
@@ -381,7 +381,7 @@ public class SwiftCodeGen {
     }
 
     /// Contains metadata about an auxiliary rule/method.
-    struct AuxiliaryRuleInformation {
+    struct AuxiliaryRuleInformation: Sendable {
         typealias ReturnElement = (label: String?, type: CommonAbstract.SwiftType)
 
         /// The auxiliary rule's name.
@@ -401,7 +401,7 @@ public class SwiftCodeGen {
     }
 
     /// The mode of memoization for a generated method.
-    enum MemoizationMode: Equatable {
+    enum MemoizationMode: Equatable, Sendable, BitwiseCopyable {
         /// No memoization.
         case none
 

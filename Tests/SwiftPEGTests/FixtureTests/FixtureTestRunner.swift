@@ -4,7 +4,7 @@ import Testing
 @testable import SwiftPEG
 
 private let basePath =
-    URL(fileURLWithPath: #file)
+    URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
 
 private let fixturesPath =
@@ -111,18 +111,6 @@ class FixtureTestRunner {
     func collectFixtures(
         grammarFileUrls: [URL]
     ) throws -> [FixtureTestsFile] {
-
-        /*
-        var result: [FixtureTestsFile] = []
-
-        for grammarFileUrl in grammarFileUrls {
-            let file = try self.collectFixtures(grammarFileUrl: grammarFileUrl)
-            result.append(file)
-        }
-        // */
-
-        //*
-
         let result = ConcurrentValue<[FixtureTestsFile]>(wrappedValue: [])
         let error = ConcurrentValue<Swift.Error?>(wrappedValue: nil)
         let queue = OperationQueue()
@@ -131,6 +119,7 @@ class FixtureTestRunner {
             queue.addOperation {
                 do {
                     let file = try Self.collectFixtures(grammarFileUrl: grammarFileUrl)
+
                     result.modifyingValue { value in
                         value.append(file)
                     }
@@ -147,16 +136,15 @@ class FixtureTestRunner {
         if let error = error.wrappedValue {
             throw error
         }
-        // */
 
-        return result.wrappedValue
+        return result.wrappedValue.sorted(by: { $0.file.path < $1.file.path })
     }
 
     /// Collects all recognized test fixtures from a given grammar file URL.
     static func collectFixtures(
         grammarFileUrl: URL
     ) throws -> FixtureTestsFile {
-        let source = try String(contentsOf: grammarFileUrl)
+        let source = try String(contentsOf: grammarFileUrl, encoding: .utf8)
         let grammar = try Self.parse(source: source)
 
         let fixtures = try Self.collectFixtures(
@@ -404,7 +392,7 @@ class FixtureTestRunner {
         ) throws -> String {
 
             let url = basePath.appendingPathComponent(name)
-            return try String(contentsOf: url)
+            return try String(contentsOf: url, encoding: .utf8)
         }
 
         func grammarProcessor(
@@ -413,7 +401,7 @@ class FixtureTestRunner {
             ofGrammar grammar: SwiftPEGGrammar.Grammar
         ) throws -> String {
             let url = basePath.appendingPathComponent(name)
-            return try String(contentsOf: url)
+            return try String(contentsOf: url, encoding: .utf8)
         }
     }
 }

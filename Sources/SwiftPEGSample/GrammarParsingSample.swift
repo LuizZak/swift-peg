@@ -92,6 +92,8 @@ class GrammarParsingSample: ParsableCommand {
     func parse() throws {
         let file = activeGrammarURL()
 
+        var standardError = FileHandle.standardError
+
         if verbose {
             print("Parsing \(file)...")
         }
@@ -222,7 +224,7 @@ extension GrammarParsingSample: GrammarProcessor.Delegate {
 
         let url = resolveRelativeFileName(name)
 
-        return try String(contentsOf: url)
+        return try String(contentsOf: url, encoding: .utf8)
     }
 
     func grammarProcessor(
@@ -233,7 +235,7 @@ extension GrammarParsingSample: GrammarProcessor.Delegate {
 
         let url = resolveRelativeFileName(name)
 
-        return try String(contentsOf: url)
+        return try String(contentsOf: url, encoding: .utf8)
     }
 
     enum Error: Swift.Error {

@@ -8,14 +8,14 @@ import SwiftAST
 public enum CommonAbstract {
     /// A dual String representation that has carries a literal version and a
     /// as-per-source version containing the original escape sequences and quotes.
-    public enum DualString: Hashable, Comparable, ExpressibleByStringLiteral {
+    public enum DualString: Hashable, Comparable, ExpressibleByStringLiteral, Sendable {
         /// A dual string that originated from parsing a SwiftPEG grammar file,
         /// with both the parsed contents and the original string, with quotes,
         /// as found in the source code.
         case fromSource(
             contents: String,
             original: String,
-            location: any (Hashable & Comparable)
+            location: any (Hashable & Comparable & Sendable)
         )
 
         /// A dual string that contains only a raw representation, and was generated
@@ -126,7 +126,7 @@ public enum CommonAbstract {
     ///     ;
     /// ```
     @GeneratedCaseChecks
-    public indirect enum SwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral {
+    public indirect enum SwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
         /// A Swift tuple type
         ///
         /// `'(' swiftTypeList? ')'`
@@ -221,7 +221,7 @@ public enum CommonAbstract {
     ///     | swiftType
     ///     ;
     /// ```
-    public enum TupleTypeElement: Hashable, CustomStringConvertible {
+    public enum TupleTypeElement: Hashable, CustomStringConvertible, Sendable {
         indirect case unlabeled(SwiftType)
         indirect case labeled(label: String, SwiftType)
 
@@ -285,7 +285,7 @@ public enum CommonAbstract {
 
     /// An auxiliary type to `SwiftType` that is used to describe a nominal Swift
     /// type, with optional generic arguments.
-    public struct IdentifierSwiftType: Hashable, CustomStringConvertible {
+    public struct IdentifierSwiftType: Hashable, CustomStringConvertible, Sendable {
         /// The identifier name of the type.
         public var identifier: String
 
@@ -319,7 +319,7 @@ public enum CommonAbstract {
 extension CommonAbstract {
     /// Specifies the mode for a repetition ('*'/'+') that is present in the middle
     /// of an alternative..
-    public enum RepetitionMode {
+    public enum RepetitionMode: Sendable, BitwiseCopyable {
         /// Repeats as long as the production succeeds, without giving up on tokens.
         case standard
 
@@ -360,7 +360,7 @@ extension CommonAbstract {
     ///     | '|'.tokenSyntaxAlt+
     ///     ;
     /// ```
-    public struct TokenSyntax: Equatable, CustomStringConvertible {
+    public struct TokenSyntax: Equatable, CustomStringConvertible, Sendable {
         public var alts: [TokenAlt]
 
         public var description: String {
@@ -490,7 +490,7 @@ extension CommonAbstract {
     ///     | tokenSyntaxItem+ tokenSyntaxExclusion*
     ///     ;
     /// ```
-    public struct TokenAlt: Equatable, CustomStringConvertible {
+    public struct TokenAlt: Equatable, CustomStringConvertible, Sendable {
         public var items: [TokenItem]
         public var trailExclusions: [TokenExclusion]
 
@@ -582,7 +582,7 @@ extension CommonAbstract {
     ///     ;
     /// ```
     @GeneratedCaseChecks(accessLevel: "public")
-    public enum TokenItem: Equatable, CustomStringConvertible {
+    public enum TokenItem: Equatable, CustomStringConvertible, Sendable {
         /// `'(' '|'.tokenSyntaxAtom+ ')' '*'`
         case zeroOrMore([TokenAtom])
 
@@ -769,7 +769,7 @@ extension CommonAbstract {
     ///     | tokenSyntaxExclusion* tokenSyntaxTerminal
     ///     ;
     /// ```
-    public struct TokenAtom: Equatable, CustomStringConvertible {
+    public struct TokenAtom: Equatable, CustomStringConvertible, Sendable {
         // TODO: Rework exclusion to be at the terminal level; exclusions don't make sense for some terminals like string literals
 
         /// A set of patterns to not match against.
@@ -886,7 +886,7 @@ extension CommonAbstract {
     ///     ;
     /// ```
     @GeneratedCaseChecks(accessLevel: "public")
-    public enum TokenExclusion: Hashable, CustomStringConvertible {
+    public enum TokenExclusion: Hashable, CustomStringConvertible, Sendable {
         case literal(DualString)
         case identifier(String)
         case rangeLiteral(DualString, DualString)
@@ -978,7 +978,7 @@ extension CommonAbstract {
     ///     | '.'
     ///     ;
     /// ```
-    public enum TokenTerminal: Equatable, CustomStringConvertible {
+    public enum TokenTerminal: Equatable, CustomStringConvertible, Sendable {
         /// `IDENTIFIER action`
         case characterPredicate(String, String)
 

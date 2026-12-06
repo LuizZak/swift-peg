@@ -206,7 +206,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
 
     /// A marker created by `Tokenizer.mark()`. Can be used to later restore the
     /// token stream to a previous location.
-    public struct Mark: Hashable, Comparable {
+    public struct Mark: Hashable, Comparable, Sendable, BitwiseCopyable {
         @usableFromInline
         var index: Int
 

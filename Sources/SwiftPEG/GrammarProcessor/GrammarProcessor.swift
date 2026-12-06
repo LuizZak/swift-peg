@@ -447,7 +447,7 @@ public class GrammarProcessor {
 
     /// An error that can be raised by `GrammarProcessor` during grammar analysis and parser
     /// generation.
-    public enum GrammarProcessorError: Error, CustomStringConvertible {
+    public enum GrammarProcessorError: Error, CustomStringConvertible, @unchecked Sendable {
         // MARK: - Grammar file errors
 
         /// Rules found sharing the same name.

@@ -5,7 +5,7 @@ public enum InternalGrammar {
     ///     | rules
     ///     ;
     /// ```
-    public struct Grammar {
+    public struct Grammar: Sendable {
         public var metas: [MetaProperty] = []
         public var rules: [Rule]
 
@@ -37,7 +37,7 @@ public enum InternalGrammar {
     ///     | "@" name=IDENT values=metaValue* ';'
     ///     ;
     /// ```
-    public struct MetaProperty: Hashable {
+    public struct MetaProperty: Hashable, Sendable {
         public var name: String
         public var values: [Value] = []
 
@@ -67,7 +67,7 @@ public enum InternalGrammar {
             )
         }
 
-        public enum Value: Hashable {
+        public enum Value: Hashable, Sendable {
             /// `IDENT`
             case identifier(String)
 
@@ -98,7 +98,7 @@ public enum InternalGrammar {
     ///     | ruleName ruleParameters? ":" action? failAction? '|'? alts ';'
     ///     ;
     /// ```
-    public struct Rule: Hashable {
+    public struct Rule: Hashable, Sendable {
         public var name: String
         public var ruleParameters: [RuleParameter]?
         public var type: CommonAbstract.SwiftType?
@@ -181,7 +181,7 @@ public enum InternalGrammar {
     ///     | IDENTIFIER ':' swiftType
     ///     ;
     /// ```
-    public struct RuleParameter: Hashable, CustomStringConvertible {
+    public struct RuleParameter: Hashable, CustomStringConvertible, Sendable {
         public var name: String
         public var type: CommonAbstract.SwiftType
 
@@ -208,7 +208,7 @@ public enum InternalGrammar {
     }
 
     /// `altLabel? namedItems action? failAction?`
-    public struct Alt: Hashable, CustomStringConvertible {
+    public struct Alt: Hashable, CustomStringConvertible, Sendable {
         public var label: String?
         public var namedItems: [NamedItem]
         public var action: Action? = nil
@@ -326,7 +326,7 @@ public enum InternalGrammar {
     }
 
     /// `actionAttribute* '{' balancedTokens '}'`
-    public struct Action: Hashable, CustomStringConvertible {
+    public struct Action: Hashable, CustomStringConvertible, Sendable {
         public var attributes: [ActionAttribute]
         public var string: String
 
@@ -357,7 +357,7 @@ public enum InternalGrammar {
         }
     }
 
-    public struct ActionAttribute: Hashable, CustomStringConvertible {
+    public struct ActionAttribute: Hashable, CustomStringConvertible, Sendable {
         public var name: String
 
         public var description: String {
@@ -382,7 +382,7 @@ public enum InternalGrammar {
     }
 
     @GeneratedCaseChecks
-    public enum NamedItem: Hashable, CustomStringConvertible {
+    public enum NamedItem: Hashable, CustomStringConvertible, Sendable {
         /// `name=IDENT? item ('[' swiftType ']')?`
         case item(name: String? = nil, Item, type: CommonAbstract.SwiftType? = nil)
         /// ```
@@ -514,7 +514,7 @@ public enum InternalGrammar {
     }
 
     @GeneratedCaseChecks
-    public enum Item: Hashable, CustomStringConvertible {
+    public enum Item: Hashable, CustomStringConvertible, Sendable {
         /// `'[' alts ']'`
         case optionalItems([Alt])
         /// `atom '?'`
@@ -773,7 +773,7 @@ public enum InternalGrammar {
         }
     }
 
-    public indirect enum Lookahead: Hashable, CustomStringConvertible {
+    public indirect enum Lookahead: Hashable, CustomStringConvertible, Sendable {
         /// `'!' atom`
         case negative(Atom)
         /// `'&' atom`
@@ -889,7 +889,7 @@ public enum InternalGrammar {
     ///     | string
     ///     ;
     /// ```
-    public indirect enum Atom: Hashable, CustomStringConvertible {
+    public indirect enum Atom: Hashable, CustomStringConvertible, Sendable {
         /// `'(' alts ')'`
         @GeneratedIsCase(accessLevel: "public")
         case group([Alt])
@@ -1028,7 +1028,7 @@ public enum InternalGrammar {
     ///     | IDENTIFIER ':' action
     ///     ;
     /// ```
-    public struct AtomParameter: Hashable, CustomStringConvertible {
+    public struct AtomParameter: Hashable, CustomStringConvertible, Sendable {
         public var label: String
         public var action: Action
 
@@ -1068,7 +1068,7 @@ public enum InternalGrammar {
     ///     | '%'
     ///     ;
     /// ```
-    public struct TokenDefinition: Equatable, CustomStringConvertible {
+    public struct TokenDefinition: Equatable, CustomStringConvertible, Sendable {
         public var name: String
 
         /// Whether this token is a fragment, or a part of another token's syntax
@@ -1163,7 +1163,7 @@ public enum InternalGrammar {
     ///     | '@' IDENTIFIER name=IDENTIFIER? ';'
     ///     ;
     /// ```
-    public struct TokenChannel: Equatable, CustomStringConvertible {
+    public struct TokenChannel: Equatable, CustomStringConvertible, Sendable {
         public var name: String?
         public var target: Target?
 
@@ -1187,7 +1187,7 @@ public enum InternalGrammar {
             )
         }
 
-        public enum Target: Equatable, CustomStringConvertible {
+        public enum Target: Equatable, CustomStringConvertible, Sendable {
             case skip
             case regular
 

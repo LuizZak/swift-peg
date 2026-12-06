@@ -3,7 +3,7 @@
 /// Raw tokens contain structural information of a token but lack location
 /// information, and can be created and used as a currency between the parser
 /// and tokenizer.
-public protocol RawTokenType: Hashable {
+public protocol RawTokenType: Hashable, Sendable {
     /// A token kind that can be used to check the type of a token without
     /// knowing about its structural details, like its string contents.
     associatedtype TokenKind: TokenKindType
@@ -34,5 +34,5 @@ public protocol RawTokenType: Hashable {
 }
 
 /// Specifies a kind of a token.
-public protocol TokenKindType: Hashable, CustomStringConvertible {
+public protocol TokenKindType: Hashable, CustomStringConvertible, Sendable {
 }

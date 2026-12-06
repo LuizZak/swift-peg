@@ -1,6 +1,6 @@
 // HEADS UP! This is a generated file
 
-public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
+public struct GrammarParserToken: RawTokenType, CustomStringConvertible, Sendable {
     public var kind: TokenKind
 
     public var string: Substring
@@ -178,7 +178,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
         return nil
     }
 
-    public enum TokenKind: TokenKindType {
+    public enum TokenKind: TokenKindType, Sendable, BitwiseCopyable {
         /// `(" " | "\t" | "\n" | "\r")+`
         case whitespace
 

@@ -36,7 +36,7 @@ class GrammarLoader {
 
     /// Loads a raw grammar file at a given URL.
     func loadRawGrammarFile(_ url: URL) throws -> SwiftPEGGrammar.Grammar {
-        let source = try String(contentsOf: url)
+        let source = try String(contentsOf: url, encoding: .utf8)
         let rawTokenizer = GrammarRawTokenizer(source: source)
         let parser = GrammarParser(raw: rawTokenizer)
 
@@ -88,7 +88,7 @@ extension GrammarLoader: GrammarProcessor.Delegate {
         loadTokensFileNamed name: String,
         ofGrammar grammar: SwiftPEGGrammar.Grammar
     ) throws -> String {
-        let source = try String(contentsOf: tokensFileBaseURL.appendingPathComponent(name))
+        let source = try String(contentsOf: tokensFileBaseURL.appendingPathComponent(name), encoding: .utf8)
 
         return source
     }
@@ -98,7 +98,7 @@ extension GrammarLoader: GrammarProcessor.Delegate {
         importFileNamed name: String,
         ofGrammar grammar: SwiftPEGGrammar.Grammar
     ) throws -> String {
-        let source = try String(contentsOf: importFileBaseURL.appendingPathComponent(name))
+        let source = try String(contentsOf: importFileBaseURL.appendingPathComponent(name), encoding: .utf8)
 
         return source
     }

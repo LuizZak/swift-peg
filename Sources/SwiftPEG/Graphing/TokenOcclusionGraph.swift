@@ -6,7 +6,7 @@ import MiniDigraph
 ///
 /// Used by code generators to generate appropriate code handling for token
 /// occlusion.
-public struct TokenOcclusionGraph {
+public struct TokenOcclusionGraph: Sendable {
     /// The type of node (or vertex) in this graph.
     /// Represents names of tokens from a tokens grammar file.
     public typealias Node = String
@@ -31,7 +31,7 @@ public struct TokenOcclusionGraph {
     }
 
     /// An edge in a token dependency graph.
-    public struct Edge: Hashable {
+    public struct Edge: Hashable, Sendable {
         public var start: String
         public var end: String
 

@@ -1,5 +1,5 @@
 /// Describes the static structure of a syntax node from a grammar rule.
-public indirect enum SyntaxNodeLayout: Equatable {
+public indirect enum SyntaxNodeLayout: Equatable, Sendable {
     /// A token terminal, with a given identifier/kind.
     case token(String)
 
@@ -400,7 +400,7 @@ public indirect enum SyntaxNodeLayout: Equatable {
         return .fixed(entries)
     }
 
-    public struct FixedLayoutEntry: Equatable {
+    public struct FixedLayoutEntry: Equatable, Sendable {
         public var label: String
         public var layout: SyntaxNodeLayout
 

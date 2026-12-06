@@ -137,7 +137,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
 
     /// Replaces the cached token kinds at a given point in this cache.
     @inlinable
-    public mutating func replaceTokenKinds<S>(at mark: Mark, _ tokenKinds: S?) where S: Sequence, S.Element == TokenKind {
+    public mutating func replaceTokenKinds<S>(at mark: Mark, _ tokenKinds: S?) where S: Sequence & Sendable, S.Element == TokenKind {
         _tokenHits[mark] = tokenKinds.map(Set.init)
     }
 

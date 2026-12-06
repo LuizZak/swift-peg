@@ -10,7 +10,7 @@ public protocol RawTokenizerType {
     ///
     /// Normally used to diagnose parsing errors according to line/column or some
     /// other locatable, indexable value.
-    associatedtype Location: Hashable, Comparable
+    associatedtype Location: Hashable, Comparable, Sendable
 
     /// Gets whether any more tokens can be consumed from this tokenizer.
     var isEOF: Bool { get }

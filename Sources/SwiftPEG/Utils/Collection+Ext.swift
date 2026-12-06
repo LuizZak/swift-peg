@@ -115,7 +115,7 @@ extension BidirectionalCollection where Element: StringProtocol {
 }
 
 @usableFromInline
-struct NaturalLanguageListOptions: OptionSet {
+struct NaturalLanguageListOptions: OptionSet, Sendable, BitwiseCopyable {
     /// Indicates the first item in a natural language list should have its
     /// leading letter, if any, uppercased, while the remaining items have their
     /// leading letters, if any, lowercased.
