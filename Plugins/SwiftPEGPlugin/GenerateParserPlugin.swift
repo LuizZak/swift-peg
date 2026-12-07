@@ -9,7 +9,7 @@ struct GenerateParserPlugin: CommandPlugin {
     ) async throws {
         let tool = try context.tool(named: "SwiftPEGGenerator")
 
-        let exec = URL(fileURLWithPath: tool.path.string)
+        let exec = tool.url
 
         let result = try runProcess(exec, arguments: arguments)
 
