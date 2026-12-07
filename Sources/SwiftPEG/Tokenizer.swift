@@ -188,7 +188,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     /// Type for tokens produced by a tokenizer.
     ///
     /// Pairs a raw token and location from the raw tokenizer.
-    public struct Token: Hashable {
+    public struct Token: Hashable, Sendable {
         public var rawToken: RawToken
         public var location: Location
 
