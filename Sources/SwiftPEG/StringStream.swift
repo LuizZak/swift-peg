@@ -173,7 +173,7 @@ public struct StringStream<StringType: StringProtocol> {
 
     /// Contains information about the state of a string stream, allowing for
     /// recording and reversing of the stream.
-    public struct State: Equatable {
+    public struct State: Equatable, Sendable {
         public var index: StringType.Index
         public var substringStartIndex: StringType.Index
 
@@ -184,6 +184,8 @@ public struct StringStream<StringType: StringProtocol> {
         }
     }
 }
+
+extension StringStream: Sendable where StringType: Sendable { }
 
 extension StringStream where StringType.SubSequence == Substring {
     /// Advances the stream if the given regex matches at the current string's
