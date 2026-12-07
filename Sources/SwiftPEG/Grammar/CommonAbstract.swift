@@ -1160,8 +1160,8 @@ extension CommonAbstract.IdentifierSwiftType {
             return .typeName(self.identifier)
         }
 
-        let arguments = self.genericArguments.map { arg in
-            arg.asSwiftASTType
+        let arguments: [GenericArgumentSwiftType] = self.genericArguments.map { arg in
+            .type(arg.asSwiftASTType)
         }
 
         return .generic(self.identifier, parameters: .fromCollection(arguments))

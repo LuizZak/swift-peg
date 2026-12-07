@@ -141,7 +141,7 @@ extension SwiftCodeGen {
             genericArguments: [
                 .init(name: "RawTokenizer", type: "RawTokenizerType"),
             ],
-            inheritances: [.generic("PEGParser", parameters: ["RawTokenizer"])],
+            inheritances: [.generic("PEGParser", parameters: [.type("RawTokenizer")])],
             genericWhereClause: [
                 .sameTypeRequirement(.nested(.init(base: "RawTokenizer", nested: "RawToken")), .typeName(tokenTypeName)),
                 .sameTypeRequirement(.nested(.init(base: "RawTokenizer", nested: "Location")), "FileSourceLocation"),
@@ -180,7 +180,7 @@ extension SwiftCodeGen {
                 .init(
                     label: nil,
                     name: "except",
-                    type: .generic("Set", parameters: [.nested(.init(base: "RawToken", nested: "TokenKind"))]),
+                    type: .generic("Set", parameters: [.type(.nested(.init(base: "RawToken", nested: "TokenKind")))]),
                     defaultValue: .arrayLiteral([])
                 ),
             ],
@@ -988,7 +988,7 @@ extension SwiftCodeGen {
 
     func generateAtomParameters(
         _ parameters: [InternalGrammar.AtomParameter]?
-    ) -> [FunctionArgument] {
+    ) -> [FunctionCallArgument] {
         guard let parameters else {
             return []
         }
@@ -998,7 +998,7 @@ extension SwiftCodeGen {
 
     func generateAtomParameter(
         _ parameters: InternalGrammar.AtomParameter
-    ) -> FunctionArgument {
+    ) -> FunctionCallArgument {
         .init(label: parameters.label, expression: .unknown(.init(context: parameters.action.string.trimmingWhitespace())))
     }
 
@@ -1267,7 +1267,7 @@ fileprivate extension SwiftCodeGen {
     /// If no associated token identifier has been defined in a .tokens file,
     /// the result is a default `kind: <identifier>` or `<identifier>`,
     /// depending on the value of '@tokenCall' meta-property, if present.
-    func expectArguments(forIdentifier identifier: String) -> [FunctionArgument] {
+    func expectArguments(forIdentifier identifier: String) -> [FunctionCallArgument] {
         // Check for explicit token aliases
         if
             let token = bindingEngine.tokenDefinition(named: identifier),
@@ -1286,7 +1286,7 @@ fileprivate extension SwiftCodeGen {
     /// If no associated token literal has been defined in a .tokens file, the
     /// result is a default `kind: "<literal>"` or `"<literal>"`, depending on
     /// the value of '@tokenCall' meta-property, if present.
-    func expectArguments(forLiteral literal: String, raw: String) -> [FunctionArgument] {
+    func expectArguments(forLiteral literal: String, raw: String) -> [FunctionCallArgument] {
         // Check for explicit token aliases
         if
             let token = bindingEngine.tokenDefinition(ofRawLiteral: raw),
@@ -1319,7 +1319,7 @@ fileprivate extension SwiftCodeGen {
 
     /// Does final expansion of token `self.expect` call arguments based on the
     /// current configuration of `tokenCallKind`.
-    func expectArguments(forResolvedToken resolvedToken: Expression) -> [FunctionArgument] {
+    func expectArguments(forResolvedToken resolvedToken: Expression) -> [FunctionCallArgument] {
         if tokenCallKind == .expectKind {
             return [.labeled("kind", resolvedToken)]
         } else {
@@ -1401,6 +1401,22 @@ internal extension SwiftType {
 
         case .parameterPack(.parameterPackExpansion(let type)):
             return .parameterPack(.parameterPackExpansion(type.scg_removingTupleLabels()))
+
+        case .inlineArray(let count, let type):
+            return .inlineArray(count: count, type.scg_removingTupleLabels())
+        }
+    }
+}
+
+internal extension GenericArgumentSwiftType {
+    /// Returns a copy of this type, deeply removing all tuple labels.
+    func scg_removingTupleLabels() -> Self {
+        switch self {
+        case .literal:
+            return self
+
+        case .type(let type):
+            return .type(type.scg_removingTupleLabels())
         }
     }
 }

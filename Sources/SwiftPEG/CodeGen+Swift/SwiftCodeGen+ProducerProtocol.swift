@@ -198,7 +198,7 @@ extension SwiftCodeGen {
                 alias: "Mark",
                 type: .nested(
                     .init(
-                        base: .generic("Tokenizer", parameters: ["RawTokenizer"]),
+                        base: .generic("Tokenizer", parameters: [.type("RawTokenizer")]),
                         nested: .typeName("Mark")
                     )
                 )
@@ -211,7 +211,7 @@ extension SwiftCodeGen {
                 alias: "Token",
                 type: .nested(
                     .init(
-                        base: .generic("Tokenizer", parameters: ["RawTokenizer"]),
+                        base: .generic("Tokenizer", parameters: [.type("RawTokenizer")]),
                         nested: .typeName("Token")
                     )
                 )
@@ -499,7 +499,7 @@ extension SwiftCodeGen {
 
             return lead.dot(methodName)
                 .call(params.map { param in
-                    FunctionArgument(label: escapeIdentifier(param, true), expression: .identifier(escapeIdentifier(param, false)))
+                    FunctionCallArgument(label: escapeIdentifier(param, true), expression: .identifier(escapeIdentifier(param, false)))
                 })
         }
     }

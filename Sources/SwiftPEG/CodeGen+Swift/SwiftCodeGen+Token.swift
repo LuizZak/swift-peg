@@ -216,7 +216,7 @@ extension SwiftCodeGen {
 
     /// `static func recordTokenAttempt<StringType>(...)`
     func generateRecordAttempt(settings: TokenTypeGenSettings) -> FunctionMemberDecl {
-        let stringStreamType = SwiftType.generic("StringStream", parameters: ["StringType"])
+        let stringStreamType = SwiftType.generic("StringStream", parameters: [.type("StringType")])
         let stateType: SwiftType = .nested(.init(base: stringStreamType, nested: "State"))
         let parameters: [ParameterSignature] = [
             .init(name: "longestAttempt", type: .tuple([.nested(.init(base: "Self", nested: "TokenKind")), .nested(.init(base: stringStreamType, nested: "State"))]), modifier: .inout),
@@ -322,7 +322,7 @@ extension SwiftCodeGen {
                 genericParameters: [.init(typeName: genericArg)],
                 name: "from",
                 parameters: [
-                    .init(label: "stream", name: "stream", type: .generic("StringStream", parameters: [.typeName(genericArg)]), modifier: .inout),
+                    .init(label: "stream", name: "stream", type: .generic("StringStream", parameters: [.type(.typeName(genericArg))]), modifier: .inout),
                 ],
                 returnType: .optional("Self"),
                 genericWhereClause: [
@@ -514,7 +514,7 @@ extension SwiftCodeGen {
             ]),
             .expression(.identifier("stream").dot("markSubstringStart").call()),
             // var longestAttempt: (Self.TokenKind, StringStream<StringType>.State)?
-            .variableDeclaration(identifier: "longestAttempt", type: .tuple([.nested(.init(base: "Self", nested: "TokenKind")), .nested(.init(base: .generic("StringStream", parameters: ["StringType"]), nested: "State"))]), initialization: nil)
+            .variableDeclaration(identifier: "longestAttempt", type: .tuple([.nested(.init(base: "Self", nested: "TokenKind")), .nested(.init(base: .generic("StringStream", parameters: [.type("StringType")]), nested: "State"))]), initialization: nil)
         ])
 
         // TODO: Attempt to generate a switch over the first peeked character
@@ -673,7 +673,7 @@ extension SwiftCodeGen {
             genericParameters: ["StringType"],
             name: methodName,
             parameters: [
-                .init(label: "from", name: "stream", type: .generic("StringStream", parameters: ["StringType"]), modifier: .inout)
+                .init(label: "from", name: "stream", type: .generic("StringStream", parameters: [.type("StringType")]), modifier: .inout)
             ],
             returnType: .bool,
             traits: modifiers
@@ -804,7 +804,7 @@ extension SwiftCodeGen {
 
         if usedState {
             result.insert(
-                .variableDeclaration(identifier: "state", type: .nested(.init(base: .generic("StringStream", parameters: ["StringType"]), nested: "State")), isConstant: true, initialization: .identifier("stream").dot("save").call()),
+                .variableDeclaration(identifier: "state", type: .nested(.init(base: .generic("StringStream", parameters: [.type("StringType")]), nested: "State")), isConstant: true, initialization: .identifier("stream").dot("save").call()),
                 at: stateInsertIndex
             )
         }

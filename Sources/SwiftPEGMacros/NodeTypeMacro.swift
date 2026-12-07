@@ -115,13 +115,13 @@ class NodeTypeMacroImplementation {
         // Ensure no declarations don't overlap
         for property in properties {
             for required in required {
-                guard property.member.position == required.member.position else {
+                guard property.originalMemberName.position == required.originalMemberName.position else {
                     continue
                 }
 
                 throw MacroError.diagnostic(
                     property.diagnosticSyntax.ext_errorDiagnostic(
-                        message: "Property cannot be both @\(property.attribute.attributeName) and @\(required.attribute.attributeName)",
+                        message: "Property \(property.trimmedMember) cannot be both @\(property.attribute.attributeName) and @\(required.attribute.attributeName)",
                         highlights: [
                             property.attribute,
                             required.attribute
@@ -258,10 +258,10 @@ class NodeTypeMacroImplementation {
 
         let preSuperInitBlock = CodeBlockItemListSyntax(
             properties.map { node in
-                CodeBlockItemSyntax("self.\(node.member) = \(node.synthesizedNameExpr)").addingTrailingTrivia(.newline)
+                CodeBlockItemSyntax("self.\(node.trimmedMember) = \(node.synthesizedNameExpr)").addingTrailingTrivia(.newline)
             } +
             required.map { node in
-                CodeBlockItemSyntax("self.\(node.member) = \(node.member)").addingTrailingTrivia(.newline)
+                CodeBlockItemSyntax("self.\(node.trimmedMember) = \(node.trimmedMember)").addingTrailingTrivia(.newline)
             }
         )
         let postSuperInitBlock = CodeBlockItemListSyntax(properties.map { node in
@@ -370,10 +370,11 @@ class NodeTypeMacroImplementation {
 
             if
                 let genericArguments = typeSyntax.genericArgumentClause,
+                genericArguments.arguments.count == 1,
                 let genericArgument = genericArguments.arguments.first,
-                genericArguments.arguments.count == 1
+                case .type(let type) = genericArgument.argument
             {
-                return (attr, genericArgument.argument)
+                return (attr, type)
             }
 
             return (attr, nil)
@@ -387,7 +388,8 @@ class NodeTypeMacroImplementation {
             let attributeName = node.attributeName.as(IdentifierTypeSyntax.self),
             let genericClause = attributeName.genericArgumentClause,
             let genericArgument = genericClause.arguments.first,
-            genericClause.arguments.count == 1
+            genericClause.arguments.count == 1,
+            case .type(let type) = genericArgument.argument
         else {
             throw MacroError.message(
                 "Could not extract base class name from generic argument of attribute \(node)"
@@ -426,7 +428,7 @@ class NodeTypeMacroImplementation {
         }
 
         return MacroArguments(
-            baseNodeType: genericArgument.argument,
+            baseNodeType: type,
             overrideDeepCopyType: overrideDeepCopyType
         )
     }
@@ -459,12 +461,12 @@ class NodeTypeMacroImplementation {
 
             for property in properties {
                 result.append(
-                    (property.member, property.synthesizeFunctionParameter())
+                    (property.originalMemberName, property.synthesizeFunctionParameter())
                 )
             }
             for required in required {
                 result.append(
-                    (required.member, required.synthesizeFunctionParameter())
+                    (required.originalMemberName, required.synthesizeFunctionParameter())
                 )
             }
 
@@ -500,12 +502,12 @@ class NodeTypeMacroImplementation {
                 argument.expression = copyCall
 
                 result.append(
-                    (property.member, argument)
+                    (property.originalMemberName, argument)
                 )
             }
             for required in required {
                 result.append(
-                    (required.member, required.synthesizeFunctionArgument())
+                    (required.originalMemberName, required.synthesizeFunctionArgument())
                 )
             }
 
@@ -519,8 +521,10 @@ class NodeTypeMacroImplementation {
     private struct NodeRequiredDecl {
         /// The attribute that the declaration was tagged with.
         var attribute: AttributeSyntax
+        /// Name of the member that originated this entry.
+        var originalMemberName: TokenSyntax
         /// Name of member that originated this entry.
-        var member: TokenSyntax
+        var trimmedMember: TokenSyntax
         /// A syntax element to attach diagnostic message to.
         var diagnosticSyntax: any SyntaxProtocol
         /// Type of the member
@@ -583,7 +587,8 @@ class NodeTypeMacroImplementation {
 
                 let entry = Self(
                     attribute: attribute,
-                    member: name,
+                    originalMemberName: binding.name,
+                    trimmedMember: name,
                     diagnosticSyntax: binding.binding,
                     type: type,
                     initialValue: binding.binding.initializer
@@ -597,7 +602,7 @@ class NodeTypeMacroImplementation {
         /// Synthesizes a function parameter from this node's declaration.
         func synthesizeFunctionParameter(needsComma: Bool = false) -> FunctionParameterSyntax {
             FunctionParameterSyntax(
-                firstName: member.trimmed,
+                firstName: trimmedMember,
                 type: type.trimmed,
                 defaultValue: initialValue?.trimmed.withLeadingSpace(),
                 trailingComma: needsComma ? .commaToken().withTrailingSpace() : nil
@@ -607,9 +612,9 @@ class NodeTypeMacroImplementation {
         /// Synthesizes a function argument from this node's declaration.
         func synthesizeFunctionArgument(needsComma: Bool = false) -> LabeledExprListSyntax.Element {
             LabeledExprListSyntax.Element(
-                label: member.trimmed,
+                label: trimmedMember,
                 colon: .colonToken().withTrailingSpace(),
-                expression: "\(member.trimmed)" as ExprSyntax
+                expression: "\(trimmedMember)" as ExprSyntax
             )
         }
     }
@@ -618,8 +623,10 @@ class NodeTypeMacroImplementation {
     private struct NodePropertyDecl {
         /// The attribute that the declaration was tagged with.
         var attribute: AttributeSyntax
+        /// Name of the member that originated this entry.
+        var originalMemberName: TokenSyntax
         /// Name of member that originated this entry.
-        var member: TokenSyntax
+        var trimmedMember: TokenSyntax
         /// A syntax element to attach diagnostic message to.
         var diagnosticSyntax: any SyntaxProtocol
 
@@ -628,7 +635,7 @@ class NodeTypeMacroImplementation {
         var childNodeType: ChildNodeType
         var initializer: InitializerClauseSyntax?
 
-        var memberName: String { member.description }
+        var memberName: String { trimmedMember.description }
         var synthesizedName: String { String(memberName.trimmingPrefix("_")) }
         var synthesizedNameExpr: DeclReferenceExprSyntax {
             DeclReferenceExprSyntax(baseName: .identifier(synthesizedName))
@@ -697,7 +704,8 @@ class NodeTypeMacroImplementation {
 
                 let entry = Self(
                     attribute: attribute,
-                    member: name,
+                    originalMemberName: binding.name,
+                    trimmedMember: name,
                     diagnosticSyntax: binding.binding,
                     accessLevel: accessLevel,
                     comments: member.ext_docComments(),
@@ -735,7 +743,7 @@ class NodeTypeMacroImplementation {
         /// according to this node's type.
         func synthesizeAssignParent(_ expr: ExprSyntax) -> ExprSyntax {
             return childNodeType.synthesizeAssign(
-                symbol: "\(member.trimmed)",
+                symbol: "\(trimmedMember)",
                 member: .init(baseName: .identifier("parent")),
                 expr
             )

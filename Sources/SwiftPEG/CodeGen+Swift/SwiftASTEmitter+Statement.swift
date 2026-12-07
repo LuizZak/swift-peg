@@ -382,6 +382,10 @@ private class RequiresMultilineConditionalClauseVisitor: ExpressionVisitor {
         visitExpression(exp)
     }
 
+    func visitKeyPath(_ exp: KeyPathExpression) -> Bool {
+        return false
+    }
+
     func visitIf(_ exp: IfExpression) -> Bool {
         true
     }

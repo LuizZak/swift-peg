@@ -529,6 +529,32 @@ extension SwiftASTEmitter {
     }
 
     /// `<parameter>`
+    func emit(_ parameter: GenericParameterClause.GenericTypeParameter) {
+        if parameter.isParameterPack {
+            buffer.emit("each ")
+        }
+
+        buffer.emit(parameter.typeName)
+
+        if let typeConstraint = parameter.typeConstraint {
+            emit(typeConstraint)
+        }
+    }
+
+    /// `: <type>`
+    func emit(_ typeConstraint: GenericParameterClause.GenericTypeParameter.TypeConstraint) {
+        buffer.emit(": ")
+
+        switch typeConstraint {
+        case .nominal(let nominal):
+            buffer.emit(nominal.description)
+
+        case .protocolComposition(let composition):
+            buffer.emit(composition.map(\.description).joined(separator: " & "))
+        }
+    }
+
+    /// `<parameter>`
     func emit(_ parameter: GenericParameterClause.GenericParameter) {
         buffer.emit(parameter.description)
     }
@@ -600,7 +626,7 @@ extension SwiftASTEmitter {
     }
 
     /// `[<label>: ]<expression>`
-    func emit(_ arguments: [FunctionArgument]) {
+    func emit(_ arguments: [FunctionCallArgument]) {
         buffer.emitWithSeparators(arguments, separator: ", ") { argument in
             if let label = argument.label {
                 buffer.emit("\(label): ")

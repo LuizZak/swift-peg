@@ -113,8 +113,13 @@ extension SwiftASTEmitter: ExpressionVisitor {
         visitExpression(exp.exp)
 
         buffer.emit(" as")
-        if exp.isOptionalCast {
+        switch exp.kind {
+        case .forced:
+            buffer.emit("!")
+        case .optional:
             buffer.emit("?")
+        case .normal:
+            break
         }
         buffer.emit(" ")
 
@@ -215,6 +220,10 @@ extension SwiftASTEmitter: ExpressionVisitor {
     func visitAwait(_ exp: AwaitExpression) -> Void {
         buffer.emit("await ")
         visitExpression(exp)
+    }
+
+    func visitKeyPath(_ exp: KeyPathExpression) -> Void {
+        buffer.emit("\(exp.description)")
     }
 
     func visitIf(_ exp: IfExpression) -> Void {

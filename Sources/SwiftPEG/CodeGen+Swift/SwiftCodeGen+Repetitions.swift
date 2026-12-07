@@ -60,7 +60,7 @@ extension SwiftCodeGen {
 
             return .try(
                 .identifier("self").dot("repeatZeroOrMore").call([
-                    FunctionArgument(label: nil, expression: .block(signature: nil, body: .init(statements: itemStmts))),
+                    FunctionCallArgument(label: nil, expression: .block(signature: nil, body: .init(statements: itemStmts))),
                 ])
             )
         } whileCondition: { ctx in
@@ -132,7 +132,7 @@ extension SwiftCodeGen {
 
             return .try(
                 .identifier("self").dot("repeatOneOrMore").call([
-                    FunctionArgument(label: nil, expression: .block(signature: nil, body: .init(statements: itemStmts))),
+                    FunctionCallArgument(label: nil, expression: .block(signature: nil, body: .init(statements: itemStmts))),
                 ])
             )
         } whileCondition: { ctx in
@@ -216,10 +216,10 @@ extension SwiftCodeGen {
 
             return .try(
                 .identifier("self").dot("gather").call([
-                    FunctionArgument(label: "separator", expression: .block(signature: nil, body: [
+                    FunctionCallArgument(label: "separator", expression: .block(signature: nil, body: [
                         .expression(separatorExpr)
                     ])),
-                    FunctionArgument(label: "item", expression: .block(signature: nil, body: .init(statements: itemStmts))),
+                    FunctionCallArgument(label: "item", expression: .block(signature: nil, body: .init(statements: itemStmts))),
                 ])
             )
         } whileCondition: { ctx in
