@@ -54,7 +54,7 @@ struct CommonOptions: ParsableArguments {
     func parseRawGrammar() throws -> SwiftPEGGrammar.Grammar {
         let url = URL(fileURLWithPath: grammarFile)
 
-        let loader = try GrammarLoader(baseURLOfPath: url)
+        let loader = GrammarLoader(baseURLOfPath: url)
 
         if let overrideTokensFilePath {
             loader.tokensFileBaseURL = URL(fileURLWithPath: overrideTokensFilePath)
@@ -65,10 +65,13 @@ struct CommonOptions: ParsableArguments {
 
     /// Parses a SwiftPEG grammar file using the settings specified within this
     /// options group.
-    func processGrammar(grammar: SwiftPEGGrammar.Grammar) throws -> ProcessedGrammar {
+    func processGrammar(grammar: SwiftPEGGrammar.Grammar, diagnostics: inout [GrammarProcessor.GrammarProcessorDiagnostic]?) throws -> ProcessedGrammar {
         let url = URL(fileURLWithPath: grammarFile)
 
-        let loader = try GrammarLoader(baseURLOfPath: url)
+        let loader = GrammarLoader(baseURLOfPath: url)
+        defer {
+            diagnostics = loader.diagnostics
+        }
 
         if let overrideTokensFilePath {
             loader.tokensFileBaseURL = URL(fileURLWithPath: overrideTokensFilePath)

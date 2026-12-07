@@ -18,9 +18,11 @@ class GrammarLoader {
     /// Defaults to `baseURL` at initialization.
     var importFileBaseURL: URL
 
+    var diagnostics: [GrammarProcessor.GrammarProcessorDiagnostic] = []
+
     /// Initializes a new grammar loader, to be based on a given path for the
     /// purposes of loading auxiliary files like .tokens files.
-    init(baseURL: URL) throws {
+    init(baseURL: URL) {
         self.baseURL = baseURL
         self.tokensFileBaseURL = baseURL
         self.importFileBaseURL = baseURL
@@ -28,7 +30,7 @@ class GrammarLoader {
 
     /// Initializes a new grammar loader, to be based on the parent path of the
     /// given path for the purposes of loading auxiliary files like .tokens files.
-    init(baseURLOfPath fileURL: URL) throws {
+    init(baseURLOfPath fileURL: URL) {
         self.baseURL = fileURL.deletingLastPathComponent()
         self.tokensFileBaseURL = baseURL
         self.importFileBaseURL = baseURL
@@ -69,16 +71,13 @@ class GrammarLoader {
         entryRuleName: String? = nil
     ) throws -> ProcessedGrammar {
         let processor = GrammarProcessor(delegate: self, verbose: verbose)
+        defer { diagnostics = processor.diagnostics }
 
         if let entryRuleName {
             return try processor.process(rawGrammar, entryRuleName: entryRuleName)
         }
 
         return try processor.process(rawGrammar)
-    }
-
-    enum Error: Swift.Error {
-        case importFailed(name: String)
     }
 }
 

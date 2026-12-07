@@ -20,7 +20,16 @@ struct Validate: ParsableCommand {
         let rawGrammar = try commonOptions.parseRawGrammar()
 
         console.printStage(name: "Processing grammar...")
-        _ = try commonOptions.processGrammar(grammar: rawGrammar)
+        var diagnostics: [GrammarProcessor.GrammarProcessorDiagnostic]?
+        defer {
+            if let diagnostics {
+                for diagnostic in diagnostics {
+                    console.printLine("\("Warning:", color: .yellow) \(diagnostic.description)")
+                }
+            }
+        }
+
+        _ = try commonOptions.processGrammar(grammar: rawGrammar, diagnostics: &diagnostics)
 
         console.printSuccessMessage()
     }
