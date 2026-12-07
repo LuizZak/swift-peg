@@ -1,6 +1,6 @@
 // HEADS UP! This is a generated file
 
-public struct GrammarParserToken: RawTokenType, CustomStringConvertible, Sendable {
+public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     public var kind: TokenKind
 
     public var string: Substring
@@ -178,7 +178,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible, Sendabl
         return nil
     }
 
-    public enum TokenKind: TokenKindType, Sendable, BitwiseCopyable {
+    public enum TokenKind: TokenKindType {
         /// `(" " | "\t" | "\n" | "\r")+`
         case whitespace
 
@@ -278,7 +278,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible, Sendabl
         /// `("0"..."9")+`
         case digits
 
-        /// `identifierHead ("0"..."9" | "a"..."z" | "A"..."Z" | "_")*`
+        /// `("a"..."z" | "A"..."Z" | "_") ("0"..."9" | "a"..."z" | "A"..."Z" | "_")*`
         case identifier
 
         /// ```
@@ -813,7 +813,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible, Sendabl
 
     /// ```
     /// IDENTIFIER[".identifier"]:
-    ///     | identifierHead ("0"..."9" | "a"..."z" | "A"..."Z" | "_")*
+    ///     | ("a"..."z" | "A"..."Z" | "_") ("0"..."9" | "a"..."z" | "A"..."Z" | "_")*
     ///     ;
     /// ```
     @inlinable
@@ -824,7 +824,10 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible, Sendabl
 
         alt:
         do {
-            guard consume_identifierHead(from: &stream) else {
+            switch stream.peek() {
+            case "a"..."z", "A"..."Z", "_":
+                stream.advance()
+            default:
                 return false
             }
 
@@ -953,49 +956,5 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible, Sendabl
         stream.restore(state)
 
         return false
-    }
-
-    /// ```
-    /// identifierHead:
-    ///     | "a"..."z"
-    ///     | "A"..."Z"
-    ///     | "_"
-    ///     ;
-    /// ```
-    @inlinable
-    public static func consume_identifierHead<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        guard !stream.isEof else {
-            return false
-        }
-
-        alt:
-        do {
-            guard
-                !stream.isEof,
-                stream.isNextInRange("a"..."z")
-            else {
-                break alt
-            }
-
-            stream.advance()
-
-            return true
-        }
-
-        alt:
-        do {
-            guard
-                !stream.isEof,
-                stream.isNextInRange("A"..."Z")
-            else {
-                break alt
-            }
-
-            stream.advance()
-
-            return true
-        }
-
-        return stream.advanceIfNext("_")
     }
 }
