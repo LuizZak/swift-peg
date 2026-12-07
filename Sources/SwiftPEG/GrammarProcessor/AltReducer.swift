@@ -1,3 +1,4 @@
+// TODO: Rename to AltPermutator
 /// Provides alt reductions capabilities, producing the shortest production of
 /// non-optional elements that an alt requires.
 class AltReducer {

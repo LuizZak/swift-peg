@@ -1,5 +1,5 @@
 /// The result of processing a SwiftPEG grammar file.
-public struct ProcessedGrammar {
+public struct ProcessedGrammar: Sendable {
     /// The reduced and tagged grammar for grammar analysis.
     public var grammar: InternalGrammar.Grammar
 

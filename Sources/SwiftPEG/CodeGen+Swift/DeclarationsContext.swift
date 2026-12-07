@@ -179,7 +179,7 @@ public final class DeclarationsContext {
     }
 
     /// Specifies information about a locally-created symbol.
-    public struct Declaration {
+    public struct Declaration: Sendable {
         /// The name of the declaration.
         public var name: String
 
@@ -189,7 +189,7 @@ public final class DeclarationsContext {
         /// The kind of the declaration.
         public var kind: Kind
 
-        public enum Kind: Hashable {
+        public enum Kind: Hashable, Sendable {
             /// A local variable declaration.
             case local
 
@@ -198,7 +198,7 @@ public final class DeclarationsContext {
         }
 
         /// Specifies type information for a declaration
-        public enum DeclType: Hashable {
+        public enum DeclType: Hashable, Sendable {
             /// No type was specified.
             case none
 
