@@ -67,6 +67,36 @@ struct GrammarProcessor_TokenSyntaxTests {
     }
 
     @Test
+    func diagnoseInvalidCharacterRanges() throws {
+        let delegate = stubDelegate(tokensFile: """
+        $a: 'c'...'a' ;
+        """)
+        let grammar = makeGrammar()
+        let sut = makeSut(delegate)
+
+        let error = try assertUnwrap(assertThrows(errorType: GrammarProcessor.GrammarProcessorError.self) {
+            try sut.process(grammar)
+        })
+
+        assertEqual(error.description, """
+        Token definition $a @ line 1 column 1 specifies an invalid character range literal of \'c\'...\'a\': \'c\' is greater than \'a\'
+        """)
+    }
+
+    @Test
+    func doNotDiagnoseSingleCharacterRanges() throws {
+        let delegate = stubDelegate(tokensFile: """
+        $a: 'a'...'a' ;
+        """)
+        let grammar = makeGrammar()
+        let sut = makeSut(delegate)
+
+        try assertNoThrow {
+            try sut.process(grammar)
+        }
+    }
+
+    @Test
     func mergesSequentialTokenTerminals() throws {
         let delegate = stubDelegate(tokensFile: """
         $a: 'a' 'b' | 'c'+ 'd' 'e' | 'f' 'g'+ 'h';

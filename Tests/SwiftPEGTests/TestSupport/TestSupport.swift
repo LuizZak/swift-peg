@@ -167,6 +167,7 @@ func assertEqual<T, E>(
 }
 
 /// Asserts a block does not throw an error.
+@discardableResult
 func assertNoThrow<T>(
     _ block: () throws -> T,
     message: @autoclosure () -> String = "",

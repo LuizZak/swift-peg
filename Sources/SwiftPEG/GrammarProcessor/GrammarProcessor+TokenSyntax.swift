@@ -29,6 +29,7 @@ extension GrammarProcessor {
             fragmentReferenceCount: &fragmentReferenceCount
         )
 
+        try diagnoseInvalidRanges(sorted)
         diagnoseAltOrder(sorted)
         diagnoseUnfulfillableAtoms(sorted)
 
@@ -178,6 +179,21 @@ extension GrammarProcessor {
                     .unfulfillableAtomInToken(token: token, atom)
                 )
             }
+        }
+    }
+
+    /// Diagnoses invalid character ranges in token definitions.
+    fileprivate func diagnoseInvalidRanges(_ tokens: [SwiftPEGGrammar.TokenDefinition]) throws {
+        let validator = TokenLiteralRangeValidator()
+
+        for token in tokens {
+            validator.validate(token)
+        }
+
+        diagnostics.append(contentsOf: validator.diagnostics)
+
+        if let first = validator.diagnostics.first, case .invalidLiteralRange(let token, let start, let end) = first {
+            throw GrammarProcessorError.invalidTokenLiteralRange(token, start: start, end: end)
         }
     }
 
@@ -355,6 +371,70 @@ extension GrammarProcessor {
         }
 
         func visit(_ node: CommonAbstract.TokenTerminal) {
+        }
+    }
+
+    private class TokenLiteralRangeValidator {
+        var diagnostics: [GrammarProcessorDiagnostic] = []
+
+        func validate(_ node: SwiftPEGGrammar.TokenDefinition) {
+            if let tokenSyntax = node.tokenSyntax {
+                validate(node, tokenSyntax)
+            }
+        }
+
+        func validate(_ node: SwiftPEGGrammar.TokenDefinition, _ syntax: CommonAbstract.TokenSyntax) {
+            for alt in syntax.alts {
+                validate(node, alt)
+            }
+        }
+
+        func validate(_ node: SwiftPEGGrammar.TokenDefinition, _ alt: CommonAbstract.TokenAlt) {
+            for item in alt.items {
+                validate(node, item)
+            }
+
+            for exclusion in alt.trailExclusions {
+                validate(node, exclusion)
+            }
+        }
+
+        func validate(_ node: SwiftPEGGrammar.TokenDefinition, _ item: CommonAbstract.TokenItem) {
+            for atom in item.atoms {
+                validate(node, atom)
+            }
+        }
+
+        func validate(_ node: SwiftPEGGrammar.TokenDefinition, _ atom: CommonAbstract.TokenAtom) {
+            validate(node, atom.terminal)
+
+            for exclusion in atom.excluded {
+                validate(node, exclusion)
+            }
+        }
+
+        func validate(_ node: SwiftPEGGrammar.TokenDefinition, _ terminal: CommonAbstract.TokenTerminal) {
+            switch terminal {
+            case .rangeLiteral(let start, let end):
+                if end.contents < start.contents {
+                    diagnostics.append(.invalidLiteralRange(token: node, start: start, end: end))
+                }
+
+            default:
+                break
+            }
+        }
+
+        func validate(_ node: SwiftPEGGrammar.TokenDefinition, _ exclusion: CommonAbstract.TokenExclusion) {
+            switch exclusion {
+            case .rangeLiteral(let start, let end):
+                if end.contents < start.contents {
+                    diagnostics.append(.invalidLiteralRange(token: node, start: start, end: end))
+                }
+
+            default:
+                break
+            }
         }
     }
 

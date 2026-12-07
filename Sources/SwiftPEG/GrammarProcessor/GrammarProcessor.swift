@@ -500,6 +500,9 @@ public class GrammarProcessor {
         /// A recursion was found in a sequence of tokens.
         case recursivityInTokens([SwiftPEGGrammar.TokenDefinition])
 
+        /// An invalid token range was found.
+        case invalidTokenLiteralRange(SwiftPEGGrammar.TokenDefinition, start: CommonAbstract.DualString, end: CommonAbstract.DualString)
+
         /// A '@tokensFile' meta-property references a file that could not be
         /// loaded.
         case failedToLoadTokensFile(SwiftPEGGrammar.Meta)
@@ -550,6 +553,13 @@ public class GrammarProcessor {
 
             case .unknownReferenceInToken(let identifier, let token):
                 return "Reference to unknown identifier '\(identifier)' in token '\(token.name)' @ \(token.location)."
+
+            case .invalidTokenLiteralRange(let token, let start, let end):
+                return """
+                    Token definition \(token.isFragment ? "%" : "$")\(token.name) @ \(token.location) specifies \
+                    an invalid character range literal of \(start.asStringLiteral)...\(end.asStringLiteral): \
+                    \(start.asStringLiteral) is greater than \(end.asStringLiteral)
+                    """
 
             case .recursivityInTokens(let tokens):
                 return "Recursivity in token definitions is not supported; recursive cycle: \(tokens.map(\.name.string).joined(separator: " -> ")) starting @ \(tokens[0].location)"
@@ -612,6 +622,13 @@ public class GrammarProcessor {
         case nonStandardRepetitionAsLastItem(SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode)
 
         // MARK: - Tokens file diagnostics
+
+        /// A token definition specifies a literal range that cannot be fulfilled.
+        case invalidLiteralRange(
+            token: SwiftPEGGrammar.TokenDefinition,
+            start: CommonAbstract.DualString,
+            end: CommonAbstract.DualString
+        )
 
         /// A fragment token definition declares a static token for the fragment,
         /// which is never used by code processors or code generators.
@@ -678,6 +695,13 @@ public class GrammarProcessor {
                 return """
                     \(modeString) repetition '\(itemInt)' @ \(item.location) at \
                     the end of an alternative will behave as a standard repetition.
+                    """
+
+            case .invalidLiteralRange(let token, let start, let end):
+                return """
+                    Token definition \(token.isFragment ? "%" : "$")\(token.name) @ \(token.location) specifies \
+                    an invalid character range literal of \(start.asStringLiteral)...\(end.asStringLiteral): \
+                    \(start.asStringLiteral) is greater than \(end.asStringLiteral)
                     """
 
             case .fragmentSpecifiesStaticToken(let token):

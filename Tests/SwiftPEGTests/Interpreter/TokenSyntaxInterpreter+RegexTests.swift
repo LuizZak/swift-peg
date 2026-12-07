@@ -36,6 +36,30 @@ struct TokenSyntaxInterpreter_RegexTests {
     }
 
     @Test
+    func regexConversion_terminal_rangeLiteral_singleCharacterRange() throws {
+        let tokens = try parseTokenDefinitions(#"""
+        $a: 'a'...'a' ;
+        """#)
+        let sut = makeSut(tokens)
+
+        let result = sut.regexConversion(for: tokens[0])
+
+        let resultUnwrap = try assertUnwrap(result)
+        assertWholeMatches(resultUnwrap, input: "a")
+        assertNoMatch(resultUnwrap, input: "b")
+    }
+
+    @Test
+    func regexConversion_terminal_rangeLiteral_outOfRange() throws {
+        let tokens = try parseTokenDefinitions(#"""
+        $a: 'c'...'a' ;
+        """#)
+        let sut = makeSut(tokens)
+
+        assertNil(sut.regexConversion(for: tokens[0]))
+    }
+
+    @Test
     func regexConversion_terminal_identifier() throws {
         let tokens = try parseTokenDefinitions(#"""
         $a: 'a' b 'a' ;

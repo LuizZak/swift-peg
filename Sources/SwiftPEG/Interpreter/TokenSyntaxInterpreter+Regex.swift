@@ -61,10 +61,6 @@ extension TokenSyntaxInterpreter {
             self.interpreter = interpreter
         }
 
-        func escapeRegex(_ component: String) -> String {
-            component
-        }
-
         func convert(_ syntax: CommonAbstract.TokenSyntax) -> Regex<Substring>? {
             return convert(syntax.alts)
         }
@@ -303,6 +299,10 @@ extension TokenSyntaxInterpreter {
                 return nil
             }
             guard let endChar = end.first, end.count == 1 else {
+                return nil
+            }
+
+            guard startChar <= endChar else {
                 return nil
             }
 
