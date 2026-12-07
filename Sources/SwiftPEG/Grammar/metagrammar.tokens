@@ -12,13 +12,12 @@ $WHITESPACE[".whitespace"]:
 
 @channel ;
 
-$IDENTIFIER[".identifier"]:
-    | OF
-    | identifierHead identifierTrail*
+$OF[".of"]:
+    | 'of'
     ;
 
-$OF[".of"]:
-    | 'of' !identifierTrail
+$IDENTIFIER[".identifier"]:
+    | identifierHead identifierTrail*
     ;
 
 %identifierHead:

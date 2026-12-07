@@ -47,10 +47,10 @@ struct GrammarParserTests {
         assertEqual(
             error,
             Sut.SyntaxError.unexpectedEof(
-                #"Unexpected end-of-stream but expected: "@" or "IDENTIFIER""#,
+                #"Unexpected end-of-stream but expected: "@", "IDENTIFIER", or "of""#,
                 .init(index: 3),
                 location: "3",
-                expected: [.at, .identifier]
+                expected: [.at, .identifier, .of]
             )
         )
     }
@@ -245,6 +245,30 @@ struct GrammarParserTests {
         assertEqual((result[6].item as? SwiftPEGGrammar.GatherItem)?.repetitionMode, .standard)
         assertEqual((result[7].item as? SwiftPEGGrammar.GatherItem)?.repetitionMode, .minimal)
         assertEqual((result[8].item as? SwiftPEGGrammar.GatherItem)?.repetitionMode, .maximal)
+    }
+
+    @Test
+    func parseInlineArray() throws {
+        let tokenizer = rawTokenizer("""
+        [10 of Int]
+        """)
+        let sut = makeSut(tokenizer)
+
+        let result = try assertUnwrap(sut.swiftType())
+
+        assertEqual(result, .inlineArray(10, "Int"))
+    }
+
+    @Test
+    func parseIntegerLiteralGenericArgumentType() async throws {
+        let tokenizer = rawTokenizer("""
+        InlineArray<10, Int>
+        """)
+        let sut = makeSut(tokenizer)
+
+        let result = try assertUnwrap(sut.swiftType())
+
+        assertEqual(result, .nominal(.init(identifier: "InlineArray", genericArguments: [.integer(10), .type("Int")])))
     }
 
     @Test

@@ -27,11 +27,11 @@ grammar[SwiftPEGGrammar.Grammar]:
     ;
 
 meta[SwiftPEGGrammar.Meta]:
-    | "@" name=IDENTIFIER values=metaValue* ';' { self.setLocation(.init(name: name.rawToken, values: values), at: _mark) }
+    | "@" name=identifier values=metaValue* ';' { self.setLocation(.init(name: name.rawToken, values: values), at: _mark) }
     ;
 
 metaValue[SwiftPEGGrammar.MetaValue]:
-    | ident=IDENTIFIER  { self.setLocation(SwiftPEGGrammar.MetaIdentifierValue(identifier: ident.rawToken), at: _mark) }
+    | ident=identifier  { self.setLocation(SwiftPEGGrammar.MetaIdentifierValue(identifier: ident.rawToken), at: _mark) }
     | string            { self.setLocation(SwiftPEGGrammar.MetaStringValue(string: string), at: _mark) }
     ;
 
@@ -40,8 +40,8 @@ rule[SwiftPEGGrammar.Rule]:
     ;
 
 ruleName[SwiftPEGGrammar.RuleName]:
-    | name=IDENTIFIER '[' ~ type=swiftType ']'  { self.setLocation(.init(name: name.rawToken, type: type), at: _mark) }
-    | name=IDENTIFIER                           { self.setLocation(.init(name: name.rawToken, type: nil), at: _mark) }
+    | name=identifier '[' ~ type=swiftType ']'  { self.setLocation(.init(name: name.rawToken, type: type), at: _mark) }
+    | name=identifier                           { self.setLocation(.init(name: name.rawToken, type: nil), at: _mark) }
     ;
 
 ruleParameters[SwiftPEGGrammar.RuleParameters]:
@@ -49,7 +49,7 @@ ruleParameters[SwiftPEGGrammar.RuleParameters]:
     ;
 
 ruleParameter[SwiftPEGGrammar.RuleParameter]:
-    | IDENTIFIER ':' swiftType                  { self.setLocation(.init(name: identifier.rawToken, type: swiftType), at: _mark) }
+    | identifier ':' swiftType                  { self.setLocation(.init(name: identifier.rawToken, type: swiftType), at: _mark) }
     ;
 
 alts[[SwiftPEGGrammar.Alt]]:
@@ -61,7 +61,7 @@ alt[SwiftPEGGrammar.Alt]:
     ;
 
 altLabel[SwiftPEGGrammar.AltLabel]:
-    | label=IDENTIFIER ':'                      { self.setLocation(.init(name: label.rawToken), at: _mark) }
+    | label=identifier ':'                      { self.setLocation(.init(name: label.rawToken), at: _mark) }
     ;
 
 namedItems[[SwiftPEGGrammar.NamedItem]]:
@@ -69,8 +69,8 @@ namedItems[[SwiftPEGGrammar.NamedItem]]:
     ;
 
 namedItem[SwiftPEGGrammar.NamedItem]:
-    | name=IDENTIFIER '[' type=swiftType ']' '=' ~ item     { self.setLocation(.init(name: name.rawToken, item: item, type: type, lookahead: nil), at: _mark) }
-    | name=IDENTIFIER '=' ~ item                            { self.setLocation(.init(name: name.rawToken, item: item, type: nil, lookahead: nil), at: _mark) }
+    | name=identifier '[' type=swiftType ']' '=' ~ item     { self.setLocation(.init(name: name.rawToken, item: item, type: type, lookahead: nil), at: _mark) }
+    | name=identifier '=' ~ item                            { self.setLocation(.init(name: name.rawToken, item: item, type: nil, lookahead: nil), at: _mark) }
     | item                                                  { self.setLocation(.init(name: nil, item: item, type: nil, lookahead: nil), at: _mark) }
     | lookahead                                             { self.setLocation(.init(name: nil, item: nil, type: nil, lookahead: lookahead), at: _mark) }
     ;
@@ -97,7 +97,7 @@ repetitionMode[CommonAbstract.RepetitionMode]:
 
 atom[SwiftPEGGrammar.Atom]:
     | '(' ~ alts ')'                { self.setLocation(SwiftPEGGrammar.GroupAtom(alts: alts), at: _mark) }
-    | IDENTIFIER atomParameters?    { self.setLocation(SwiftPEGGrammar.IdentAtom(identifier: identifier.rawToken, parameters: atomParameters, identity: .unresolved), at: _mark) }
+    | identifier atomParameters?    { self.setLocation(SwiftPEGGrammar.IdentAtom(identifier: identifier.rawToken, parameters: atomParameters, identity: .unresolved), at: _mark) }
     | string                        { self.setLocation(SwiftPEGGrammar.StringAtom(string: string), at: _mark) }
     ;
 
@@ -106,27 +106,27 @@ atomParameters[SwiftPEGGrammar.AtomParameters]:
     ;
 
 atomParameter[SwiftPEGGrammar.AtomParameter]:
-    | IDENTIFIER ':' action         { self.setLocation(.init(label: identifier.rawToken, action: action), at: _mark) }
+    | identifier ':' action         { self.setLocation(.init(label: identifier.rawToken, action: action), at: _mark) }
     ;
 
 swiftType[CommonAbstract.SwiftType]:
     | '(' swiftTupleTypeList? ')'                       { .tuple(swiftTupleTypeList ?? []) }
     | '[' key=swiftType ':' ~ value=swiftType ']'       { .dictionary(key: key, value: value) }
-    | '[' DIGITS OF ~ value=swiftType ']'               { .inlineArray(Int(digits)!, value) }
+    | '[' DIGITS _=OF ~ value=swiftType ']'             { .inlineArray(Int("\(digits)")!, value) }
     | '[' ~ swiftType ']'                               { .array(swiftType) }
     | swiftType '?'                                     { .optional(swiftType) }
-    | swiftType '.' IDENTIFIER '<' swiftTypeList '>'    { .nested(swiftType, .init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
-    | swiftType '.' IDENTIFIER                          { .nested(swiftType, .init(identifier: "\(identifier)")) }
-    | IDENTIFIER '<' swiftTypeList '>'                  { .nominal(.init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
-    | IDENTIFIER                                        { .nominal(.init(identifier: "\(identifier)")) }
+    | swiftType '.' identifier '<' swiftTypeList '>'    { .nested(swiftType, .init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
+    | swiftType '.' identifier                          { .nested(swiftType, .init(identifier: "\(identifier)")) }
+    | identifier '<' swiftTypeList '>'                  { .nominal(.init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
+    | identifier                                        { .nominal(.init(identifier: "\(identifier)")) }
     ;
 
-swiftTypeList[[CommonAbstract.SwiftType]]:
+swiftTypeList[[CommonAbstract.GenericArgumentSwiftType]]:
     | ','.genericArgumentSwiftType+
     ;
 
 genericArgumentSwiftType[CommonAbstract.GenericArgumentSwiftType]:
-    | DIGITS            { .integer(Int("\(DIGITS)")!) }
+    | DIGITS            { .integer(Int("\(digits)")!) }
     | swiftType         { .type(swiftType) }
     ;
 
@@ -135,7 +135,7 @@ swiftTupleTypeList[[CommonAbstract.TupleTypeElement]]:
     ;
 
 swiftTupleTypeElement[CommonAbstract.TupleTypeElement]:
-    | label=IDENTIFIER ':' swiftType    { .labeled(label: "\(label)", swiftType) }
+    | label=identifier ':' swiftType    { .labeled(label: "\(label)", swiftType) }
     | swiftType                         { .unlabeled(swiftType) }
     ;
 
@@ -150,7 +150,7 @@ failAction[SwiftPEGGrammar.Action]:
     ;
 
 actionAttribute[SwiftPEGGrammar.ActionAttribute]:
-    | '@' IDENTIFIER                            { self.setLocation(.init(name: identifier.rawToken), at: _mark) }
+    | '@' identifier                            { self.setLocation(.init(name: identifier.rawToken), at: _mark) }
     ;
 
 balancedTokens[SwiftPEGGrammar.TokenSequence]:
@@ -189,21 +189,21 @@ tokensFileDeclaration[SwiftPEGGrammar.TokenFileDeclaration]:
     ;
 
 tokenChannelDeclaration[SwiftPEGGrammar.TokenChannelDeclaration]:
-    | '@' IDENTIFIER name=IDENTIFIER '~>' tokenChannelTarget ';'   { "\(identifier)" == "channel" ? self.setLocation(.init(name: name.rawToken, target: tokenChannelTarget), at: _mark) : nil }
-    | '@' IDENTIFIER name=IDENTIFIER? ';'                          { "\(identifier)" == "channel" ? self.setLocation(.init(name: name?.rawToken, target: nil), at: _mark) : nil }
+    | '@' identifier name=identifier '~>' tokenChannelTarget ';'   { "\(identifier)" == "channel" ? self.setLocation(.init(name: name.rawToken, target: tokenChannelTarget), at: _mark) : nil }
+    | '@' identifier name=identifier? ';'                          { "\(identifier)" == "channel" ? self.setLocation(.init(name: name?.rawToken, target: nil), at: _mark) : nil }
     ;
 tokenChannelTarget[SwiftPEGGrammar.TokenChannelTarget]:
-    | IDENTIFIER            { .init(identifier: identifier.rawToken) }
+    | identifier            { .init(identifier: identifier.rawToken) }
     ;
 
 # Note: tokenCodeReference must resolve statically to a token reference when PEGParser.expect()/PEGParser.expect(kind:) uses it as its argument.
 #       Usually this can be simplified to a `.tokenReference` for RawTokenType/RawTokenType.TokenKind types that provide statically-accessible token declarations,
 #       but may be any Swift expression that resolves to the desired token when paired with an appropriate tokenizer's token type.
 tokenDefinition[SwiftPEGGrammar.TokenDefinition]:
-    | spec=tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=string ']' ':' ~ tokenSyntax ';'    { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: tokenSyntax), at: _mark) }
-    | spec=tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=string ']' ';'                      { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: nil), at: _mark) }
-    | spec=tokenOrFragmentSpecifier name=IDENTIFIER ':' ~ tokenSyntax ';'                               { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: tokenSyntax), at: _mark) }
-    | spec=tokenOrFragmentSpecifier name=IDENTIFIER ';'                                                 { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: nil), at: _mark) }
+    | spec=tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=string ']' ':' ~ tokenSyntax ';'    { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: tokenSyntax), at: _mark) }
+    | spec=tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=string ']' ';'                      { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: nil), at: _mark) }
+    | spec=tokenOrFragmentSpecifier name=identifier ':' ~ tokenSyntax ';'                               { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: tokenSyntax), at: _mark) }
+    | spec=tokenOrFragmentSpecifier name=identifier ';'                                                 { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: nil), at: _mark) }
     ;
 
 tokenOrFragmentSpecifier[RawToken]:
@@ -239,13 +239,20 @@ tokenSyntaxAtom[CommonAbstract.TokenAtom]:
 tokenSyntaxExclusion[CommonAbstract.TokenExclusion]:
     | '!' start=string '...' end=string             { .rangeLiteral(.from(start), .from(end)) }
     | '!' string                                    { .literal(.from(string)) }
-    | '!' IDENTIFIER                                { .identifier("\(identifier)") }
+    | '!' identifier                                { .identifier("\(identifier)") }
     ;
 
 tokenSyntaxTerminal[CommonAbstract.TokenTerminal]:
-    | IDENTIFIER action                             { .characterPredicate("\(identifier)", action.rawAction) }
+    | identifier action                             { .characterPredicate("\(identifier)", action.rawAction) }
     | start=string '...' end=string                 { .rangeLiteral(.from(start), .from(end)) }
     | string                                        { .literal(.from(string)) }
-    | IDENTIFIER                                    { .identifier("\(identifier)") }
+    | identifier                                    { .identifier("\(identifier)") }
     | '.'                                           { .any }
+    ;
+
+#
+
+identifier[Token]:
+    | OF            { of }
+    | IDENTIFIER    { identifier }
     ;

@@ -69,7 +69,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// meta[SwiftPEGGrammar.Meta]:
-    ///     | "@" name=IDENTIFIER values=metaValue* ';' { self.setLocation(.init(name: name.rawToken, values: values), at: _mark) }
+    ///     | "@" name=identifier values=metaValue* ';' { self.setLocation(.init(name: name.rawToken, values: values), at: _mark) }
     ///     ;
     /// ```
     @memoized("meta")
@@ -79,7 +79,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let _ = try self.expect(kind: .at),
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let values = try self.repeatZeroOrMore({
                 try self.metaValue()
             }),
@@ -95,7 +95,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// metaValue[SwiftPEGGrammar.MetaValue]:
-    ///     | ident=IDENTIFIER { self.setLocation(SwiftPEGGrammar.MetaIdentifierValue(identifier: ident.rawToken), at: _mark) }
+    ///     | ident=identifier { self.setLocation(SwiftPEGGrammar.MetaIdentifierValue(identifier: ident.rawToken), at: _mark) }
     ///     | string { self.setLocation(SwiftPEGGrammar.MetaStringValue(string: string), at: _mark) }
     ///     ;
     /// ```
@@ -104,7 +104,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     public func __metaValue() throws -> SwiftPEGGrammar.MetaValue? {
         let _mark: Mark = self.mark()
 
-        if let ident = try self.expect(kind: .identifier) {
+        if let ident = try self.identifier() {
             return self.setLocation(SwiftPEGGrammar.MetaIdentifierValue(identifier: ident.rawToken), at: _mark)
         }
 
@@ -149,8 +149,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// ruleName[SwiftPEGGrammar.RuleName]:
-    ///     | name=IDENTIFIER '[' ~ type=swiftType ']' { self.setLocation(.init(name: name.rawToken, type: type), at: _mark) }
-    ///     | name=IDENTIFIER { self.setLocation(.init(name: name.rawToken, type: nil), at: _mark) }
+    ///     | name=identifier '[' ~ type=swiftType ']' { self.setLocation(.init(name: name.rawToken, type: type), at: _mark) }
+    ///     | name=identifier { self.setLocation(.init(name: name.rawToken, type: nil), at: _mark) }
     ///     ;
     /// ```
     @memoized("ruleName")
@@ -161,7 +161,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         var _cut: CutFlag = CutFlag()
 
         if
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .leftSquare),
             _cut.toggleOn(),
             let type = try self.swiftType(),
@@ -176,7 +176,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
             return nil
         }
 
-        if let name = try self.expect(kind: .identifier) {
+        if let name = try self.identifier() {
             return self.setLocation(.init(name: name.rawToken, type: nil), at: _mark)
         }
 
@@ -214,7 +214,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// ruleParameter[SwiftPEGGrammar.RuleParameter]:
-    ///     | IDENTIFIER ':' swiftType { self.setLocation(.init(name: identifier.rawToken, type: swiftType), at: _mark) }
+    ///     | identifier ':' swiftType { self.setLocation(.init(name: identifier.rawToken, type: swiftType), at: _mark) }
     ///     ;
     /// ```
     @memoized("ruleParameter")
@@ -223,7 +223,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         let _mark: Mark = self.mark()
 
         if
-            let identifier = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
             let _ = try self.expect(kind: .colon),
             let swiftType = try self.swiftType()
         {
@@ -286,7 +286,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// altLabel[SwiftPEGGrammar.AltLabel]:
-    ///     | label=IDENTIFIER ':' { self.setLocation(.init(name: label.rawToken), at: _mark) }
+    ///     | label=identifier ':' { self.setLocation(.init(name: label.rawToken), at: _mark) }
     ///     ;
     /// ```
     @memoized("altLabel")
@@ -295,7 +295,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         let _mark: Mark = self.mark()
 
         if
-            let label = try self.expect(kind: .identifier),
+            let label = try self.identifier(),
             let _ = try self.expect(kind: .colon)
         {
             return self.setLocation(.init(name: label.rawToken), at: _mark)
@@ -331,8 +331,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// namedItem[SwiftPEGGrammar.NamedItem]:
-    ///     | name=IDENTIFIER '[' type=swiftType ']' '=' ~ item { self.setLocation(.init(name: name.rawToken, item: item, type: type, lookahead: nil), at: _mark) }
-    ///     | name=IDENTIFIER '=' ~ item { self.setLocation(.init(name: name.rawToken, item: item, type: nil, lookahead: nil), at: _mark) }
+    ///     | name=identifier '[' type=swiftType ']' '=' ~ item { self.setLocation(.init(name: name.rawToken, item: item, type: type, lookahead: nil), at: _mark) }
+    ///     | name=identifier '=' ~ item { self.setLocation(.init(name: name.rawToken, item: item, type: nil, lookahead: nil), at: _mark) }
     ///     | item { self.setLocation(.init(name: nil, item: item, type: nil, lookahead: nil), at: _mark) }
     ///     | lookahead { self.setLocation(.init(name: nil, item: nil, type: nil, lookahead: lookahead), at: _mark) }
     ///     ;
@@ -345,7 +345,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         var _cut: CutFlag = CutFlag()
 
         if
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .leftSquare),
             let type = try self.swiftType(),
             let _ = try self.expect(kind: .rightSquare),
@@ -363,7 +363,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         }
 
         if
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .equals),
             _cut.toggleOn(),
             let item = try self.item()
@@ -570,7 +570,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     /// atom[SwiftPEGGrammar.Atom]:
     ///     | '(' ~ alts ')' { self.setLocation(SwiftPEGGrammar.GroupAtom(alts: alts), at: _mark) }
-    ///     | IDENTIFIER atomParameters? { self.setLocation(SwiftPEGGrammar.IdentAtom(identifier: identifier.rawToken, parameters: atomParameters, identity: .unresolved), at: _mark) }
+    ///     | identifier atomParameters? { self.setLocation(SwiftPEGGrammar.IdentAtom(identifier: identifier.rawToken, parameters: atomParameters, identity: .unresolved), at: _mark) }
     ///     | string { self.setLocation(SwiftPEGGrammar.StringAtom(string: string), at: _mark) }
     ///     ;
     /// ```
@@ -597,7 +597,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         }
 
         if
-            let identifier = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
             case let atomParameters = try self.atomParameters()
         {
             return self.setLocation(SwiftPEGGrammar.IdentAtom(identifier: identifier.rawToken, parameters: atomParameters, identity: .unresolved), at: _mark)
@@ -643,7 +643,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// atomParameter[SwiftPEGGrammar.AtomParameter]:
-    ///     | IDENTIFIER ':' action { self.setLocation(.init(label: identifier.rawToken, action: action), at: _mark) }
+    ///     | identifier ':' action { self.setLocation(.init(label: identifier.rawToken, action: action), at: _mark) }
     ///     ;
     /// ```
     @memoized("atomParameter")
@@ -652,7 +652,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         let _mark: Mark = self.mark()
 
         if
-            let identifier = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
             let _ = try self.expect(kind: .colon),
             let action = try self.action()
         {
@@ -668,12 +668,13 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// swiftType[CommonAbstract.SwiftType]:
     ///     | '(' swiftTupleTypeList? ')' { .tuple(swiftTupleTypeList ?? []) }
     ///     | '[' key=swiftType ':' ~ value=swiftType ']' { .dictionary(key: key, value: value) }
+    ///     | '[' DIGITS _=OF ~ value=swiftType ']' { .inlineArray(Int("\(digits)")!, value) }
     ///     | '[' ~ swiftType ']' { .array(swiftType) }
     ///     | swiftType '?' { .optional(swiftType) }
-    ///     | swiftType '.' IDENTIFIER '<' swiftTypeList '>' { .nested(swiftType, .init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
-    ///     | swiftType '.' IDENTIFIER { .nested(swiftType, .init(identifier: "\(identifier)")) }
-    ///     | IDENTIFIER '<' swiftTypeList '>' { .nominal(.init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
-    ///     | IDENTIFIER { .nominal(.init(identifier: "\(identifier)")) }
+    ///     | swiftType '.' identifier '<' swiftTypeList '>' { .nested(swiftType, .init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
+    ///     | swiftType '.' identifier { .nested(swiftType, .init(identifier: "\(identifier)")) }
+    ///     | identifier '<' swiftTypeList '>' { .nominal(.init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
+    ///     | identifier { .nominal(.init(identifier: "\(identifier)")) }
     ///     ;
     /// ```
     @memoizedLeftRecursive("swiftType")
@@ -712,6 +713,23 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let _ = try self.expect(kind: .leftSquare),
+            let digits = try self.expect(kind: .digits),
+            let _ = try self.expect(kind: .of),
+            _cut.toggleOn(),
+            let value = try self.swiftType(),
+            let _ = try self.expect(kind: .rightSquare)
+        {
+            return .inlineArray(Int("\(digits)")!, value)
+        }
+
+        self.restore(_mark)
+
+        if _cut.isOn {
+            return nil
+        }
+
+        if
+            let _ = try self.expect(kind: .leftSquare),
             _cut.toggleOn(),
             let swiftType = try self.swiftType(),
             let _ = try self.expect(kind: .rightSquare)
@@ -737,7 +755,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         if
             let swiftType = try self.swiftType(),
             let _ = try self.expect(kind: .period),
-            let identifier = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
             let _ = try self.expect(kind: .leftAngle),
             let swiftTypeList = try self.swiftTypeList(),
             let _ = try self.expect(kind: .rightAngle)
@@ -750,7 +768,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         if
             let swiftType = try self.swiftType(),
             let _ = try self.expect(kind: .period),
-            let identifier = try self.expect(kind: .identifier)
+            let identifier = try self.identifier()
         {
             return .nested(swiftType, .init(identifier: "\(identifier)"))
         }
@@ -758,7 +776,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         self.restore(_mark)
 
         if
-            let identifier = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
             let _ = try self.expect(kind: .leftAngle),
             let swiftTypeList = try self.swiftTypeList(),
             let _ = try self.expect(kind: .rightAngle)
@@ -768,7 +786,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         self.restore(_mark)
 
-        if let identifier = try self.expect(kind: .identifier) {
+        if let identifier = try self.identifier() {
             return .nominal(.init(identifier: "\(identifier)"))
         }
 
@@ -779,7 +797,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// swiftTypeList[[CommonAbstract.GenericArgumentSwiftType]]:
-    ///     | ','.swiftType+
+    ///     | ','.genericArgumentSwiftType+
     ///     ;
     /// ```
     @memoized("swiftTypeList")
@@ -788,13 +806,13 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         let _mark: Mark = self.mark()
 
         if
-            let swiftType = try self.gather(separator: {
+            let genericArgumentSwiftType = try self.gather(separator: {
                 try self.expect(kind: .comma)
             }, item: {
                 try self.genericArgumentSwiftType()
             })
         {
-            return swiftType
+            return genericArgumentSwiftType
         }
 
         self.restore(_mark)
@@ -802,20 +820,28 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         return nil
     }
 
+    /// ```
+    /// genericArgumentSwiftType[CommonAbstract.GenericArgumentSwiftType]:
+    ///     | DIGITS { .integer(Int("\(digits)")!) }
+    ///     | swiftType { .type(swiftType) }
+    ///     ;
+    /// ```
     @memoized("genericArgumentSwiftType")
     @inlinable
     public func __genericArgumentSwiftType() throws -> CommonAbstract.GenericArgumentSwiftType? {
-        if
-            let digits = try self.expect(kind: .digits)
-        {
+        let _mark: Mark = self.mark()
+
+        if let digits = try self.expect(kind: .digits) {
             return .integer(Int("\(digits)")!)
         }
 
-        if
-            let swiftType = try self.swiftType()
-        {
+        self.restore(_mark)
+
+        if let swiftType = try self.swiftType() {
             return .type(swiftType)
         }
+
+        self.restore(_mark)
 
         return nil
     }
@@ -847,7 +873,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// swiftTupleTypeElement[CommonAbstract.TupleTypeElement]:
-    ///     | label=IDENTIFIER ':' swiftType { .labeled(label: "\(label)", swiftType) }
+    ///     | label=identifier ':' swiftType { .labeled(label: "\(label)", swiftType) }
     ///     | swiftType { .unlabeled(swiftType) }
     ///     ;
     /// ```
@@ -857,7 +883,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         let _mark: Mark = self.mark()
 
         if
-            let label = try self.expect(kind: .identifier),
+            let label = try self.identifier(),
             let _ = try self.expect(kind: .colon),
             let swiftType = try self.swiftType()
         {
@@ -944,7 +970,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// actionAttribute[SwiftPEGGrammar.ActionAttribute]:
-    ///     | '@' IDENTIFIER { self.setLocation(.init(name: identifier.rawToken), at: _mark) }
+    ///     | '@' identifier { self.setLocation(.init(name: identifier.rawToken), at: _mark) }
     ///     ;
     /// ```
     @memoized("actionAttribute")
@@ -954,7 +980,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let _ = try self.expect(kind: .at),
-            let identifier = try self.expect(kind: .identifier)
+            let identifier = try self.identifier()
         {
             return self.setLocation(.init(name: identifier.rawToken), at: _mark)
         }
@@ -1137,8 +1163,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// tokenChannelDeclaration[SwiftPEGGrammar.TokenChannelDeclaration]:
-    ///     | '@' IDENTIFIER name=IDENTIFIER '~>' tokenChannelTarget ';' { "\(identifier)" == "channel" ? self.setLocation(.init(name: name.rawToken, target: tokenChannelTarget), at: _mark) : nil }
-    ///     | '@' IDENTIFIER name=IDENTIFIER? ';' { "\(identifier)" == "channel" ? self.setLocation(.init(name: name?.rawToken, target: nil), at: _mark) : nil }
+    ///     | '@' identifier name=identifier '~>' tokenChannelTarget ';' { "\(identifier)" == "channel" ? self.setLocation(.init(name: name.rawToken, target: tokenChannelTarget), at: _mark) : nil }
+    ///     | '@' identifier name=identifier? ';' { "\(identifier)" == "channel" ? self.setLocation(.init(name: name?.rawToken, target: nil), at: _mark) : nil }
     ///     ;
     /// ```
     @memoized("tokenChannelDeclaration")
@@ -1148,8 +1174,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let _ = try self.expect(kind: .at),
-            let identifier = try self.expect(kind: .identifier),
-            let name = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .tildeArrow),
             let tokenChannelTarget = try self.tokenChannelTarget(),
             let _ = try self.expect(kind: .semicolon)
@@ -1161,8 +1187,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let _ = try self.expect(kind: .at),
-            let identifier = try self.expect(kind: .identifier),
-            case let name = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
+            case let name = try self.identifier(),
             let _ = try self.expect(kind: .semicolon)
         {
             return "\(identifier)" == "channel" ? self.setLocation(.init(name: name?.rawToken, target: nil), at: _mark) : nil
@@ -1175,7 +1201,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// tokenChannelTarget[SwiftPEGGrammar.TokenChannelTarget]:
-    ///     | IDENTIFIER { .init(identifier: identifier.rawToken) }
+    ///     | identifier { .init(identifier: identifier.rawToken) }
     ///     ;
     /// ```
     @memoized("tokenChannelTarget")
@@ -1183,7 +1209,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     public func __tokenChannelTarget() throws -> SwiftPEGGrammar.TokenChannelTarget? {
         let _mark: Mark = self.mark()
 
-        if let identifier = try self.expect(kind: .identifier) {
+        if let identifier = try self.identifier() {
             return .init(identifier: identifier.rawToken)
         }
 
@@ -1194,10 +1220,10 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// tokenDefinition[SwiftPEGGrammar.TokenDefinition]:
-    ///     | spec=tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=string ']' ':' ~ tokenSyntax ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: tokenSyntax), at: _mark) }
-    ///     | spec=tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=string ']' ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: nil), at: _mark) }
-    ///     | spec=tokenOrFragmentSpecifier name=IDENTIFIER ':' ~ tokenSyntax ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: tokenSyntax), at: _mark) }
-    ///     | spec=tokenOrFragmentSpecifier name=IDENTIFIER ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: nil), at: _mark) }
+    ///     | spec=tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=string ']' ':' ~ tokenSyntax ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: tokenSyntax), at: _mark) }
+    ///     | spec=tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=string ']' ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: tokenCodeReference, tokenSyntax: nil), at: _mark) }
+    ///     | spec=tokenOrFragmentSpecifier name=identifier ':' ~ tokenSyntax ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: tokenSyntax), at: _mark) }
+    ///     | spec=tokenOrFragmentSpecifier name=identifier ';' { self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: nil), at: _mark) }
     ///     ;
     /// ```
     @memoized("tokenDefinition")
@@ -1209,7 +1235,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let spec = try self.tokenOrFragmentSpecifier(),
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .leftSquare),
             let tokenCodeReference = try self.string(),
             let _ = try self.expect(kind: .rightSquare),
@@ -1229,7 +1255,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let spec = try self.tokenOrFragmentSpecifier(),
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .leftSquare),
             let tokenCodeReference = try self.string(),
             let _ = try self.expect(kind: .rightSquare),
@@ -1242,7 +1268,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let spec = try self.tokenOrFragmentSpecifier(),
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .colon),
             _cut.toggleOn(),
             let tokenSyntax = try self.tokenSyntax(),
@@ -1259,7 +1285,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let spec = try self.tokenOrFragmentSpecifier(),
-            let name = try self.expect(kind: .identifier),
+            let name = try self.identifier(),
             let _ = try self.expect(kind: .semicolon)
         {
             return self.setLocation(.init(name: name.rawToken, isFragment: spec.kind == .percent, tokenCodeReference: nil, tokenSyntax: nil), at: _mark)
@@ -1502,7 +1528,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// tokenSyntaxExclusion[CommonAbstract.TokenExclusion]:
     ///     | '!' start=string '...' end=string { .rangeLiteral(.from(start), .from(end)) }
     ///     | '!' string { .literal(.from(string)) }
-    ///     | '!' IDENTIFIER { .identifier("\(identifier)") }
+    ///     | '!' identifier { .identifier("\(identifier)") }
     ///     ;
     /// ```
     @memoized("tokenSyntaxExclusion")
@@ -1532,7 +1558,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if
             let _ = try self.expect(kind: .exclamationMark),
-            let identifier = try self.expect(kind: .identifier)
+            let identifier = try self.identifier()
         {
             return .identifier("\(identifier)")
         }
@@ -1544,10 +1570,10 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// tokenSyntaxTerminal[CommonAbstract.TokenTerminal]:
-    ///     | IDENTIFIER action { .characterPredicate("\(identifier)", action.rawAction) }
+    ///     | identifier action { .characterPredicate("\(identifier)", action.rawAction) }
     ///     | start=string '...' end=string { .rangeLiteral(.from(start), .from(end)) }
     ///     | string { .literal(.from(string)) }
-    ///     | IDENTIFIER { .identifier("\(identifier)") }
+    ///     | identifier { .identifier("\(identifier)") }
     ///     | '.' { .any }
     ///     ;
     /// ```
@@ -1557,7 +1583,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         let _mark: Mark = self.mark()
 
         if
-            let identifier = try self.expect(kind: .identifier),
+            let identifier = try self.identifier(),
             let action = try self.action()
         {
             return .characterPredicate("\(identifier)", action.rawAction)
@@ -1581,7 +1607,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         self.restore(_mark)
 
-        if let identifier = try self.expect(kind: .identifier) {
+        if let identifier = try self.identifier() {
             return .identifier("\(identifier)")
         }
 
@@ -1589,6 +1615,32 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if let _ = try self.expect(kind: .period) {
             return .any
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
+    /// identifier[Token]:
+    ///     | OF { of }
+    ///     | IDENTIFIER { identifier }
+    ///     ;
+    /// ```
+    @memoized("identifier")
+    @inlinable
+    public func __identifier() throws -> Token? {
+        let _mark: Mark = self.mark()
+
+        if let of = try self.expect(kind: .of) {
+            return of
+        }
+
+        self.restore(_mark)
+
+        if let identifier = try self.expect(kind: .identifier) {
+            return identifier
         }
 
         self.restore(_mark)
