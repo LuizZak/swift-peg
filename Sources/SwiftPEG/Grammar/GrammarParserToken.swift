@@ -171,6 +171,10 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
             return .init(kind: .identifier, string: stream.substring)
         }
 
+        if consume_OF(from: &stream) {
+            return .init(kind: .of, string: stream.substring)
+        }
+
         if consume_STRING(from: &stream) {
             return .init(kind: .string, string: stream.substring)
         }
@@ -281,6 +285,8 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
         /// `("a"..."z" | "A"..."Z" | "_") ("0"..."9" | "a"..."z" | "A"..."Z" | "_")*`
         case identifier
 
+        case of
+
         /// ```
         /// STRING[".string"]:
         ///     | "\"\"\"" ("\\\"\"\"" | unicodeEscape | "\\\\" | "\\" | !"\"\"\"" .)* "\"\"\""
@@ -355,6 +361,8 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 "~"
             case .backslash:
                 "\\"
+            case .of:
+                "of"
             case .comment:
                 "COMMENT"
             case .digits:
@@ -841,6 +849,24 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 }
             }
 
+            return true
+        }
+    }
+
+    @inlinable
+    public static func consume_OF<StringType>(from stream: inout StringStream<StringType>) -> Bool {
+        let state = stream.save()
+
+        guard stream.advanceIfNext("of") else {
+            return false
+        }
+
+        switch stream.peek() {
+        case "0"..."9", "a"..."z", "A"..."Z", "_":
+            stream.restore(state)
+
+            return false
+        default:
             return true
         }
     }

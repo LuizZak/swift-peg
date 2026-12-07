@@ -98,6 +98,7 @@ public enum CommonAbstract {
     /// swiftType:
     ///     | '(' swiftTypeList? ')'
     ///     | '[' key=swiftType ':' ~ value=swiftType ']'
+    ///     | '[' DIGITS OF ~ swiftType ']'
     ///     | '[' ~ swiftType ']'
     ///     | swiftType '?'
     ///     | swiftType '.' IDENTIFIER '<' swiftTypeList '>'
@@ -111,7 +112,7 @@ public enum CommonAbstract {
     /// separated by commas:
     /// ```
     /// swiftTypeList:
-    ///     | ','.swiftType+
+    ///     | ','.genericArgumentSwiftType+
     ///     ;
     /// ```
     ///
@@ -142,6 +143,11 @@ public enum CommonAbstract {
         /// `'[' ~ swiftType ']'`
         case array(Self)
 
+        /// A Swift inline array type.
+        ///
+        /// `'[' DIGITS OF value=swiftType ']'"
+        case inlineArray(Int, Self)
+
         /// A Swift optional type.
         ///
         /// `swiftType '?'`
@@ -171,6 +177,9 @@ public enum CommonAbstract {
 
             case .dictionary(let key, let value):
                 "[\(key): \(value)]"
+
+            case .inlineArray(let count, let element):
+                "[\(count) of \(element)]"
 
             case .array(let element):
                 "[\(element)]"
@@ -291,7 +300,7 @@ public enum CommonAbstract {
 
         /// An optional set of generic arguments, in case this identifier is
         /// a generic type reference.
-        public var genericArguments: [SwiftType]
+        public var genericArguments: [GenericArgumentSwiftType]
 
         /// Returns a Swift-equivalent type string for this identifier type.
         public var description: String {
@@ -302,14 +311,55 @@ public enum CommonAbstract {
             }
         }
 
-        public init(identifier: Substring, genericArguments: [SwiftType] = []) {
+        public init(identifier: Substring, genericArguments: [GenericArgumentSwiftType] = []) {
             self.identifier = String(identifier)
             self.genericArguments = genericArguments
         }
 
-        public init(identifier: String, genericArguments: [SwiftType] = []) {
+        public init(identifier: String, genericArguments: [GenericArgumentSwiftType] = []) {
             self.identifier = identifier
             self.genericArguments = genericArguments
+        }
+    }
+
+    /// Describes a generic argument for a generic Swift type.
+    ///
+    /// ```
+    /// genericSwiftArgumentType:
+    ///     | swiftType
+    ///     | DIGITS
+    ///     ;
+    /// ```
+    public enum GenericArgumentSwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
+        /// A Swift type generic argument type.
+        ///
+        /// `swiftType`
+        case type(SwiftType)
+
+        /// An integer expression generic argument type.
+        ///
+        /// `DIGITS`
+        case integer(Int)
+
+        public var description: String {
+            switch self {
+            case .type(let type):
+                return type.description
+
+            case .integer(let value):
+                return value.description
+            }
+        }
+
+        /// Initializes this `GenericArgumentSwiftType` as a nominal type of the
+        /// given identifier string.
+        public init(stringLiteral value: StringLiteralType) {
+            self = .type(.init(stringLiteral: value))
+        }
+
+        /// Generates a nominal Swift generic argument type with a given identifier.
+        static func typeName(_ identifier: String) -> Self {
+            .type(.typeName(identifier))
         }
     }
 }
@@ -1123,6 +1173,9 @@ extension CommonAbstract.SwiftType {
         case .array(let inner):
             return .array(inner.asSwiftASTType)
 
+        case .inlineArray(let count, let inner):
+            return .inlineArray(count: count, inner.asSwiftASTType)
+
         case .dictionary(let key, let value):
             return .dictionary(key: key.asSwiftASTType, value: value.asSwiftASTType)
 
@@ -1161,9 +1214,21 @@ extension CommonAbstract.IdentifierSwiftType {
         }
 
         let arguments: [GenericArgumentSwiftType] = self.genericArguments.map { arg in
-            .type(arg.asSwiftASTType)
+            arg.asSwiftASTType
         }
 
         return .generic(self.identifier, parameters: .fromCollection(arguments))
+    }
+}
+
+extension CommonAbstract.GenericArgumentSwiftType {
+    var asSwiftASTType: SwiftAST.GenericArgumentSwiftType {
+        switch self {
+        case .integer(let value):
+            return .literal(value)
+
+        case .type(let type):
+            return .type(type.asSwiftASTType)
+        }
     }
 }

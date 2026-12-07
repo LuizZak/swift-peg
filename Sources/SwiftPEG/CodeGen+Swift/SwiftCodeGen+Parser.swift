@@ -1448,6 +1448,9 @@ internal extension CommonAbstract.SwiftType {
         case .array(let inner):
             return .array(inner.scg_removingTupleLabels())
 
+        case .inlineArray(let count, let inner):
+            return .inlineArray(count, inner.scg_removingTupleLabels())
+
         case .dictionary(let key, let value):
             return .dictionary(
                 key: key.scg_removingTupleLabels(),

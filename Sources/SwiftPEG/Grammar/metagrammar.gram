@@ -112,6 +112,7 @@ atomParameter[SwiftPEGGrammar.AtomParameter]:
 swiftType[CommonAbstract.SwiftType]:
     | '(' swiftTupleTypeList? ')'                       { .tuple(swiftTupleTypeList ?? []) }
     | '[' key=swiftType ':' ~ value=swiftType ']'       { .dictionary(key: key, value: value) }
+    | '[' DIGITS OF ~ value=swiftType ']'               { .inlineArray(Int(digits)!, value) }
     | '[' ~ swiftType ']'                               { .array(swiftType) }
     | swiftType '?'                                     { .optional(swiftType) }
     | swiftType '.' IDENTIFIER '<' swiftTypeList '>'    { .nested(swiftType, .init(identifier: "\(identifier)", genericArguments: swiftTypeList)) }
@@ -121,7 +122,12 @@ swiftType[CommonAbstract.SwiftType]:
     ;
 
 swiftTypeList[[CommonAbstract.SwiftType]]:
-    | ','.swiftType+
+    | ','.genericArgumentSwiftType+
+    ;
+
+genericArgumentSwiftType[CommonAbstract.GenericArgumentSwiftType]:
+    | DIGITS            { .integer(Int("\(DIGITS)")!) }
+    | swiftType         { .type(swiftType) }
     ;
 
 swiftTupleTypeList[[CommonAbstract.TupleTypeElement]]:

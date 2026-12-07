@@ -778,26 +778,44 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     }
 
     /// ```
-    /// swiftTypeList[[CommonAbstract.SwiftType]]:
+    /// swiftTypeList[[CommonAbstract.GenericArgumentSwiftType]]:
     ///     | ','.swiftType+
     ///     ;
     /// ```
     @memoized("swiftTypeList")
     @inlinable
-    public func __swiftTypeList() throws -> [CommonAbstract.SwiftType]? {
+    public func __swiftTypeList() throws -> [CommonAbstract.GenericArgumentSwiftType]? {
         let _mark: Mark = self.mark()
 
         if
             let swiftType = try self.gather(separator: {
                 try self.expect(kind: .comma)
             }, item: {
-                try self.swiftType()
+                try self.genericArgumentSwiftType()
             })
         {
             return swiftType
         }
 
         self.restore(_mark)
+
+        return nil
+    }
+
+    @memoized("genericArgumentSwiftType")
+    @inlinable
+    public func __genericArgumentSwiftType() throws -> CommonAbstract.GenericArgumentSwiftType? {
+        if
+            let digits = try self.expect(kind: .digits)
+        {
+            return .integer(Int("\(digits)")!)
+        }
+
+        if
+            let swiftType = try self.swiftType()
+        {
+            return .type(swiftType)
+        }
 
         return nil
     }
