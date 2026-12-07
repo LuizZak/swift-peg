@@ -6,6 +6,7 @@ public protocol DiffTestCaseFailureReporter {
     func _recordFailure(
         withDescription description: String,
         inFile filePath: String,
+        fileID: String,
         atLine lineNumber: Int,
         expected: Bool
     )
@@ -178,6 +179,7 @@ public class DiffingTest {
         testCase._recordFailure(
             withDescription: message,
             inFile: expectedDiff.location.sourceLocation.fileName,
+            fileID: expectedDiff.location.sourceLocation.fileID,
             atLine: line,
             expected: true
         )
@@ -335,12 +337,13 @@ struct SwiftTestingDiffTestCaseFailureReporter: DiffTestCaseFailureReporter {
     func _recordFailure(
         withDescription description: String,
         inFile filePath: String,
+        fileID: String,
         atLine lineNumber: Int,
         expected: Bool
     ) {
         Issue.record(
             Comment(stringLiteral: description),
-            sourceLocation: .init(fileID: #fileID, filePath: filePath.description, line: lineNumber, column: 0)
+            sourceLocation: .init(fileID: fileID, filePath: filePath.description, line: lineNumber, column: 1)
         )
     }
 }
@@ -350,6 +353,7 @@ struct StandardOutputDiffTestCaseFailureReporter: DiffTestCaseFailureReporter {
     func _recordFailure(
         withDescription description: String,
         inFile filePath: String,
+        fileID: String,
         atLine lineNumber: Int,
         expected: Bool
     ) {

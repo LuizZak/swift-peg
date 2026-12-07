@@ -633,6 +633,7 @@ class TestDiffReporter: DiffTestCaseFailureReporter {
     func _recordFailure(
         withDescription description: String,
         inFile filePath: String,
+        fileID: String,
         atLine lineNumber: Int,
         expected: Bool
     ) {
