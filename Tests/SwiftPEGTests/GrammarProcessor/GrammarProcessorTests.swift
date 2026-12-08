@@ -322,6 +322,29 @@ struct GrammarProcessorTests {
     }
 
     @Test
+    func diagnoseCutInLastAlt() throws {
+        let grammarString = """
+        @token A ;
+        start:
+            | a ~ a
+            | a b
+            ;
+        a: A ;
+        b:
+            | a ~ a
+            ;
+        """
+        let grammar = try parseGrammar(grammarString)
+        let sut = makeSut()
+
+        _ = try sut.process(grammar)
+
+        assertEqual(sut.test_diagnosticMessages(), """
+            Cut within last alt in rule 'b' is redundant: Cuts triggered here don't skip any alt.
+            """)
+    }
+
+    @Test
     func diagnoseNonStandardRepetitionAsLastItem() throws {
         let grammarString = """
         @token A ; @token B ; @token C ;

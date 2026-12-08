@@ -128,6 +128,7 @@ public class GrammarProcessor {
         try computeNullables(in: grammar, knownRules)
         try diagnoseUnreachableRules(in: grammar, knownRules, entryRuleName: entryRuleName)
 
+        try diagnoseRedundantCuts(in: grammar)
         try diagnoseNonStandardRepetitions(in: grammar)
 
         let internalGrammar = InternalGrammar.Grammar.from(grammar)
@@ -419,6 +420,17 @@ public class GrammarProcessor {
         }
     }
 
+    func diagnoseRedundantCuts(in grammar: SwiftPEGGrammar.Grammar) throws {
+        let visitor = RedundantCutVisitor { (rule, alt, cut) in
+            self.diagnostics.append(
+                .cutItemInLastAlt(rule, alt, cut)
+            )
+        }
+
+        let walker = NodeWalker(visitor: visitor)
+        try walker.walk(grammar)
+    }
+
     func diagnoseNonStandardRepetitions(in grammar: SwiftPEGGrammar.Grammar) throws {
         let visitor = NonStandardRepetitionVisitor { (rule, item, repetitionMode) in
             guard repetitionMode != .standard else {
@@ -621,6 +633,9 @@ public class GrammarProcessor {
         /// alternative.
         case nonStandardRepetitionAsLastItem(SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode)
 
+        /// A cut was found in the last alt, which is redundant.
+        case cutItemInLastAlt(SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.Cut)
+
         // MARK: - Tokens file diagnostics
 
         /// A token definition specifies a literal range that cannot be fulfilled.
@@ -695,6 +710,11 @@ public class GrammarProcessor {
                 return """
                     \(modeString) repetition '\(itemInt)' @ \(item.location) at \
                     the end of an alternative will behave as a standard repetition.
+                    """
+
+            case .cutItemInLastAlt(let rule, _, _):
+                return """
+                    Cut within last alt in rule '\(rule.ruleName)' is redundant: Cuts triggered here don't skip any alt.
                     """
 
             case .invalidLiteralRange(let token, let start, let end):
@@ -846,6 +866,30 @@ private extension GrammarProcessor {
             }
 
             return .visitChildren
+        }
+    }
+
+    /// Visitor used to diagnose cuts in last alt of rules.
+    final class RedundantCutVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.Cut) throws -> Void
+
+        var callback: Callback
+
+        init(_ callback: @escaping Callback) {
+            self.callback = callback
+        }
+
+        func visit(_ node: SwiftPEGGrammar.Rule) throws -> NodeVisitChildrenResult {
+            guard let lastAlt = node.alts.last else {
+                return .skipChildren
+            }
+            guard let cut = lastAlt.namedItems.first(where: { $0.lookahead is SwiftPEGGrammar.Cut })?.lookahead as? SwiftPEGGrammar.Cut else {
+                return .skipChildren
+            }
+
+            try callback(node, lastAlt, cut)
+
+            return .skipChildren
         }
     }
 
