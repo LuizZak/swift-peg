@@ -2,7 +2,7 @@
 open class PEGParser<RawTokenizer: RawTokenizerType> {
     public typealias RawToken = RawTokenizer.RawToken
     public typealias Mark = Tokenizer<RawTokenizer>.Mark
-    public typealias CacheEntry<T> = ParserCache<RawTokenizer>.CacheEntry<T>
+    public typealias CacheEntry = ParserCache<RawTokenizer>.CacheEntry
     /// Alias for results of parsing methods that query single tokens.
     public typealias Token = Tokenizer<RawTokenizer>.Token
 

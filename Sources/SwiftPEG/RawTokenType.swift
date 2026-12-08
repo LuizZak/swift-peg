@@ -21,7 +21,7 @@ public protocol RawTokenType: Hashable, Sendable {
 
     /// Gets the length of this token. The logical meaning is dependent on the
     /// underlying raw tokenizer that produced this token, but for string-based
-    /// tokenization, this is the length in unicode grapheme clusters (i.e. Swift's
+    /// tokenization, this is the length in Unicode grapheme clusters (i.e. Swift's
     /// `String.count` property).
     var length: Int { get }
 

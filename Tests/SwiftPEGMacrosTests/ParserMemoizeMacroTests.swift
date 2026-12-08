@@ -24,9 +24,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             public func method() -> Any {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Any> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = __method__()
                 let mark = self.mark()
@@ -56,9 +56,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             public func method<T>() -> T? where T: U {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<T?> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = __method__()
                 let mark = self.mark()
@@ -88,9 +88,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             func method() -> Any {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Any> = other.cache[0] [key] {
+                if let cached: CacheEntry = other.cache[0] [key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = __method__()
                 let mark = self.mark()
@@ -120,9 +120,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `m`.
             func method() async -> Any {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Any> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = await m()
                 let mark = self.mark()
@@ -152,9 +152,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `m`.
             func method() async throws -> Any {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Any> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = try await m()
                 let mark = self.mark()
@@ -184,9 +184,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             func method() -> Any {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Any> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = __method__()
                 let mark = self.mark()
@@ -216,9 +216,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             func method() throws -> Any {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Any> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = try __method__()
                 let mark = self.mark()
@@ -248,9 +248,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             func method(a: Int, _ b: Float, c _c: Bool) throws -> Any {
                 let key = makeKey("method", arguments: [AnyHashable(a), AnyHashable(b), AnyHashable(_c)])
-                if let cached: CacheEntry<Any> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = try __method__(a: a, b, c: _c)
                 let mark = self.mark()
@@ -280,9 +280,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             func method() throws -> Int? {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Int?> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = try __method__()
                 let mark = self.mark()
@@ -315,9 +315,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             func method() throws -> Int? {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Int?> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = try __method__()
                 let mark = self.mark()
@@ -353,9 +353,9 @@ class ParserMemoizeMacroTests: XCTestCase {
             @discardableResult
             func method() throws -> Int? {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Int?> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 let result = try __method__()
                 let mark = self.mark()

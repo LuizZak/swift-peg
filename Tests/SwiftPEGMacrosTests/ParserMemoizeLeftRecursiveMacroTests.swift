@@ -24,16 +24,16 @@ class ParserMemoizeLeftRecursiveMacroTests: XCTestCase {
             /// Memoized version of `__method__`.
             func method() -> Any {
                 let key = makeKey("method", arguments: nil)
-                if let cached: CacheEntry<Any> = self.cache[key] {
+                if let cached: CacheEntry = self.cache[key] {
                     self.restore(cached.mark)
-                    return cached.result
+                    return cached.realize()
                 }
                 // Perform left-recursion by priming the parser cache with a failure on the
                 // first attempt, with successes being fed back into the cache until the next
                 // parse attempt consumes no more tokens than the last.
                 let mark = self.mark()
 
-                self.cache[key] = CacheEntry<Any>(mark: mark, reach: self.reach, result: nil)
+                self.cache[key] = CacheEntry(mark: mark, reach: self.reach)
                 var lastResult: Any
                 var lastMark = mark
 
@@ -56,7 +56,7 @@ class ParserMemoizeLeftRecursiveMacroTests: XCTestCase {
 
                     lastResult = result
                     lastMark = endMark
-                    self.cache[key] = CacheEntry<Any>(mark: lastMark, reach: reach, result: result)
+                    self.cache[key] = CacheEntry(mark: lastMark, reach: reach, result: result)
                 }
 
                 self.restore(lastMark)
@@ -71,7 +71,7 @@ class ParserMemoizeLeftRecursiveMacroTests: XCTestCase {
                     self.restore(endMark)
                 }
 
-                self.cache[key] = CacheEntry<Any>(mark: endMark, reach: reach, result: result)
+                self.cache[key] = CacheEntry(mark: endMark, reach: reach, result: result)
 
                 return result
             }

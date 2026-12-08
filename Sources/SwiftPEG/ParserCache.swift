@@ -5,7 +5,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
     public typealias TokenKind = RawTokenizer.RawToken.TokenKind
 
     @usableFromInline
-    internal var _cache: [Key: CacheEntryType] = [:]
+    internal var _cache: [Key: CacheEntry] = [:]
     @usableFromInline
     internal var _metadata: [String: Any] = [:]
 
@@ -36,7 +36,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
     /// Fetches or stores a cached entry with a given key within this cache.
     /// Returns `nil` if no entries are stored with the given key.
     @inlinable
-    public subscript<Value>(key: Key) -> CacheEntry<Value?>? {
+    public subscript(key: Key) -> CacheEntry? {
         get { fetch(key) }
         set {
             if let newValue {
@@ -60,7 +60,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
     ) {
         for (key, cacheEntry) in other._cache {
             if cacheEntry.isNilValue {
-                _cache[key] = DummyCacheFailure(
+                _cache[key] = .init(
                     mark: key.mark,
                     reach: key.mark
                 )
@@ -155,26 +155,18 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
 
     /// Stores the given key/value pair in this cache.
     @inlinable
-    public mutating func store<T>(_ key: consuming Key, value: CacheEntry<T>) {
+    public mutating func store(_ key: consuming Key, value: CacheEntry) {
         _cache[key] = value
     }
 
     /// Performs a typed cache fetch.
     @inlinable
-    public func fetch<Value>(_ key: Key) -> CacheEntry<Value?>? {
-        guard enabled, let cached = _cache[key] else {
+    public func fetch(_ key: Key) -> CacheEntry? {
+        guard enabled else {
             return nil
         }
 
-        if let cached = cached as? DummyCacheFailure {
-            return CacheEntry<Value?>(
-                mark: cached.mark,
-                reach: cached.reach,
-                result: nil
-            )
-        }
-
-        return cached as? CacheEntry<Value?>
+        return _cache[key]
     }
 
     /// Fetches all keys that point at a given mark.
@@ -241,44 +233,56 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
         return _metadata[key] as? T
     }
 
-    public struct CacheEntry<T>: CacheEntryType {
+    public struct CacheEntry {
         /// The tokenizer position after this cached entry's original parsing.
         public var mark: Mark
         /// The furthest reach point in the tokenizer. Used for diagnostic
         /// purposes.
         public var reach: Mark
         /// The result of this cached entry.
-        public var result: T
+        public var result: Contents
         /// Whether the value stored within this cached entry is an optional of
         /// `nil` value.
         public var isNilValue: Bool
 
         @inlinable
-        public init<U>(mark: Mark, reach: Mark, result: U?) where T == U? {
+        public init<U>(mark: Mark, reach: Mark, result: U?) {
             self.mark = mark
             self.reach = reach
-            self.result = result
+            self.result = .init(result)
             self.isNilValue = result == nil
         }
-    }
-
-    /// A non-realized cache failure that is awaiting to be fetches in a strong-typed
-    /// context to be materialized.
-    public struct DummyCacheFailure: CacheEntryType {
-        /// The tokenizer position after this cached entry's original parsing.
-        public var mark: Mark
-        /// The furthest reach point in the tokenizer. Used for diagnostic
-        /// purposes.
-        public var reach: Mark
-        /// Whether the value stored within this cached entry is an optional of
-        /// `nil` value.
-        public var isNilValue: Bool
 
         @inlinable
         public init(mark: Mark, reach: Mark) {
             self.mark = mark
             self.reach = reach
+            self.result = .none
             self.isNilValue = true
+        }
+
+        public func realize<T>() -> T? {
+            switch result {
+            case .none:
+                return nil
+            case .value(let value):
+                return value as? T
+            }
+        }
+
+        public enum Contents {
+            case none
+            case value(Any)
+
+            public init<T>(_ value: T?) {
+                switch value {
+                case .none:
+                    self = .none
+
+                case .some(let value):
+                    self = .value(value)
+                }
+            }
         }
     }
 
@@ -299,11 +303,4 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
             self.arguments = arguments
         }
     }
-}
-
-/// A type-erased wrapper for `CacheEntry<T>` values.
-public protocol CacheEntryType {
-    /// Whether the value stored within this cached entry is an optional of
-    /// `nil` value.
-    var isNilValue: Bool { get }
 }

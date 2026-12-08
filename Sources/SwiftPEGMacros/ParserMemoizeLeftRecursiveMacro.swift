@@ -38,7 +38,7 @@ class ParserMemoizeLeftRecursiveMacroImplementation: ParserMemoizeMacroImplement
         // parse attempt consumes no more tokens than the last.
         let mark = self.mark()
 
-        \(cache)[key] = CacheEntry<\(typeToCache)>(mark: mark, reach: self.reach, result: nil)
+        \(cache)[key] = CacheEntry(mark: mark, reach: self.reach)
         var lastResult: \(typeToCache)
         var lastMark = mark
 
@@ -61,7 +61,7 @@ class ParserMemoizeLeftRecursiveMacroImplementation: ParserMemoizeMacroImplement
 
             lastResult = result
             lastMark = endMark
-            \(cache)[key] = CacheEntry<\(typeToCache)>(mark: lastMark, reach: reach, result: result)
+            \(cache)[key] = CacheEntry(mark: lastMark, reach: reach, result: result)
         }
 
         self.restore(lastMark)
@@ -76,7 +76,7 @@ class ParserMemoizeLeftRecursiveMacroImplementation: ParserMemoizeMacroImplement
             self.restore(endMark)
         }
 
-        \(cache)[key] = CacheEntry<\(typeToCache)>(mark: endMark, reach: reach, result: result)
+        \(cache)[key] = CacheEntry(mark: endMark, reach: reach, result: result)
         """
     }
 }

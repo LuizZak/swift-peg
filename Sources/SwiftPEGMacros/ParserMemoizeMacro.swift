@@ -124,9 +124,9 @@ class ParserMemoizeMacroImplementation {
                 /// Memoized version of `\(nonMemoizedMethod)`.\(raw: attributes)
                 \(accessLevel)func \(memoizedMethod)\(genericParams)\(parameters) \(effects)-> \(typeToCache)\(genericWhere) {
                     let key = makeKey("\(memoizedMethod)", arguments: \(cacheParams))
-                    if let cached: CacheEntry<\(typeToCache)> = \(cache)[key] {
+                    if let cached: CacheEntry = \(cache)[key] {
                         self.restore(cached.mark)
-                        return cached.result
+                        return cached.realize()
                     }
                     \(cacheMiss)
 
@@ -145,10 +145,10 @@ class ParserMemoizeMacroImplementation {
                     \(cache).incrementMetadata(metadataKey)
 
                     let key = makeKey("\(memoizedMethod)", arguments: \(cacheParams))
-                    if let cached: CacheEntry<\(typeToCache)> = \(cache).fetch(key) {
+                    if let cached: CacheEntry = \(cache).fetch(key) {
                         self.restore(cached.mark)
                         \(cache).incrementMetadata("cacheHit")
-                        return cached.result
+                        return cached.realize()
                     }
                     \(cache).incrementMetadata("cacheMiss")
                     \(cacheMiss)
