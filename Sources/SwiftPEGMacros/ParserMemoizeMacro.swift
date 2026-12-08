@@ -114,8 +114,6 @@ class ParserMemoizeMacroImplementation {
             typeToCache: typeToCache
         )
 
-        _=CodeBlockItemListSyntax.init()
-
         // TODO: Reduce duplication when producing metadata and diagnostics constructs
         if !macroArguments.debugDiagnostics {
             return [
