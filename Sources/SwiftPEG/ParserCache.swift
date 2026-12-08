@@ -5,7 +5,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
     public typealias TokenKind = RawTokenizer.RawToken.TokenKind
 
     @usableFromInline
-    internal var _cache: [Key: Any] = [:]
+    internal var _cache: [Key: CacheEntryType] = [:]
     @usableFromInline
     internal var _metadata: [String: Any] = [:]
 
@@ -58,11 +58,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
         mergeTokenHits: Bool,
         mergeMetadata: Bool
     ) {
-        for (key, value) in other._cache {
-            guard let cacheEntry = value as? CacheEntryType else {
-                continue
-            }
-
+        for (key, cacheEntry) in other._cache {
             if cacheEntry.isNilValue {
                 _cache[key] = DummyCacheFailure(
                     mark: key.mark,
@@ -161,13 +157,6 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
     @inlinable
     public mutating func store<T>(_ key: consuming Key, value: CacheEntry<T>) {
         _cache[key] = value
-    }
-
-    /// Performs an untyped cache fetch.
-    @inlinable
-    public func fetchAny(_ key: Key) -> Any?? {
-        if enabled { _cache[key] }
-        else { nil }
     }
 
     /// Performs a typed cache fetch.

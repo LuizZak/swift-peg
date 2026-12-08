@@ -399,6 +399,8 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// alias for `<item> (<sep> <item>)*`.
     ///
     /// The return is the collected array of `item` productions.
+    ///
+    /// - note: Call is not memoized.
     @inlinable
     public func gather<S, T>(
         separator separatorProducer: () throws -> S?,
@@ -434,6 +436,8 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     ///
     /// Restores the position of the tokenizer to the previous position
     /// before the lookahead.
+    ///
+    /// - note: Call is not memoized.
     @inlinable
     public func positiveLookahead<T>(_ production: () throws -> T?) rethrows -> Bool {
         let mark = self.mark()
@@ -446,6 +450,8 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     ///
     /// Restores the position of the tokenizer to the previous position
     /// before the lookahead.
+    ///
+    /// - note: Call is not memoized.
     @inlinable
     public func negativeLookahead<T>(_ production: () throws -> T?) rethrows -> Bool {
         let mark = self.mark()
