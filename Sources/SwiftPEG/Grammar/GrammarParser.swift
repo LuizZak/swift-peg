@@ -903,7 +903,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// action[SwiftPEGGrammar.Action]:
-    ///     | actionAttribute* "{" ~ balancedTokens "}" { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
+    ///     | actionAttribute* "{" balancedTokens "}" { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
     ///     ;
     /// ```
     @memoized("action")
@@ -911,14 +911,11 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     public func __action() throws -> SwiftPEGGrammar.Action? {
         let _mark: Mark = self.mark()
 
-        var _cut: CutFlag = CutFlag()
-
         if
             let actionAttribute = try self.repeatZeroOrMore({
                 try self.actionAttribute()
             }),
             let _ = try self.expect(kind: .leftBrace),
-            _cut.toggleOn(),
             let balancedTokens = try self.balancedTokens(),
             let _ = try self.expect(kind: .rightBrace)
         {
@@ -927,16 +924,12 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         self.restore(_mark)
 
-        if _cut.isOn {
-            return nil
-        }
-
         return nil
     }
 
     /// ```
     /// failAction[SwiftPEGGrammar.Action]:
-    ///     | actionAttribute* "!!" "{" ~ balancedTokens "}" { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
+    ///     | actionAttribute* "!!" "{" balancedTokens "}" { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
     ///     ;
     /// ```
     @memoized("failAction")
@@ -944,15 +937,12 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     public func __failAction() throws -> SwiftPEGGrammar.Action? {
         let _mark: Mark = self.mark()
 
-        var _cut: CutFlag = CutFlag()
-
         if
             let actionAttribute = try self.repeatZeroOrMore({
                 try self.actionAttribute()
             }),
             let _ = try self.expect(kind: .doubleExclamationMark),
             let _ = try self.expect(kind: .leftBrace),
-            _cut.toggleOn(),
             let balancedTokens = try self.balancedTokens(),
             let _ = try self.expect(kind: .rightBrace)
         {
@@ -960,10 +950,6 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         }
 
         self.restore(_mark)
-
-        if _cut.isOn {
-            return nil
-        }
 
         return nil
     }
@@ -1624,8 +1610,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// identifier[Token]:
-    ///     | OF { of }
     ///     | IDENTIFIER { identifier }
+    ///     | OF { of }
     ///     ;
     /// ```
     @memoized("identifier")
@@ -1633,14 +1619,14 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     public func __identifier() throws -> Token? {
         let _mark: Mark = self.mark()
 
-        if let of = try self.expect(kind: .of) {
-            return of
+        if let identifier = try self.expect(kind: .identifier) {
+            return identifier
         }
 
         self.restore(_mark)
 
-        if let identifier = try self.expect(kind: .identifier) {
-            return identifier
+        if let of = try self.expect(kind: .of) {
+            return of
         }
 
         self.restore(_mark)

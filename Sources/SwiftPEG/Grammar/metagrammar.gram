@@ -142,11 +142,11 @@ swiftTupleTypeElement[CommonAbstract.TupleTypeElement]:
 # Mini-grammar for the actions
 
 action[SwiftPEGGrammar.Action]:
-    | actionAttribute* "{" ~ balancedTokens "}"         { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
+    | actionAttribute* "{" balancedTokens "}"         { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
     ;
 
 failAction[SwiftPEGGrammar.Action]:
-    | actionAttribute* "!!" "{" ~ balancedTokens "}"    { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
+    | actionAttribute* "!!" "{" balancedTokens "}"    { self.setLocation(.init(attributes: actionAttribute, balancedTokens: balancedTokens), at: _mark) }
     ;
 
 actionAttribute[SwiftPEGGrammar.ActionAttribute]:
@@ -253,6 +253,6 @@ tokenSyntaxTerminal[CommonAbstract.TokenTerminal]:
 #
 
 identifier[Token]:
-    | OF            { of }
     | IDENTIFIER    { identifier }
+    | OF            { of }
     ;
