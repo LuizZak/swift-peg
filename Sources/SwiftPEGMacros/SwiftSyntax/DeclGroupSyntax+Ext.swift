@@ -10,7 +10,7 @@ extension DeclGroupSyntax {
 extension DeclModifierSyntax {
     func ext_isAccessLevel() -> Bool {
         switch name.trimmed.description {
-        case "open", "public", "internal", "fileprivate", "private":
+        case "open", "public", "internal", "fileprivate", "private", "package":
             return true
         default:
             return false
