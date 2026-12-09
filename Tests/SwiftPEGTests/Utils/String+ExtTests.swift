@@ -5,13 +5,13 @@ import Testing
 struct StringTests {
     @Test
     func startsUppercased() {
-        #expect("Abc".startsUppercased)
-        #expect("A".startsUppercased)
-        #expect("abc".startsUppercased == false)
-        #expect("a".startsUppercased == false)
-        #expect("0".startsUppercased == false)
-        #expect(" ".startsUppercased == false)
-        #expect("".startsUppercased == false)
+        assertTrue("Abc".startsUppercased)
+        assertTrue("A".startsUppercased)
+        assertFalse("abc".startsUppercased)
+        assertFalse("a".startsUppercased)
+        assertFalse("0".startsUppercased)
+        assertFalse(" ".startsUppercased)
+        assertFalse("".startsUppercased)
     }
 
     @Test

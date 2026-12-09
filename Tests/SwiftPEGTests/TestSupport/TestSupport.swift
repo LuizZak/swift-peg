@@ -182,7 +182,7 @@ func assertNoThrow<T>(
             sourceLocation: sourceLocation
         )
 
-        throw TestError.unexpectedThrow("")
+        throw TestError.unexpectedThrow(error.localizedDescription)
     }
 }
 

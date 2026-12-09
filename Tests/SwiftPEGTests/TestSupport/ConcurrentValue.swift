@@ -11,6 +11,11 @@ final class ConcurrentValue<T> {
         get {
             _lock.lockingForRead { _value }
         }
+        set {
+            _lock.lockingForWrite {
+                _value = newValue
+            }
+        }
         _modify {
             var l = _lock.lockForWrite()
             yield &_value
@@ -22,6 +27,11 @@ final class ConcurrentValue<T> {
     var projectedValue: T {
         get {
             _lock.lockingForRead { _value }
+        }
+        set {
+            _lock.lockingForWrite {
+                _value = newValue
+            }
         }
         _modify {
             var l = _lock.lockForWrite()
