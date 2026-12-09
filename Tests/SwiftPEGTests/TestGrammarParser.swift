@@ -235,6 +235,17 @@ enum TestGrammarAST {
             }
 
             if !stream.isEof && stream.advanceIfNext(".") {
+                if stream.isEof {
+                    return nil
+                }
+
+                switch stream.next() {
+                case "0"..."9":
+                    break
+                default:
+                    return nil
+                }
+
                 loop:
                 while !stream.isEof {
                     switch stream.peek() {
