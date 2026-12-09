@@ -192,10 +192,8 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
         removeTokenKinds(at: mark)
 
         // Productions
-        for key in _cache.keys {
-            if key.mark > mark {
-                removeValue(forKey: key)
-            }
+        _cache = _cache.filter {
+            $0.key.mark < mark
         }
     }
 
@@ -214,7 +212,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
 
     /// Stores metadata on this cache.
     @inlinable
-    public mutating func storeMetadata(_ key: consuming String, _ value: consuming Any) {
+    public mutating func storeMetadata(_ key: String, _ value: Any) {
         _metadata[key] = value
     }
 
