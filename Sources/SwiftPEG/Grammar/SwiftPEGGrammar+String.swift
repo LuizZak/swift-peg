@@ -1,6 +1,6 @@
 extension SwiftPEGGrammar {
     /// A string that was parsed from a grammar file.
-    public struct GrammarString: Hashable {
+    public struct GrammarString: Hashable, Sendable {
         internal var pieces: [Piece]
         internal var quote: Quote
         internal var location: any (Hashable & Comparable & Sendable)
@@ -156,7 +156,7 @@ extension SwiftPEGGrammar {
         }
 
         /// Describes the quotes surrounding a grammar string literal.
-        public enum Quote: Hashable {
+        public enum Quote: Hashable, Sendable {
             case singleQuote
             case doubleQuote
             case tripleQuote
@@ -171,7 +171,7 @@ extension SwiftPEGGrammar {
         }
 
         /// A string segment piece.
-        public enum Piece: Hashable {
+        public enum Piece: Hashable, Sendable {
             case literal(String)
             case escapeSequence(String)
             case unicodeCharacter(UnicodeScalar)
@@ -219,7 +219,7 @@ extension SwiftPEGGrammar {
             /// Reports an escape sequence that was not recognized.
             case unknownEscapeSequence(String, at: String.Index)
 
-            /// Reports a unicode character escape code that is invalid.
+            /// Reports a Unicode character escape code that is invalid.
             case invalidUnicodeCharacter(String, at: String.Index)
 
             /// A token that is not a string token was provided.
@@ -234,7 +234,7 @@ extension SwiftPEGGrammar {
                     return "Unknown escape sequence \(sequence)"
 
                 case .invalidUnicodeCharacter(let sequence, _):
-                    return "Invalid unicode character code \(sequence)"
+                    return "Invalid Unicode character code \(sequence)"
 
                 case .unrecognizedStringToken:
                     return "Expected token with kind SwiftPEGGrammar.Token.TokenKind._string"
