@@ -10,6 +10,8 @@ public class CodeStringBuffer {
     /// The string buffer that represents the final file.
     var buffer: String
 
+    var changeCounter: Int = 0
+
     public convenience init() {
         self.init(startingBuffer: "")
     }
@@ -29,7 +31,10 @@ public class CodeStringBuffer {
     /// Empties the buffer and resets the indentation level back to zero.
     public func resetState() {
         indentation = 0
-        buffer = ""
+        if !buffer.isEmpty {
+            buffer = ""
+            changeCounter &+= 1
+        }
     }
 
     /// Performs end-of-production changes to the buffer, and optionally adds a
@@ -40,9 +45,17 @@ public class CodeStringBuffer {
     ///
     /// Returns the contents of the buffer.
     public func finishBuffer(addTrailingNewline: Bool = false) -> String {
+        var hasChanged = false
+
         while buffer.hasSuffix("\n") {
             buffer.removeLast()
+            hasChanged = true
         }
+
+        if hasChanged {
+            changeCounter &+= 1
+        }
+
         if addTrailingNewline {
             ensureNewline()
         }
@@ -101,6 +114,7 @@ public class CodeStringBuffer {
     /// Emits the given text into the buffer as-is.
     public func emitRaw(_ text: some StringProtocol) {
         buffer += text
+        changeCounter &+= 1
     }
 
     /// Emits the given text into the buffer, automatically indenting text if
@@ -111,7 +125,7 @@ public class CodeStringBuffer {
     ///
     /// If `text` is empty, no change to the buffer is made.
     public func emit(_ text: some StringProtocol) {
-        if text.isEmpty { return }
+        guard !text.isEmpty else { return }
         if !(text.first?.isNewline ?? false) {
             ensureIndentation()
         }
@@ -129,7 +143,11 @@ public class CodeStringBuffer {
     ///
     /// Indentation of the incoming text is appended to the current indentation
     /// level of the buffer.
+    ///
+    /// If `text` is empty, no change to the buffer is made.
     public func emitMultiline(_ text: some StringProtocol) {
+        guard !text.isEmpty else { return }
+
         let lines = text.split(omittingEmptySubsequences: false) {
             $0.isNewline
         }
@@ -278,6 +296,7 @@ public class CodeStringBuffer {
     /// the buffer is emptied completely.
     public func backtrackWhitespace() {
         buffer = buffer.trimmingWhitespaceTrail()
+        changeCounter &+= 1
     }
 
     /// Ensures the last character of the buffer is a line feed (\n). If not, a
@@ -338,26 +357,24 @@ public class CodeStringBuffer {
     /// emits content conditionally only if changes to the buffer where made since
     /// the last point monitored.
     public class ConditionalEmitter {
-        // TODO: Change the state being watched to something lighter like a
-        // TODO: simple counter integer on CodeStringBuffer
-        typealias State = String
+        typealias State = Int
 
         private let codeBuffer: CodeStringBuffer
-        private var state: State
+        private var state: Int
 
         init(codeBuffer: CodeStringBuffer) {
             self.codeBuffer = codeBuffer
-            self.state = codeBuffer.buffer
+            self.state = codeBuffer.changeCounter
         }
 
         private func _recordState() {
-            self.state = codeBuffer.buffer
+            self.state = codeBuffer.changeCounter
         }
 
         /// Returns whether the contents of the underlying buffer have changed
         /// since the last time this conditional emitter emitted something.
         private func _hasChanged() -> Bool {
-            self.state != codeBuffer.buffer
+            self.state != codeBuffer.changeCounter
         }
 
         /// Conditionally executes a given block if the buffer has been changed
