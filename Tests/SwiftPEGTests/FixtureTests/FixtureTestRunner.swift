@@ -252,7 +252,7 @@ class FixtureTestRunner {
                 fileID: #fileID,
                 filePath: file,
                 line: line,
-                column: 0
+                column: 1
             )
         )
     }

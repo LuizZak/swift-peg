@@ -1,11 +1,12 @@
 # Ensure auxiliary rules are reused, but only if reused rules share a memoization mode.
 @grammar """
 start: a ;
-a: b (c d) ;
-b: 'b' (c d) ;
+a: b (a: c d) f ;
+b: 'b' (b: c d) ;
 c: 'c' ;
 d: 'd' ;
-e: e | (c d) 'a' ;
+e: e | (a: c d) 'a' ;
+f: (a: c d) 'a' ;
 """ ;
 
 @expectedParser """
@@ -31,7 +32,7 @@ extension Parser {
 
     /// ```
     /// a:
-    ///     | b (c d)
+    ///     | b (a: c d) f
     ///     ;
     /// ```
     @memoized("a")
@@ -41,7 +42,8 @@ extension Parser {
 
         if
             let b = try self.b(),
-            case let (c?, d?) = self.shuffleTuple(try self._a__group_())
+            case let (c?, d?) = self.shuffleTuple(try self._a__group_()),
+            let f = try self.f()
         {
             return Node()
         }
@@ -53,7 +55,7 @@ extension Parser {
 
     /// ```
     /// b:
-    ///     | 'b' (c d)
+    ///     | 'b' (b: c d)
     ///     ;
     /// ```
     @memoized("b")
@@ -63,7 +65,7 @@ extension Parser {
 
         if
             let _ = try self.expect("b"),
-            case let (c?, d?) = self.shuffleTuple(try self._a__group_())
+            case let (c?, d?) = self.shuffleTuple(try self._b__group_())
         {
             return Node()
         }
@@ -114,7 +116,7 @@ extension Parser {
     /// ```
     /// e:
     ///     | e
-    ///     | (c d) 'a'
+    ///     | (a: c d) 'a'
     ///     ;
     /// ```
     @memoizedLeftRecursive("e")
@@ -141,8 +143,30 @@ extension Parser {
     }
 
     /// ```
+    /// f:
+    ///     | (a: c d) 'a'
+    ///     ;
+    /// ```
+    @memoized("f")
+    @inlinable
+    public func __f() throws -> Node? {
+        let _mark: Mark = self.mark()
+
+        if
+            case let (c?, d?) = self.shuffleTuple(try self._a__group_()),
+            let _ = try self.expect("a")
+        {
+            return Node()
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
     /// _a__group_[(Node, Node)]:
-    ///     | c d { (c: c, d: d) }
+    ///     | a: c d { (c: c, d: d) }
     ///     ;
     /// ```
     @memoized("_a__group_")
@@ -163,8 +187,30 @@ extension Parser {
     }
 
     /// ```
+    /// _b__group_[(Node, Node)]:
+    ///     | b: c d { (c: c, d: d) }
+    ///     ;
+    /// ```
+    @memoized("_b__group_")
+    @inlinable
+    public func ___b__group_() throws -> (Node, Node)? {
+        let _mark: Mark = self.mark()
+
+        if
+            let c = try self.c(),
+            let d = try self.d()
+        {
+            return (c: c, d: d)
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
     /// _e__group_[(Node, Node)]:
-    ///     | c d { (c: c, d: d) }
+    ///     | a: c d { (c: c, d: d) }
     ///     ;
     /// ```
     @inlinable

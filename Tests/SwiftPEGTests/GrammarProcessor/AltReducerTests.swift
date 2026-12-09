@@ -174,18 +174,18 @@ struct AltReducerTests {
             try parseAlt("e (a b | c d)"),
             try parseAlt("e (a b | c)"),
             try parseAlt("e (a b | d)"),
-            try parseAlt("e (a b)"),
+            try parseAlt("e a b"),
             try parseAlt("e (a | c d)"),
             try parseAlt("e (a | c)"),
             try parseAlt("e (a | d)"),
-            try parseAlt("e (a)"),
+            try parseAlt("e a"),
             try parseAlt("e (b | c d)"),
             try parseAlt("e (b | c)"),
             try parseAlt("e (b | d)"),
-            try parseAlt("e (b)"),
-            try parseAlt("e (c d)"),
-            try parseAlt("e (c)"),
-            try parseAlt("e (d)"),
+            try parseAlt("e b"),
+            try parseAlt("e c d"),
+            try parseAlt("e c"),
+            try parseAlt("e d"),
             try parseAlt("e"),
         ])
     }
@@ -203,7 +203,7 @@ struct AltReducerTests {
             try parseAlt("e (a b | c? d?)"),
             try parseAlt("e (a | c? d?)"),
             try parseAlt("e (b | c? d?)"),
-            try parseAlt("e (c? d?)"),
+            try parseAlt("e c? d?"),
         ])
     }
 }

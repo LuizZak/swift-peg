@@ -301,6 +301,8 @@ extension SwiftCodeGen {
 
         let comments = generateRuleDocComment(rule)
 
+        let rule = rule.flattened()
+
         // @memoized/@memoizedLeftRecursive
         // @inlinable
         let name = bindingEngine.alias(for: rule)

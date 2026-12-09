@@ -2160,31 +2160,10 @@ struct SwiftCodeGenTests {
                     if
                         let b = try self.b(),
                         let c = try self.c(),
-                        case let (d?, e?) = self.shuffleTuple(try self._a__group_())
-                    {
-                        return ANode()
-                    }
-
-                    self.restore(_mark)
-
-                    return nil
-                }
-
-                /// ```
-                /// _a__group_[(Node, Node)]:
-                ///     | d e { (d: d, e: e) }
-                ///     ;
-                /// ```
-                @memoized("_a__group_")
-                @inlinable
-                public func ___a__group_() throws -> (Node, Node)? {
-                    let _mark: Mark = self.mark()
-
-                    if
                         let d = try self.d(),
                         let e = try self.e()
                     {
-                        return (d: d, e: e)
+                        return ANode()
                     }
 
                     self.restore(_mark)
@@ -2200,7 +2179,7 @@ struct SwiftCodeGenTests {
     func generateParser_groupInAtom_exposesBindings() throws {
         let grammar = try parseInternalGrammar("""
         @token d; @tokenCallKind "expectKind" ;
-        start: a (b+ cBind=c 'd') ;
+        start: a (a: b+ cBind=c 'd') ;
         a[A]: 'a' ;
         b[B]: 'b' ;
         c[C]: 'c'? 'e' ;
@@ -2215,7 +2194,7 @@ struct SwiftCodeGenTests {
             extension Parser {
                 /// ```
                 /// start:
-                ///     | a (b+ cBind=c 'd')
+                ///     | a (a: b+ cBind=c 'd')
                 ///     ;
                 /// ```
                 @memoized("start")
@@ -2297,7 +2276,7 @@ struct SwiftCodeGenTests {
 
                 /// ```
                 /// _start__group_[([B], C)]:
-                ///     | b+ cBind=c 'd' { (b: b, cBind: cBind) }
+                ///     | a: b+ cBind=c 'd' { (b: b, cBind: cBind) }
                 ///     ;
                 /// ```
                 @memoized("_start__group_")
@@ -3068,7 +3047,7 @@ struct SwiftCodeGenTests {
                 public func __a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
-                    if case let (b, c) = self.shuffleTuple(try self._a__opt()) {
+                    if case let (b, c) = self.shuffleTuple(try self._a__group_()) {
                         return Node()
                     }
 
@@ -3078,13 +3057,13 @@ struct SwiftCodeGenTests {
                 }
 
                 /// ```
-                /// _a__opt[(Node, Node)]:
+                /// _a__group_[(Node, Node)]:
                 ///     | b '\' c { (b: b, c: c) }
                 ///     ;
                 /// ```
-                @memoized("_a__opt")
+                @memoized("_a__group_")
                 @inlinable
-                public func ___a__opt() throws -> (Node, Node)? {
+                public func ___a__group_() throws -> (Node, Node)? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -3136,7 +3115,7 @@ struct SwiftCodeGenTests {
                 public func __a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
-                    if case let name = try self._a__opt() {
+                    if case let name = try self._a__group_() {
                         return name
                     }
 
@@ -3146,13 +3125,13 @@ struct SwiftCodeGenTests {
                 }
 
                 /// ```
-                /// _a__opt[Token]:
+                /// _a__group_[Token]:
                 ///     | '+' nameInner='\' '-' { nameInner }
                 ///     ;
                 /// ```
-                @memoized("_a__opt")
+                @memoized("_a__group_")
                 @inlinable
-                public func ___a__opt() throws -> Token? {
+                public func ___a__group_() throws -> Token? {
                     let _mark: Mark = self.mark()
 
                     if

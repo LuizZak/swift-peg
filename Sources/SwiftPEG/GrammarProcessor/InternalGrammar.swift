@@ -142,11 +142,12 @@ public enum InternalGrammar {
 
         /// Flattens rules that have a single alt in parenthesis.
         public func flattened() -> Self {
-            guard alts.count == 1 && alts[0].namedItems.count == 1 else {
-                return self
-            }
-
             var copy = self
+            copy.alts = alts.compactMap({ $0.flattened() })
+
+            guard alts.count == 1 && alts[0].namedItems.count == 1 else {
+                return copy
+            }
 
             switch alts[0].namedItems[0] {
             case .item(_, .atom(.group(let alts)), _):
@@ -220,7 +221,11 @@ public enum InternalGrammar {
         }
 
         public var description: String {
-            var string = self.namedItems.map(\.description).joined(separator: " ")
+            var string = ""
+            if let label {
+                string += "\(label): "
+            }
+            string += self.namedItems.map(\.description).joined(separator: " ")
             if let action {
                 string += " \(action)"
             }
@@ -236,7 +241,7 @@ public enum InternalGrammar {
             let namedItems = namedItems.compactMap(\.removingCuts)
             if namedItems.isEmpty { return nil }
 
-            return .init(namedItems: namedItems, action: action, failAction: failAction)
+            return .init(label: label, namedItems: namedItems, action: action, failAction: failAction)
         }
 
         /// Returns a copy of `self` with any optional productions elided.
@@ -245,7 +250,7 @@ public enum InternalGrammar {
             let namedItems = namedItems.compactMap(\.reduced)
             if namedItems.isEmpty { return nil }
 
-            return .init(namedItems: namedItems, action: action, failAction: failAction)
+            return .init(label: label, namedItems: namedItems, action: action, failAction: failAction)
         }
 
         /// Flattens this alt. Returns a copy of `self` with nested productions
@@ -258,7 +263,24 @@ public enum InternalGrammar {
                 return nil
             }
 
-            return .init(namedItems: namedItems, action: action, failAction: failAction)
+            var result: [NamedItem] = []
+            for namedItem in namedItems {
+                switch namedItem {
+                case .item(nil, .atom(let atom), nil):
+                    switch atom {
+                    case .group(let alts) where alts.count == 1 && alts[0].label == nil && alts[0].action == nil && alts[0].failAction == nil:
+                        result.append(contentsOf: alts[0].namedItems)
+
+                    default:
+                        result.append(namedItem)
+                    }
+
+                default:
+                    result.append(namedItem)
+                }
+            }
+
+            return .init(label: label, namedItems: result, action: action, failAction: failAction)
         }
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
