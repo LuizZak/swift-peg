@@ -401,6 +401,71 @@ struct SwiftCodeGenTests {
     }
 
     @Test
+    func generateParser_emitTypesInBindings_namedItemType() throws {
+        let grammar = makeGrammar([
+            .init(name: "a", alts: [
+                .init(namedItems: [
+                    .item(.atom(.string("b", trimmed: "b")), type: "CustomType")
+                ]),
+            ]),
+            .init(name: "b", alts: [
+                .init(namedItems: [
+                    .item(.atom(.token("a")), type: "CustomType")
+                ]),
+            ]),
+        ])
+        let sut = makeSut(grammar)
+
+        let result = try sut.generateParser(
+            settings: .default.with(\.emitTypesInBindings, value: true)
+        )
+
+        diffTest(expected: """
+            // TestParser
+            extension TestParser {
+                /// ```
+                /// a:
+                ///     | b[CustomType]
+                ///     ;
+                /// ```
+                @memoized("a")
+                @inlinable
+                public func __a() throws -> Node? {
+                    let _mark: Mark = self.mark()
+
+                    if let _: CustomType = try self.expect("b") {
+                        return Node()
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+
+                /// ```
+                /// b:
+                ///     | a[CustomType]
+                ///     ;
+                /// ```
+                @memoized("b")
+                @inlinable
+                public func __b() throws -> Node? {
+                    let _mark: Mark = self.mark()
+
+                    if let a: CustomType = try self.a() {
+                        return a
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+            }
+
+            """).diff(result)
+    }
+
+    @Test
     func generateParser_implicitBindings_false() throws {
         let grammar = try parseInternalGrammar("""
         @implicitBindings "false" ;

@@ -299,6 +299,13 @@ class BindingEngine {
         case .item(let name?, let item, let type):
             return [(name, type ?? typeForItem(item).be_unwrapped())]
 
+        case .item(_, let item, let type?):
+            // TODO: Figure out a better way to use the provided type in the bindings
+            let bindings = bindings(for: item).be_unwrapped()
+            return bindings.map { (name, _) in
+                (name, type)
+            }
+
         case .item(_, let item, _):
             let bindings = bindings(for: item)
             return bindings.be_unwrapped()
