@@ -155,7 +155,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
 
     /// Stores the given key/value pair in this cache.
     @inlinable
-    public mutating func store(_ key: consuming Key, value: CacheEntry) {
+    public mutating func store(_ key: Key, value: CacheEntry) {
         _cache[key] = value
     }
 
@@ -244,7 +244,7 @@ public struct ParserCache<RawTokenizer: RawTokenizerType> {
         public var isNilValue: Bool
 
         @inlinable
-        public init<U>(mark: Mark, reach: Mark, result: U?) {
+        public init<T>(mark: Mark, reach: Mark, result: T?) {
             self.mark = mark
             self.reach = reach
             self.result = .init(result)
