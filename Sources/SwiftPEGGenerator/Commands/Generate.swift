@@ -103,13 +103,22 @@ struct Generate: ParsableCommand {
         )
         var omitRedundantMarkRestores: Bool = false
 
+        @Option(
+            help: """
+            If provided, specializes all parsing methods with a raw tokenizer of \
+            the given type via '@specialized(where RawTokenizer == <<specialized-raw-tokenizer>>)'
+            """
+        )
+        var specializedRawTokenizer: String? = nil
+
         func toSwiftCodeGenParserGenSettings() throws -> SwiftCodeGen.ParserGenSettings {
             .init(
                 omitUnreachable: omitUnreachable,
                 emitTypesInBindings: emitTypesInBindings,
                 omitRedundantMarkRestores: omitRedundantMarkRestores,
                 emitProducerProtocol: emitProducerProtocol,
-                emitVoidProducer: emitVoidProducer
+                emitVoidProducer: emitVoidProducer,
+                specializedRawTokenizer: specializedRawTokenizer
             )
         }
     }

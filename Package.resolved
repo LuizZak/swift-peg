@@ -1,5 +1,5 @@
 {
-  "originHash" : "2761ce49bdc226655faa7f1281b0ee21c7f2256189f8e24018c11b52b0c98edb",
+  "originHash" : "03eb8a26b71fbd1815fab92cb05de6b604b0ea55da35c3100d46f9afd37cee08",
   "pins" : [
     {
       "identity" : "console",
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LuizZak/SwiftAST.git",
       "state" : {
-        "revision" : "e12efc059d69840b542d522aa5d6f6d49f3e63f1",
-        "version" : "0.17.0"
+        "revision" : "b3e37c7acbeb91188139cb7f652ec9f36485722a",
+        "version" : "0.20.0"
       }
     }
   ],

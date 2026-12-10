@@ -266,7 +266,7 @@ extension SwiftCodeGen {
             accessLevel: .internal,
             signature: .init(
                 attributes: ["inlinable"],
-                genericParameters: ["StringType"],
+                genericParameters: [.type("StringType")],
                 name: "recordTokenAttempt",
                 parameters: parameters,
                 returnType: .void,
@@ -319,7 +319,7 @@ extension SwiftCodeGen {
             accessLevel: accessLevel,
             signature: .init(
                 attributes: attributes,
-                genericParameters: [.init(typeName: genericArg)],
+                genericParameters: [.type(.init(typeName: genericArg))],
                 name: "from",
                 parameters: [
                     .init(label: "stream", name: "stream", type: .generic("StringStream", parameters: [.type(.typeName(genericArg))]), modifier: .inout),
@@ -670,7 +670,7 @@ extension SwiftCodeGen {
         let methodName = parseMethodName(for: token)
         let signature = FunctionSignature(
             attributes: attributes,
-            genericParameters: ["StringType"],
+            genericParameters: [.type("StringType")],
             name: methodName,
             parameters: [
                 .init(label: "from", name: "stream", type: .generic("StringStream", parameters: [.type("StringType")]), modifier: .inout)

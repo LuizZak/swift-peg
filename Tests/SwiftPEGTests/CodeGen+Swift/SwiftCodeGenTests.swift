@@ -1208,6 +1208,44 @@ struct SwiftCodeGenTests {
     }
 
     @Test
+    func generateParser_specializeRawTokenizer() throws {
+        let grammar = try parseInternalGrammar("""
+        start: 'a' ;
+        """)
+        let sut = makeSut(grammar)
+
+        let result = try sut.generateParser(
+            settings: .default
+                .with(\.specializedRawTokenizer, value: "SomeRawTokenizer")
+        )
+
+        diffTest(expected: #"""
+            extension Parser {
+                /// ```
+                /// start:
+                ///     | 'a'
+                ///     ;
+                /// ```
+                @memoized("start")
+                @inlinable
+                @specialized(where RawTokenizer == SomeRawTokenizer)
+                public func __start() throws -> Node? {
+                    let _mark: Mark = self.mark()
+
+                    if let _ = try self.expect("a") {
+                        return Node()
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+            }
+
+            """#).diff(result)
+    }
+
+    @Test
     func generateParser_respectsTokenCallMeta() throws {
         let grammar = makeGrammar([
             .init(name: "a", alts: [

@@ -305,6 +305,7 @@ extension SwiftCodeGen {
 
         // @memoized/@memoizedLeftRecursive
         // @inlinable
+        // @specialized
         let name = bindingEngine.alias(for: rule)
         let memoizationMode = memoizationMode(for: production)
 
@@ -424,6 +425,7 @@ extension SwiftCodeGen {
 
         // @memoized/@memoizedLeftRecursive
         // @inlinable
+        // @specialized
         let attributes = generateRuleMethodAttributes(
             memoization: info.memoizationMode,
             memoizedName: ruleName
@@ -601,6 +603,7 @@ extension SwiftCodeGen {
     /// ```
     /// <none> / @memoized("<name>") / @memoizedLeftRecursive("<name>")
     /// @inlinable
+    /// [@specialized(where RawTokenizer == <<RawTokenizerName>>)]
     /// ```
     fileprivate func generateRuleMethodAttributes(
         memoization: MemoizationMode,
@@ -626,6 +629,14 @@ extension SwiftCodeGen {
         }
 
         result.append(.init(name: "inlinable"))
+
+        if let specializedRawTokenizer = latestSettings.specializedRawTokenizer {
+            result.append(
+                .init(name: "specialized", arguments: [
+                    .unlabeled(raw: "where RawTokenizer == \(specializedRawTokenizer)")
+                ])
+            )
+        }
 
         return result
     }

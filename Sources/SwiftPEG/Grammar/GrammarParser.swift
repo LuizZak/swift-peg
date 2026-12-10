@@ -29,6 +29,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("start")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __start() throws -> SwiftPEGGrammar.Grammar? {
         let _mark: Mark = self.mark()
 

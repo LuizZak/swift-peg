@@ -257,14 +257,15 @@ public class SwiftCodeGen {
     }
 
     /// Settings that can be specified during parser code generation.
-    public struct ParserGenSettings: Sendable, BitwiseCopyable {
+    public struct ParserGenSettings: Sendable {
         /// Gets the static default settings configuration.
         public static let `default`: Self = Self(
             omitUnreachable: false,
             emitTypesInBindings: false,
             omitRedundantMarkRestores: false,
             emitProducerProtocol: false,
-            emitVoidProducer: false
+            emitVoidProducer: false,
+            specializedRawTokenizer: nil
         )
 
         /// Whether to omit unreachable rules, as detected by a `GrammarProcessor`
@@ -309,18 +310,23 @@ public class SwiftCodeGen {
         /// If `emitProducerProtocol` is not `true`, this setting has no effect.
         public var emitVoidProducer: Bool
 
+        /// If non-nil, specializes all parsing methods with a `@specialized(where RawTokenizer == <<specializedRawTokenizer>>)`
+        public var specializedRawTokenizer: String?
+
         public init(
             omitUnreachable: Bool,
             emitTypesInBindings: Bool,
             omitRedundantMarkRestores: Bool,
             emitProducerProtocol: Bool,
-            emitVoidProducer: Bool
+            emitVoidProducer: Bool,
+            specializedRawTokenizer: String?
         ) {
             self.omitUnreachable = omitUnreachable
             self.emitTypesInBindings = emitTypesInBindings
             self.omitRedundantMarkRestores = omitRedundantMarkRestores
             self.emitProducerProtocol = emitProducerProtocol
             self.emitVoidProducer = emitVoidProducer
+            self.specializedRawTokenizer = specializedRawTokenizer
         }
 
         /// Returns a copy of `self` with a given keypath modified to be `value`.

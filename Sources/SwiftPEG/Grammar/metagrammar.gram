@@ -4,6 +4,7 @@
 @parserName "GrammarParser" ;
 @generationKind class ;
 @tokenTypeName "GrammarParserToken" ;
+@specializeRawTokenizer "GrammarRawTokenizer" ;
 @parserHeader """
 // HEADS UP! This is a generated file
 

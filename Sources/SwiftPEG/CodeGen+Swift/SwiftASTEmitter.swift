@@ -603,6 +603,28 @@ extension SwiftASTEmitter {
     }
 
     /// `<argument1>, <argument2>, ...`
+    func emit(_ attributeArguments: [DeclarationAttribute.Argument]) {
+        buffer.emitWithSeparators(attributeArguments, separator: ", ") { argument in
+            emit(argument)
+        }
+    }
+
+    /// `<argument1>`
+    func emit(_ attributeArgument: DeclarationAttribute.Argument) {
+        if let label = attributeArgument.label {
+            buffer.emit("\(label): ")
+        }
+
+        switch attributeArgument.value {
+        case .expression(let exp):
+            emit(exp)
+
+        case .rawTokens(let string):
+            buffer.emit(string)
+        }
+    }
+
+    /// `<argument1>, <argument2>, ...`
     func emit(_ arguments: [ParameterSignature]) {
         buffer.emitWithSeparators(arguments, separator: ", ") { argument in
             if let label = argument.label {

@@ -24,7 +24,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser.git", exact: "1.8.2"),
         .package(url: "https://github.com/LuizZak/Console.git", exact: "0.15.0"),
         .package(url: "https://github.com/LuizZak/MiniDigraph.git", exact: "0.9.1"),
-        .package(url: "https://github.com/LuizZak/SwiftAST.git", exact: "0.17.0"),
+        .package(url: "https://github.com/LuizZak/SwiftAST.git", exact: "0.20.0"),
     ],
     targets: [
         .macro(
