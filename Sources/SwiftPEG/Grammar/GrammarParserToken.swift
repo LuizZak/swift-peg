@@ -397,7 +397,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 return false
             }
 
-            while stream.advanceIfNext(" ") || stream.advanceIfNext("\t") || stream.advanceIfNext("\n") || stream.advanceIfNext("\r") {
+            while stream.advanceIfNext(character: " ") || stream.advanceIfNext(character: "\t") || stream.advanceIfNext(character: "\n") || stream.advanceIfNext(character: "\r") {
             }
 
             return true
@@ -411,7 +411,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_AMPERSAND<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("&")
+        stream.advanceIfNext(character: "&")
     }
 
     /// ```
@@ -421,7 +421,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_AT<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("@")
+        stream.advanceIfNext(character: "@")
     }
 
     /// ```
@@ -431,7 +431,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_BACKTICK<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("`")
+        stream.advanceIfNext(character: "`")
     }
 
     /// ```
@@ -441,7 +441,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_BAR<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("|")
+        stream.advanceIfNext(character: "|")
     }
 
     /// ```
@@ -451,7 +451,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_COLON<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(":")
+        stream.advanceIfNext(character: ":")
     }
 
     /// ```
@@ -461,7 +461,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_COMMA<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(",")
+        stream.advanceIfNext(character: ",")
     }
 
     /// ```
@@ -471,7 +471,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_DOLLAR<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("$")
+        stream.advanceIfNext(character: "$")
     }
 
     /// ```
@@ -501,7 +501,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_EQUALS<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("=")
+        stream.advanceIfNext(character: "=")
     }
 
     /// ```
@@ -511,7 +511,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_EXCLAMATIONMARK<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("!")
+        stream.advanceIfNext(character: "!")
     }
 
     /// ```
@@ -521,7 +521,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_FORWARDSLASH<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("/")
+        stream.advanceIfNext(character: "/")
     }
 
     /// ```
@@ -531,7 +531,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_LEFTANGLE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("<")
+        stream.advanceIfNext(character: "<")
     }
 
     /// ```
@@ -541,7 +541,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_LEFTBRACE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("{")
+        stream.advanceIfNext(character: "{")
     }
 
     /// ```
@@ -551,7 +551,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_LEFTPAREN<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("(")
+        stream.advanceIfNext(character: "(")
     }
 
     /// ```
@@ -561,7 +561,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_LEFTSQUARE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("[")
+        stream.advanceIfNext(character: "[")
     }
 
     /// ```
@@ -571,7 +571,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_MINUS<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("-")
+        stream.advanceIfNext(character: "-")
     }
 
     /// ```
@@ -591,7 +591,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_PERCENT<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("%")
+        stream.advanceIfNext(character: "%")
     }
 
     /// ```
@@ -601,7 +601,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_PERIOD<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(".")
+        stream.advanceIfNext(character: ".")
     }
 
     /// ```
@@ -611,7 +611,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_PLUS<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("+")
+        stream.advanceIfNext(character: "+")
     }
 
     /// ```
@@ -621,7 +621,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_QUESTIONMARK<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("?")
+        stream.advanceIfNext(character: "?")
     }
 
     /// ```
@@ -631,7 +631,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_RIGHTANGLE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(">")
+        stream.advanceIfNext(character: ">")
     }
 
     /// ```
@@ -641,7 +641,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_RIGHTBRACE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("}")
+        stream.advanceIfNext(character: "}")
     }
 
     /// ```
@@ -651,7 +651,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_RIGHTPAREN<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(")")
+        stream.advanceIfNext(character: ")")
     }
 
     /// ```
@@ -661,7 +661,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_RIGHTSQUARE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("]")
+        stream.advanceIfNext(character: "]")
     }
 
     /// ```
@@ -671,7 +671,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_SEMICOLON<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(";")
+        stream.advanceIfNext(character: ";")
     }
 
     /// ```
@@ -681,7 +681,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_STAR<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("*")
+        stream.advanceIfNext(character: "*")
     }
 
     /// ```
@@ -701,7 +701,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_TILDE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("~")
+        stream.advanceIfNext(character: "~")
     }
 
     /// ```
@@ -740,7 +740,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 }
             }
 
-            guard stream.advanceIfNext("}") else {
+            guard stream.advanceIfNext(character: "}") else {
                 break alt
             }
 
@@ -759,7 +759,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     @inlinable
     public static func consume_BACKSLASH<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("\\")
+        stream.advanceIfNext(character: "\\")
     }
 
     /// ```
@@ -775,14 +775,14 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("#") else {
+            guard stream.advanceIfNext(character: "#") else {
                 return false
             }
 
             loop:
             while !stream.isEof {
                 if
-                    !stream.isNext("\n"),
+                    !stream.isNext(character: "\n"),
                     !stream.isEof
                 {
                     stream.advance()
@@ -791,7 +791,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 }
             }
 
-            _ = stream.advanceIfNext("\n")
+            _ = stream.advanceIfNext(character: "\n")
 
             return true
         }
@@ -891,7 +891,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 if stream.advanceIfNext("\\\"\"\"") {
                 } else if consume_unicodeEscape(from: &stream) {
                 } else if stream.advanceIfNext("\\\\") {
-                } else if stream.advanceIfNext("\\") {
+                } else if stream.advanceIfNext(character: "\\") {
                 } else if
                     !stream.isNext("\"\"\""),
                     !stream.isEof
@@ -913,7 +913,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("\"") else {
+            guard stream.advanceIfNext(character: "\"") else {
                 break alt
             }
 
@@ -922,10 +922,10 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 if stream.advanceIfNext("\\\"") {
                 } else if consume_unicodeEscape(from: &stream) {
                 } else if stream.advanceIfNext("\\\\") {
-                } else if stream.advanceIfNext("\\") {
+                } else if stream.advanceIfNext(character: "\\") {
                 } else if
-                    !stream.isNext("\""),
-                    !stream.isNext("\n"),
+                    !stream.isNext(character: "\""),
+                    !stream.isNext(character: "\n"),
                     !stream.isEof
                 {
                     stream.advance()
@@ -934,7 +934,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 }
             }
 
-            guard stream.advanceIfNext("\"") else {
+            guard stream.advanceIfNext(character: "\"") else {
                 break alt
             }
 
@@ -945,7 +945,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("\'") else {
+            guard stream.advanceIfNext(character: "\'") else {
                 return false
             }
 
@@ -954,10 +954,10 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 if stream.advanceIfNext("\\\'") {
                 } else if consume_unicodeEscape(from: &stream) {
                 } else if stream.advanceIfNext("\\\\") {
-                } else if stream.advanceIfNext("\\") {
+                } else if stream.advanceIfNext(character: "\\") {
                 } else if
-                    !stream.isNext("\'"),
-                    !stream.isNext("\n"),
+                    !stream.isNext(character: "\'"),
+                    !stream.isNext(character: "\n"),
                     !stream.isEof
                 {
                     stream.advance()
@@ -966,7 +966,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 }
             }
 
-            guard stream.advanceIfNext("\'") else {
+            guard stream.advanceIfNext(character: "\'") else {
                 break alt
             }
 

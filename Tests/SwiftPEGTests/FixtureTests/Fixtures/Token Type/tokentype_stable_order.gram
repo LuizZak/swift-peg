@@ -755,7 +755,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
                 return false
             }
 
-            while stream.advanceIfNext(" ") || stream.advanceIfNext("\\n") || stream.advanceIfNext("\\t") || stream.advanceIfNext("\\r") {
+            while stream.advanceIfNext(character: " ") || stream.advanceIfNext(character: "\\n") || stream.advanceIfNext(character: "\\t") || stream.advanceIfNext(character: "\\r") {
             }
 
             return true
@@ -786,7 +786,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_CLOSEBRACE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("}")
+        stream.advanceIfNext(character: "}")
     }
 
     /// ```
@@ -795,7 +795,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_CLOSEPARENS<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(")")
+        stream.advanceIfNext(character: ")")
     }
 
     /// ```
@@ -804,7 +804,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_CLOSESQUARE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("]")
+        stream.advanceIfNext(character: "]")
     }
 
     /// ```
@@ -813,7 +813,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_COMMA<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(",")
+        stream.advanceIfNext(character: ",")
     }
 
     /// ```
@@ -849,7 +849,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_COLON<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(":")
+        stream.advanceIfNext(character: ":")
     }
 
     /// ```
@@ -876,7 +876,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_DOT<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(".")
+        stream.advanceIfNext(character: ".")
     }
 
     /// ```
@@ -894,7 +894,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_ASSIGNMENT<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("=")
+        stream.advanceIfNext(character: "=")
     }
 
     /// ```
@@ -903,7 +903,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_FORWARDSLASH<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("/")
+        stream.advanceIfNext(character: "/")
     }
 
     /// ```
@@ -921,7 +921,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_HASH<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("#")
+        stream.advanceIfNext(character: "#")
     }
 
     /// ```
@@ -966,7 +966,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_LESSTHAN<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("<")
+        stream.advanceIfNext(character: "<")
     }
 
     /// ```
@@ -984,7 +984,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_BITWISEAND<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("&")
+        stream.advanceIfNext(character: "&")
     }
 
     /// ```
@@ -1011,7 +1011,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_MINUS<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("-")
+        stream.advanceIfNext(character: "-")
     }
 
     /// ```
@@ -1038,7 +1038,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_ASTERISK<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("*")
+        stream.advanceIfNext(character: "*")
     }
 
     /// ```
@@ -1056,7 +1056,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_EXCLAMATION<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("!")
+        stream.advanceIfNext(character: "!")
     }
 
     /// ```
@@ -1065,7 +1065,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_OPENBRACE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("{")
+        stream.advanceIfNext(character: "{")
     }
 
     /// ```
@@ -1074,7 +1074,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_OPENPARENS<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("(")
+        stream.advanceIfNext(character: "(")
     }
 
     /// ```
@@ -1083,7 +1083,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_OPENSQUARE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("[")
+        stream.advanceIfNext(character: "[")
     }
 
     /// ```
@@ -1101,7 +1101,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_BITWISEOR<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("|")
+        stream.advanceIfNext(character: "|")
     }
 
     /// ```
@@ -1128,7 +1128,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_PERCENT<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("%")
+        stream.advanceIfNext(character: "%")
     }
 
     /// ```
@@ -1146,7 +1146,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_PLUS<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("+")
+        stream.advanceIfNext(character: "+")
     }
 
     /// ```
@@ -1155,7 +1155,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_QUESTIONMARK<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("?")
+        stream.advanceIfNext(character: "?")
     }
 
     /// ```
@@ -1182,7 +1182,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_GREATERTHAN<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(">")
+        stream.advanceIfNext(character: ">")
     }
 
     /// ```
@@ -1191,7 +1191,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_SEMICOLON<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext(";")
+        stream.advanceIfNext(character: ";")
     }
 
     /// ```
@@ -1200,7 +1200,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_TILDE<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("~")
+        stream.advanceIfNext(character: "~")
     }
 
     /// ```
@@ -1218,7 +1218,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_BITWISEXOR<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("^")
+        stream.advanceIfNext(character: "^")
     }
 
     /// ```
@@ -1478,7 +1478,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            _ = stream.advanceIfNext("\\'")
+            _ = stream.advanceIfNext(character: "\\'")
 
             switch stream.peek() {
             case "0"..."9", "a"..."f", "A"..."F":
@@ -1509,7 +1509,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            _ = stream.advanceIfNext("\\'")
+            _ = stream.advanceIfNext(character: "\\'")
 
             guard
                 !stream.isEof,
@@ -1643,7 +1643,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
         do {
             _ = consume_digit_sequence(from: &stream)
 
-            guard stream.advanceIfNext(".") else {
+            guard stream.advanceIfNext(character: ".") else {
                 break alt
             }
 
@@ -1678,7 +1678,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
             while consume__decimal_digit(from: &stream) {
             }
 
-            guard stream.advanceIfNext(".") else {
+            guard stream.advanceIfNext(character: ".") else {
                 break alt
             }
 
@@ -1761,7 +1761,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
         do {
             _ = consume_hexadecimal_digit_sequence(from: &stream)
 
-            guard stream.advanceIfNext(".") else {
+            guard stream.advanceIfNext(character: ".") else {
                 break alt
             }
 
@@ -1792,7 +1792,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
             while consume__hexadecimal_digit(from: &stream) {
             }
 
-            guard stream.advanceIfNext(".") else {
+            guard stream.advanceIfNext(character: ".") else {
                 break alt
             }
 
@@ -1852,7 +1852,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("p") else {
+            guard stream.advanceIfNext(character: "p") else {
                 break alt
             }
 
@@ -1882,7 +1882,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("P") else {
+            guard stream.advanceIfNext(character: "P") else {
                 return false
             }
 
@@ -1928,7 +1928,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("e") else {
+            guard stream.advanceIfNext(character: "e") else {
                 break alt
             }
 
@@ -1958,7 +1958,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("E") else {
+            guard stream.advanceIfNext(character: "E") else {
                 return false
             }
 

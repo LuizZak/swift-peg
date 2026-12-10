@@ -143,7 +143,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_assign<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("=")
+        stream.advanceIfNext(character: "=")
     }
 
     /// ```
@@ -152,7 +152,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_leftSquare<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("[")
+        stream.advanceIfNext(character: "[")
     }
 
     /// ```
@@ -179,7 +179,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_logicalNot<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("!")
+        stream.advanceIfNext(character: "!")
     }
 
     /// ```
@@ -188,7 +188,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     ///     ;
     /// ```
     static func consume_rightSquare<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-        stream.advanceIfNext("]")
+        stream.advanceIfNext(character: "]")
     }
 
     /// ```
@@ -205,12 +205,12 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("\\"") else {
+            guard stream.advanceIfNext(character: "\\"") else {
                 return false
             }
 
             if
-                !stream.isNext("\\""),
+                !stream.isNext(character: "\\""),
                 !stream.isEof
             {
                 stream.advance()
@@ -221,7 +221,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
             loop:
             while !stream.isEof {
                 if
-                    !stream.isNext("\\""),
+                    !stream.isNext(character: "\\""),
                     !stream.isEof
                 {
                     stream.advance()
@@ -230,7 +230,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
                 }
             }
 
-            guard stream.advanceIfNext("\\"") else {
+            guard stream.advanceIfNext(character: "\\"") else {
                 break alt
             }
 

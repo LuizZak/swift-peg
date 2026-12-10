@@ -232,7 +232,7 @@ struct SwiftCodeGen_TokenTests {
         ///     ;
         /// ```
         private static func consume_leftSquare<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-            stream.advanceIfNext("[")
+            stream.advanceIfNext(character: "[")
         }
         """#).diff(result)
     }
@@ -253,7 +253,28 @@ struct SwiftCodeGen_TokenTests {
         ///     ;
         /// ```
         func consume_leftSquare<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-            stream.advanceIfNext("[")
+            stream.advanceIfNext(character: "[")
+        }
+        """#).diff(result)
+    }
+
+    @Test
+    func generateTokenParser_multiCharacter() throws {
+        let tokens = try parseTokenDefinitions(#"""
+        $doubleSlash: '//' ;
+        """#)
+        let sut = makeSut(tokens)
+
+        let result = try sut.generateTokenParser(tokens[0], settings: .default)?.emit() ?? ""
+
+        diffTest(expected: #"""
+        /// ```
+        /// doubleSlash:
+        ///     | "//"
+        ///     ;
+        /// ```
+        func consume_doubleSlash<StringType>(from stream: inout StringStream<StringType>) -> Bool {
+            stream.advanceIfNext("//")
         }
         """#).diff(result)
     }
@@ -282,7 +303,7 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("[") else {
+                guard stream.advanceIfNext(character: "[") else {
                     return false
                 }
 
@@ -293,7 +314,7 @@ struct SwiftCodeGen_TokenTests {
                     Void()
                 }
 
-                guard stream.advanceIfNext("]") else {
+                guard stream.advanceIfNext(character: "]") else {
                     break alt
                 }
 
@@ -308,7 +329,7 @@ struct SwiftCodeGen_TokenTests {
     }
 
     @Test
-    func generateTokenParser_optionalAtom() throws {
+    func generateTokenParser_optionalAtom_withExclusion() throws {
         let tokens = try parseTokenDefinitions(#"""
         $syntax: '[' !'5' '0'...'9'? ']' ;
         """#)
@@ -331,19 +352,19 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("[") else {
+                guard stream.advanceIfNext(character: "[") else {
                     return false
                 }
 
                 if
-                    !stream.isNext("5"),
+                    !stream.isNext(character: "5"),
                     !stream.isEof,
                     stream.isNextInRange("0"..."9")
                 {
                     stream.advance()
                 }
 
-                guard stream.advanceIfNext("]") else {
+                guard stream.advanceIfNext(character: "]") else {
                     break alt
                 }
 
@@ -382,7 +403,7 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("[") else {
+                guard stream.advanceIfNext(character: "[") else {
                     return false
                 }
 
@@ -425,17 +446,17 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("a") else {
+                guard stream.advanceIfNext(character: "a") else {
                     return false
                 }
 
                 if consume_b(from: &stream) {
-                } else if stream.advanceIfNext("c") {
+                } else if stream.advanceIfNext(character: "c") {
                 } else {
                     break alt
                 }
 
-                while consume_b(from: &stream) || stream.advanceIfNext("c") {
+                while consume_b(from: &stream) || stream.advanceIfNext(character: "c") {
                 }
 
                 return true
@@ -474,15 +495,15 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("a") else {
+                guard stream.advanceIfNext(character: "a") else {
                     return false
                 }
 
                 if
                     stream.negativeLookahead(consume_b(from:)),
-                    stream.advanceIfNext("c")
+                    stream.advanceIfNext(character: "c")
                 {
-                } else if stream.advanceIfNext("d") {
+                } else if stream.advanceIfNext(character: "d") {
                 } else {
                     break alt
                 }
@@ -491,9 +512,9 @@ struct SwiftCodeGen_TokenTests {
                 while !stream.isEof {
                     if
                         stream.negativeLookahead(consume_b(from:)),
-                        stream.advanceIfNext("c")
+                        stream.advanceIfNext(character: "c")
                     {
-                    } else if stream.advanceIfNext("d") {
+                    } else if stream.advanceIfNext(character: "d") {
                     } else {
                         break loop
                     }
@@ -535,7 +556,7 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("a") else {
+                guard stream.advanceIfNext(character: "a") else {
                     return false
                 }
 
@@ -868,11 +889,11 @@ struct SwiftCodeGen_TokenTests {
 
                 alt:
                 do {
-                    guard stream.advanceIfNext("a") else {
+                    guard stream.advanceIfNext(character: "a") else {
                         return false
                     }
 
-                    _ = stream.advanceIfNext("b") || stream.advanceIfNext("c") || stream.advanceIfNext("d") || stream.advanceIfNext("ee")
+                    _ = stream.advanceIfNext(character: "b") || stream.advanceIfNext(character: "c") || stream.advanceIfNext(character: "d") || stream.advanceIfNext("ee")
 
                     return true
                 }
@@ -943,15 +964,15 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("\'") else {
+                guard stream.advanceIfNext(character: "\'") else {
                     break alt
                 }
 
                 loop:
                 while !stream.isEof {
                     if
-                        !stream.isNext("\'"),
-                        !stream.isNext("\n"),
+                        !stream.isNext(character: "\'"),
+                        !stream.isNext(character: "\n"),
                         !stream.isEof
                     {
                         stream.advance()
@@ -961,7 +982,7 @@ struct SwiftCodeGen_TokenTests {
                     }
                 }
 
-                guard stream.advanceIfNext("\'") else {
+                guard stream.advanceIfNext(character: "\'") else {
                     break alt
                 }
 
@@ -972,15 +993,15 @@ struct SwiftCodeGen_TokenTests {
 
             alt:
             do {
-                guard stream.advanceIfNext("\"") else {
+                guard stream.advanceIfNext(character: "\"") else {
                     return false
                 }
 
                 loop:
                 while !stream.isEof {
                     if
-                        !stream.isNext("\""),
-                        !stream.isNext("\n"),
+                        !stream.isNext(character: "\""),
+                        !stream.isNext(character: "\n"),
                         !stream.isEof
                     {
                         stream.advance()
@@ -990,7 +1011,7 @@ struct SwiftCodeGen_TokenTests {
                     }
                 }
 
-                guard stream.advanceIfNext("\"") else {
+                guard stream.advanceIfNext(character: "\"") else {
                     break alt
                 }
 
@@ -1232,7 +1253,7 @@ struct SwiftCodeGen_TokenTests {
 
                 alt:
                 do {
-                    guard stream.advanceIfNext("a") else {
+                    guard stream.advanceIfNext(character: "a") else {
                         return false
                     }
 
@@ -1331,7 +1352,7 @@ struct SwiftCodeGen_TokenTests {
             ///     ;
             /// ```
             static func consume_TOKEN<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-                stream.advanceIfNext("a")
+                stream.advanceIfNext(character: "a")
             }
 
             /// ```
@@ -1340,7 +1361,7 @@ struct SwiftCodeGen_TokenTests {
             ///     ;
             /// ```
             static func consume_TOKEN2<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-                stream.advanceIfNext("b")
+                stream.advanceIfNext(character: "b")
             }
 
             /// ```
@@ -1349,7 +1370,7 @@ struct SwiftCodeGen_TokenTests {
             ///     ;
             /// ```
             static func consume_TOKEN3<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-                stream.advanceIfNext("c")
+                stream.advanceIfNext(character: "c")
             }
         }
 
@@ -1702,7 +1723,7 @@ struct SwiftCodeGen_TokenTests {
 
                 alt:
                 do {
-                    guard stream.advanceIfNext("a") else {
+                    guard stream.advanceIfNext(character: "a") else {
                         return false
                     }
 
@@ -1834,7 +1855,7 @@ struct SwiftCodeGen_TokenTests {
 
                 alt:
                 do {
-                    guard stream.advanceIfNext("a") else {
+                    guard stream.advanceIfNext(character: "a") else {
                         return false
                     }
 
@@ -2016,7 +2037,7 @@ struct SwiftCodeGen_TokenTests {
 
                 alt:
                 do {
-                    guard stream.advanceIfNext("a") else {
+                    guard stream.advanceIfNext(character: "a") else {
                         break alt
                     }
 
@@ -2034,15 +2055,15 @@ struct SwiftCodeGen_TokenTests {
 
                 alt:
                 do {
-                    guard stream.advanceIfNext("a") else {
+                    guard stream.advanceIfNext(character: "a") else {
                         return false
                     }
 
-                    guard consume_b(from: &stream) || stream.advanceIfNext("c") else {
+                    guard consume_b(from: &stream) || stream.advanceIfNext(character: "c") else {
                         break alt
                     }
 
-                    while consume_b(from: &stream) || stream.advanceIfNext("c") {
+                    while consume_b(from: &stream) || stream.advanceIfNext(character: "c") {
                     }
 
                     return true
@@ -2138,7 +2159,7 @@ struct SwiftCodeGen_TokenTests {
             /// ```
             @inlinable
             public static func consume_tok<StringType>(from stream: inout StringStream<StringType>) -> Bool {
-                return stream.advanceIfNext("+") || stream.advanceIfNext("-")
+                return stream.advanceIfNext(character: "+") || stream.advanceIfNext(character: "-")
             }
         }
 

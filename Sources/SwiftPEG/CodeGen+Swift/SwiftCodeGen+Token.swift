@@ -727,11 +727,19 @@ extension SwiftCodeGen {
             let literal = tokenSyntax.staticTerminal(),
             tokenSyntax.alts.allSatisfy({ $0.trailExclusions.isEmpty })
         {
-            result.append(
-                .expression(.identifier("stream").dot("advanceIfNext").call([
-                    tok_escapeLiteralExpression(literal)
-                ]))
-            )
+            if tok_length(literal) == 1 {
+                result.append(
+                    .expression(.identifier("stream").dot("advanceIfNext").call([
+                        .labeled("character", tok_escapeLiteralExpression(literal))
+                    ]))
+                )
+            } else {
+                result.append(
+                    .expression(.identifier("stream").dot("advanceIfNext").call([
+                        tok_escapeLiteralExpression(literal)
+                    ]))
+                )
+            }
 
             return result
         }
@@ -1288,6 +1296,12 @@ extension SwiftCodeGen {
             ]
 
         case .literal(let literal):
+            if tok_length(literal) == 1 {
+                return [
+                    .init(expression: .identifier("stream").dot("advanceIfNext").call([.labeled("character", tok_escapeLiteralExpression(literal))]))
+                ]
+            }
+
             return [
                 .init(expression: .identifier("stream").dot("advanceIfNext").call([tok_escapeLiteralExpression(literal)]))
             ]
@@ -1309,6 +1323,10 @@ extension SwiftCodeGen {
     private func tok_conditional(for exclude: CommonAbstract.TokenExclusion) throws -> Expression {
         switch exclude {
         case .literal(let literal):
+            if tok_length(literal) == 1 {
+                return .unary(op: .negate, .identifier("stream").dot("isNext").call([.labeled("character", tok_escapeLiteralExpression(literal))]))
+            }
+
             return .unary(op: .negate, .identifier("stream").dot("isNext").call([tok_escapeLiteralExpression(literal)]))
 
         case .identifier(let ident):
@@ -1420,6 +1438,11 @@ extension SwiftCodeGen {
     /// Escapes a given `DualString` into a Swift string literal expression.
     private func tok_escapeLiteralExpression(_ string: CommonAbstract.DualString) -> Expression {
         .constant(.string(string.contents))
+    }
+
+    /// Returns the length of the given string, in Characters.
+    private func tok_length(_ string: CommonAbstract.DualString) -> Int {
+        string.contents.count
     }
 
     /// Escapes a given string into a Swift string literal expression.

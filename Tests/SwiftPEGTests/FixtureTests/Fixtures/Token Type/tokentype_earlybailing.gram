@@ -118,12 +118,12 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("\\"") else {
+            guard stream.advanceIfNext(character: "\\"") else {
                 return false
             }
 
             if
-                !stream.isNext("\\""),
+                !stream.isNext(character: "\\""),
                 !stream.isEof
             {
                 stream.advance()
@@ -134,7 +134,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
             loop:
             while !stream.isEof {
                 if
-                    !stream.isNext("\\""),
+                    !stream.isNext(character: "\\""),
                     !stream.isEof
                 {
                     stream.advance()
@@ -143,7 +143,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
                 }
             }
 
-            guard stream.advanceIfNext("\\"") else {
+            guard stream.advanceIfNext(character: "\\"") else {
                 break alt
             }
 
@@ -174,7 +174,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
                 return false
             }
 
-            while stream.advanceIfNext("c") {
+            while stream.advanceIfNext(character: "c") {
             }
 
             return true
@@ -193,7 +193,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            while stream.advanceIfNext("d") {
+            while stream.advanceIfNext(character: "d") {
             }
 
             return true
@@ -213,7 +213,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
         alt:
         do {
             guard
-                !stream.isNext("f"),
+                !stream.isNext(character: "f"),
                 !stream.isEof,
                 stream.isNextInRange("a"..."g")
             else {
@@ -242,7 +242,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("a") else {
+            guard stream.advanceIfNext(character: "a") else {
                 break alt
             }
 
@@ -251,7 +251,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            guard stream.advanceIfNext("b") else {
+            guard stream.advanceIfNext(character: "b") else {
                 break alt
             }
 
@@ -262,7 +262,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
                 break alt
             }
 
-            while stream.advanceIfNext("c") {
+            while stream.advanceIfNext(character: "c") {
             }
 
             return true
@@ -270,7 +270,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         stream.restore(state)
 
-        return stream.advanceIfNext("d")
+        return stream.advanceIfNext(character: "d")
     }
 
     /// ```
@@ -315,9 +315,9 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         alt:
         do {
-            _ = stream.advanceIfNext("\\'")
+            _ = stream.advanceIfNext(character: "\\'")
 
-            guard stream.advanceIfNext("g") else {
+            guard stream.advanceIfNext(character: "g") else {
                 break alt
             }
 
