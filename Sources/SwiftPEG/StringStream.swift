@@ -103,6 +103,12 @@ public struct StringStream<StringType: StringProtocol> {
         isEof ? nil : source[index]
     }
 
+    /// Checks that the next character in the stream is `character`.
+    @inlinable
+    public func isNext(character: StringType.Element) -> Bool {
+        return !isEof && source[index] == character
+    }
+
     /// Checks that the next characters in the stream match `match`.
     /// If the first index is within bounds but `match` is larger than the rest
     /// of the string, the method doesn't raise a runtime error and simply returns
@@ -129,6 +135,20 @@ public struct StringStream<StringType: StringProtocol> {
         if isEof { return false }
 
         return predicate(source[index])
+    }
+
+    /// Checks that the next character in the stream is `character`, and if it
+    /// does, advances the stream by one, returning `true` to indicate a match
+    /// + advance.
+    @discardableResult
+    @inlinable
+    public mutating func advanceIfNext(character: StringType.Element) -> Bool {
+        guard !isEof, isNext(character: character) else {
+            return false
+        }
+
+        advance()
+        return true
     }
 
     /// Checks that the next characters in the stream match `match`, and if it

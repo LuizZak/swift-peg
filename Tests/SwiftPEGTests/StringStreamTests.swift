@@ -172,6 +172,28 @@ struct StringStreamTests {
     }
 
     @Test
+    func isNextCharacter() {
+        var sut = makeSut("abc")
+
+        assertTrue(sut.isNext(character: "a"))
+
+        sut.advance()
+
+        assertTrue(sut.isNext(character: "b"))
+    }
+
+    @Test
+    func isNextCharacter_atEof_alwaysReturnsFalse() {
+        var sut = makeSut("a")
+
+        assertTrue(sut.isNext(character: "a"))
+
+        sut.advance()
+
+        assertFalse(sut.isNext(character: "b"))
+    }
+
+    @Test
     func isNext_smallMatchString() {
         var sut = makeSut("abc")
 
@@ -226,6 +248,32 @@ struct StringStreamTests {
         assertFalse(sut.isNextInRange("a"..."j"))
         assertFalse(sut.isNextInRange("j"..."z"))
         assertFalse(sut.isNextInRange("a"..."z"))
+    }
+
+    @Test
+    func advanceIfNextCharacter() {
+        var sut = makeSut("abc")
+
+        assertTrue(sut.advanceIfNext(character: "a"))
+
+        assertEqual(sut.index, makeIndex(sut, 1))
+    }
+
+    @Test
+    func advanceIfNextCharacter_atEof_alwaysReturnsFalse() {
+        var sut = makeSut("a")
+
+        assertTrue(sut.advanceIfNext(character: "a"))
+        assertFalse(sut.advanceIfNext(character: "a"))
+    }
+
+    @Test
+    func advanceIfNextCharacter_doesNotAdvanceOnFailedMatch() {
+        var sut = makeSut("abc")
+
+        assertFalse(sut.advanceIfNext(character: "b"))
+
+        assertEqual(sut.index, makeIndex(sut, 0))
     }
 
     @Test
