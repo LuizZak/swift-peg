@@ -724,7 +724,7 @@ private func parseTokens(
     let tokenizer = GrammarRawTokenizer(source: tokensFile)
     let parser = GrammarParser(raw: tokenizer)
 
-    guard let result = try parser.tokensFile(), parser.tokenizer.isEOF else {
+    guard let result = try parser.tokensFile(), try parser.isEOF() else {
         throw parser.makeSyntaxError()
     }
 

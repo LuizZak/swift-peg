@@ -54,7 +54,7 @@ private func runTest(
         }
     }
 
-    if !parser.tokenizer.isEOF {
+    if try !parser.isEOF() {
         throw parser.makeSyntaxError()
     }
 }
