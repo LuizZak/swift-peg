@@ -27,7 +27,7 @@ public extension NodeVisitorType where VisitResult == NodeVisitChildrenResult {
 
 /// Return of `NodeVisitorType.wilVisit` calls; indicates whether children of
 /// nodes should be visited or skipped.
-public enum NodeVisitChildrenResult {
+public enum NodeVisitChildrenResult: Sendable {
     /// Walker will visit the children of `willVisit(node)`.
     case visitChildren
     /// Walker will skip the children of `willVisit(node)`.
