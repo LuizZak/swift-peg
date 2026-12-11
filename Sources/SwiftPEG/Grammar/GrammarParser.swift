@@ -2,7 +2,7 @@
 
 /// A parser for SwiftPEG grammar files.
 
-public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == GrammarParserToken, RawTokenizer.Location == FileSourceLocation {
+public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == GrammarParserToken {
     /// ```
     /// start[SwiftPEGGrammar.Grammar]:
     ///     | grammar { grammar }
