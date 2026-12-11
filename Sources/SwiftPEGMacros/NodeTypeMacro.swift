@@ -68,18 +68,17 @@ class NodeTypeMacroImplementation {
         var decls: [DeclSyntax] = []
 
         let properties = evaluatedType.properties.map(_synthesizeProperty)
-        let children = _synthesizeChildrenProperty(
-            nodes: evaluatedType.properties,
-            accessLevel: accessLevel,
-            arguments: arguments
+        let forEachChild = _synthesizeForEachChild(
+            evaluatedType: evaluatedType,
+            accessLevel: accessLevel
         )
         let deepCopy = _synthesizeDeepCopy(evaluatedType: evaluatedType, accessLevel: accessLevel)
 
         decls.append(contentsOf: properties)
-        decls.append(children)
         if let initializer = _synthesizeInit(evaluatedType: evaluatedType, accessLevel: accessLevel) {
             decls.append(initializer)
         }
+        decls.append(forEachChild)
         decls.append(deepCopy)
 
         return decls
@@ -175,52 +174,31 @@ class NodeTypeMacroImplementation {
         """
     }
 
-    /// Synthesize the property:
+    /// Synthesize the method:
     ///
     /// ```
-    /// <accessLevel> var children: [<NodeType>] {
-    ///    Self.makeNodeList(lists: <nodes.nodeLists>, nodes: <nodes.nodes>)
+    /// <accessLevel> override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+    ///    try <nodes>.forEachNode(closure)
     /// }
     /// ```
-    private func _synthesizeChildrenProperty(
-        nodes: [NodePropertyDecl],
-        accessLevel: TokenSyntax?,
-        arguments macroArguments: MacroArguments
+    private func _synthesizeForEachChild(
+        evaluatedType: EvaluatedType,
+        accessLevel: TokenSyntax?
     ) -> DeclSyntax {
 
-        // Separate the nodes into array / non-array and add them together
+        var block: CodeBlockItemListSyntax = []
 
-        var nodes = nodes
-        let nonArrayStart = nodes.partition(by: { !$0.childNodeType.isArray })
+        for property in evaluatedType.properties {
+            let item: ExprSyntax = "try \(property.synthesizedNameExpr).forEachNode(closure)"
 
-        var arguments: LabeledExprListSyntax = LabeledExprListSyntax()
-
-        let arrayNodes = Array(nodes[..<nonArrayStart])
-        let nonArrayNodes = Array(nodes[nonArrayStart...])
-
-        if !arrayNodes.isEmpty {
-            arguments.append(
-                LabeledExprSyntax(label: "lists", expression: arrayNodes[0].synthesizedNameExpr)
-            )
-            arguments.append(contentsOf: arrayNodes.dropFirst().map { arg in
-                LabeledExprSyntax(expression: arg.synthesizedNameExpr)
-            })
+            block.append(.init(item: .expr(item)))
         }
-
-        if !nonArrayNodes.isEmpty {
-            arguments.append(
-                LabeledExprSyntax(label: "nodes", expression: nonArrayNodes[0].synthesizedNameExpr)
-            )
-            arguments.append(contentsOf: nonArrayNodes.dropFirst().map { arg in
-                LabeledExprSyntax(expression: arg.synthesizedNameExpr)
-            })
-        }
-
-        let body: ExprSyntax = "Self.makeNodeList(\(raw: arguments.map(\.description).joined(separator: ", ")))"
 
         return """
         \(_synthesizedComment())
-        override \(accessLevel)var children: [\(macroArguments.baseNodeType)] { \(body) }
+        \(accessLevel)override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+            \(block)
+        }
         """
     }
 
@@ -297,7 +275,7 @@ class NodeTypeMacroImplementation {
     /// Synthesize the deep copy method:
     ///
     /// ```
-    /// <accessLevel> func deepCopy() -> <TypeName> {
+    /// <accessLevel> [override] func deepCopy() -> <TypeName> {
     ///    return <TypeName>(<properties>.deepCopy()...)
     /// }
     /// ```
@@ -457,21 +435,21 @@ class NodeTypeMacroImplementation {
         ///
         /// - note: Generated parameters don't include commas.
         func synthesizeFunctionParameters() -> [FunctionParameterSyntax] {
-            var result: [(syntax: any SyntaxProtocol, param: FunctionParameterSyntax)] = []
+            var result: [(position: AbsolutePosition, param: FunctionParameterSyntax)] = []
 
             for property in properties {
                 result.append(
-                    (property.originalMemberName, property.synthesizeFunctionParameter())
+                    (property.originalMemberName.position, property.synthesizeFunctionParameter())
                 )
             }
             for required in required {
                 result.append(
-                    (required.originalMemberName, required.synthesizeFunctionParameter())
+                    (required.originalMemberName.position, required.synthesizeFunctionParameter())
                 )
             }
 
             return result.sorted {
-                $0.syntax.position < $1.syntax.position
+                $0.position < $1.position
             }.map(\.param)
         }
 
@@ -486,7 +464,7 @@ class NodeTypeMacroImplementation {
         ///
         /// - note: Generated arguments don't include commas.
         func synthesizeDeepCopyArguments() -> [LabeledExprSyntax] {
-            var result: [(syntax: any SyntaxProtocol, param: LabeledExprSyntax)] = []
+            var result: [(position: AbsolutePosition, param: LabeledExprSyntax)] = []
 
             for property in properties {
                 var argument = property.synthesizeFunctionArgument()
@@ -502,17 +480,17 @@ class NodeTypeMacroImplementation {
                 argument.expression = copyCall
 
                 result.append(
-                    (property.originalMemberName, argument)
+                    (property.originalMemberName.position, argument)
                 )
             }
             for required in required {
                 result.append(
-                    (required.originalMemberName, required.synthesizeFunctionArgument())
+                    (required.originalMemberName.position, required.synthesizeFunctionArgument())
                 )
             }
 
             return result.sorted {
-                $0.syntax.position < $1.syntax.position
+                $0.position < $1.position
             }.map(\.param)
         }
     }

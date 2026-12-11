@@ -21,8 +21,8 @@ class NodeTypeMacroTests: XCTestCase {
                 private var _notANode: SomeOtherClass
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList()
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -80,11 +80,6 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(nodes: subNode1, subNode2)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(subNode1: SubNode, subNode2: OtherSubNode) {
                     self._subNode1 = subNode1
                     self._subNode2 = subNode2
@@ -93,6 +88,12 @@ class NodeTypeMacroTests: XCTestCase {
 
                     self._subNode1.parent = self
                     self._subNode2.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try subNode1.forEachNode(closure)
+                    try subNode2.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -134,11 +135,6 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(lists: nodes)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(nodes: [SubNode]) {
                     self._nodes = nodes
 
@@ -147,6 +143,11 @@ class NodeTypeMacroTests: XCTestCase {
                     self._nodes.forEach({
                         $0.parent = self
                     })
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try nodes.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -186,17 +187,17 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(nodes: maybeNode)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(maybeNode: SubNode?) {
                     self._maybeNode = maybeNode
 
                     super.init()
 
                     self._maybeNode?.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try maybeNode.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -254,11 +255,6 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(lists: nodes, nodes: subNode2)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(nodes: [SubNode], subNode2: OtherSubNode) {
                     self._nodes = nodes
                     self._subNode2 = subNode2
@@ -269,6 +265,12 @@ class NodeTypeMacroTests: XCTestCase {
                         $0.parent = self
                     })
                     self._subNode2.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try nodes.forEachNode(closure)
+                    try subNode2.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -334,11 +336,6 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(nodes: subNode1, subNode2)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(subNode1: SubNode, subNode2: OtherSubNode) {
                     self._subNode1 = subNode1
                     self._subNode2 = subNode2
@@ -347,6 +344,12 @@ class NodeTypeMacroTests: XCTestCase {
 
                     self._subNode1.parent = self
                     self._subNode2.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try subNode1.forEachNode(closure)
+                    try subNode2.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -387,17 +390,17 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(nodes: subNode)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(subNode: SubNode? = nil) {
                     self._subNode = subNode
 
                     super.init()
 
                     self._subNode?.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try subNode.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -461,11 +464,6 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override open var children: [BaseNode] {
-                    Self.makeNodeList(nodes: subNode1, subNode2)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 public init(subNode1: SubNode, subNode2: OtherSubNode) {
                     self._subNode1 = subNode1
                     self._subNode2 = subNode2
@@ -474,6 +472,12 @@ class NodeTypeMacroTests: XCTestCase {
 
                     self._subNode1.parent = self
                     self._subNode2.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                open override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try subNode1.forEachNode(closure)
+                    try subNode2.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -499,15 +503,15 @@ class NodeTypeMacroTests: XCTestCase {
                 public private(set) var notANode: SomeOtherClass
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList()
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(notANode: SomeOtherClass) {
                     self.notANode = notANode
 
                     super.init()
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -551,11 +555,6 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(nodes: subNode1)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(subNode1: SubNode, notANode: SomeOtherClass) {
                     self._subNode1 = subNode1
                     self.notANode = notANode
@@ -563,6 +562,11 @@ class NodeTypeMacroTests: XCTestCase {
                     super.init()
 
                     self._subNode1.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try subNode1.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -624,11 +628,6 @@ class NodeTypeMacroTests: XCTestCase {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList(nodes: subNode1, subNode2)
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(subNode1: SubNode, notANode: SomeOtherClass, subNode2: OtherSubNode) {
                     self._subNode1 = subNode1
                     self._subNode2 = subNode2
@@ -638,6 +637,12 @@ class NodeTypeMacroTests: XCTestCase {
 
                     self._subNode1.parent = self
                     self._subNode2.parent = self
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try subNode1.forEachNode(closure)
+                    try subNode2.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
@@ -663,15 +668,15 @@ class NodeTypeMacroTests: XCTestCase {
                 public var notANode: Int = 0
 
                 /// Synthesized with `NodeTypeMacro`.
-                override var children: [BaseNode] {
-                    Self.makeNodeList()
-                }
-
-                /// Synthesized with `NodeTypeMacro`.
                 init(notANode: Int = 0) {
                     self.notANode = notANode
 
                     super.init()
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+
                 }
 
                 /// Synthesized with `NodeTypeMacro`.

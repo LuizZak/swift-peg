@@ -26,7 +26,11 @@ open class Node {
     /// A collection of children of this node.
     ///
     /// For every node `child` in `children`, `child.parent === self`.
-    open var children: [Node] { [] }
+    public var children: [Node] {
+        var result: [Node] = []
+        forEachChild({ result.append($0) })
+        return result
+    }
 
     /// A short, one-line debug description for this node. By default is an empty
     /// string.
@@ -72,9 +76,6 @@ open class Node {
 
     /// Invokes a given closure for each child node of this node.
     open func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
-        for child in children {
-            try closure(child)
-        }
     }
 }
 
@@ -113,6 +114,14 @@ public extension Node {
     @inlinable
     static func makeNodeList(lists: [Node]..., nodes: Node?...) -> [Node] {
         return lists.flatMap({ $0 }) + nodes.compactMap({ $0 })
+    }
+}
+
+public extension Node {
+    /// Invokes the given closure with `self`.
+    @inlinable
+    func forEachNode<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+        try closure(self)
     }
 }
 

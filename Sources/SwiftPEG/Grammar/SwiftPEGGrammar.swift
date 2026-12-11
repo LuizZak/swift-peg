@@ -548,6 +548,7 @@ extension SwiftPEGGrammar {
     /// ```
     /// '~' ;
     /// ```
+    @GeneratedNodeType<Node>(overrideDeepCopyType: "LookaheadOrCut")
     public final class Cut: LookaheadOrCut {
         public override var shortDebugDescription: String { "~" }
 
@@ -1390,4 +1391,35 @@ public extension SwiftPEGGrammar.GrammarNodeVisitorType where VisitResult == Nod
     func visit(_ node: SwiftPEGGrammar.AtomParameter) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
     func visit(_ node: SwiftPEGGrammar.Action) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
     func visit(_ node: SwiftPEGGrammar.ActionAttribute) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+}
+
+public extension SwiftPEGGrammar.GrammarNodeVisitorType where VisitResult == Void {
+    func visit(_ node: SwiftPEGGrammar.Grammar) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.Meta) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.MetaIdentifierValue) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.MetaStringValue) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.Rule) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleName) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleParameters) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleParameter) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.Alt) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.AltLabel) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.NamedItem) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.Forced) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.PositiveLookahead) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.NegativeLookahead) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.Cut) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.OptionalItems) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.OptionalItem) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.ZeroOrMoreItem) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.OneOrMoreItem) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.GatherItem) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.AtomItem) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.GroupAtom) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.StringAtom) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.IdentAtom) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.AtomParameters) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.AtomParameter) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.Action) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.ActionAttribute) throws(VisitError) -> Void { }
 }
