@@ -23,10 +23,7 @@ struct PerformanceTest: ParsableCommand {
 
         if useStringBuffer {
             let tokenString = tokensToCopy.joined(separator: " ")
-            var buffer: String = ""
-            for _ in 0..<copies {
-                buffer.append(tokenString)
-            }
+            let buffer = String(repeating: tokenString, count: copies)
             let tokenizer = stringRawTokenizer(buffer)
             let parser = makeParser(tokenizer)
 
@@ -37,9 +34,15 @@ struct PerformanceTest: ParsableCommand {
 
             print("Parsing sample with \(tokenCount) tokens...")
 
-            var tokens: [String] = []
+            let parsedTokens: [GrammarParserToken] = tokensToCopy.map({
+                var stream = StringStream(source: $0)
+                return .from(stream: &stream)!
+            })
+
+            var tokens: [GrammarParserToken] = []
+            tokens.reserveCapacity(tokenCount)
             for _ in 0..<copies {
-                tokens.append(contentsOf: tokensToCopy)
+                tokens.append(contentsOf: parsedTokens)
             }
             let tokenizer = arrayRawTokenizer(tokens)
             let parser = makeParser(tokenizer)

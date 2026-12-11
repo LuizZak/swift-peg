@@ -9,7 +9,7 @@ class ArrayRawTokenizer<T: RawTokenType> {
         self.tokens = tokens
     }
 
-    func next() throws -> (rawToken: T, location: FileSourceLocation)? {
+    func next() -> (rawToken: T, location: FileSourceLocation)? {
         guard index < tokens.count else { return nil }
         defer { index += 1 }
         return (tokens[index], FileSourceLocation(line: 0, column: 1))
