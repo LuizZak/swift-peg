@@ -314,10 +314,12 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
 
         self.cache.storeTokenKind(at: self.mark(), token.kind)
 
-        if let next = try tokenizer.next(), next.rawToken == token {
+        if let next = try tokenizer.nextIf(token) {
             return next
         }
+
         self.restore(mark)
+
         return nil
     }
 
@@ -337,10 +339,12 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
 
         self.cache.storeTokenKind(at: self.mark(), kind)
 
-        if let next = try tokenizer.next(), next.rawToken.kind == kind {
+        if let next = try tokenizer.nextIf(kind: kind) {
             return next
         }
+
         self.restore(mark)
+
         return nil
     }
 
@@ -364,7 +368,9 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
         if let next = try tokenizer.next(), kinds.contains(next.rawToken.kind) {
             return next
         }
+
         self.restore(mark)
+
         return nil
     }
 
@@ -375,11 +381,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func maybe(_ token: RawToken) throws -> Bool {
-        if try tokenizer.peekToken()?.rawToken == token {
-            _ = try tokenizer.next()
-            return true
-        }
-        return false
+        return try tokenizer.nextIf(token) != nil
     }
 
     /// Fetches the next token in the stream and compares its kind to `kind`,
@@ -390,11 +392,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func maybe(kind: RawToken.TokenKind) throws -> Bool {
-        if try tokenizer.peekToken()?.rawToken.kind == kind {
-            _ = try tokenizer.next()
-            return true
-        }
-        return false
+        return try tokenizer.nextIf(kind: kind) != nil
     }
 
     /// Returns an expectation that a production occur, throwing an error if it

@@ -3,6 +3,7 @@ import Foundation
 /// A tokenizer with built-in caching support.
 public class Tokenizer<Raw: RawTokenizerType> {
     public typealias RawToken = Raw.RawToken
+    public typealias RawTokenKind = Raw.RawToken.TokenKind
     public typealias Location = Raw.Location
 
     @usableFromInline
@@ -121,10 +122,43 @@ public class Tokenizer<Raw: RawTokenizerType> {
 
     /// Returns the next token in the token sequence and advances the token index
     /// forward to the next token.
+    ///
     /// Returns `nil` to indicate the end of the token stream.
     @inlinable
     public func next() throws -> Token? {
         if let next = try peekToken() {
+            tokenIndex += 1
+            _reach = max(_reach, tokenIndex)
+            return next
+        }
+
+        return nil
+    }
+
+    /// Returns the next token in the token sequence and advances the token index
+    /// forward to the next token if it matches the given raw token, otherwise,
+    /// returns `nil` and doesn't move forward.
+    ///
+    /// Always returns `nil` if the token stream has reached the end.
+    @inlinable
+    public func nextIf(_ token: RawToken) throws -> Token? {
+        if let next = try peekToken(), next.rawToken == token {
+            tokenIndex += 1
+            _reach = max(_reach, tokenIndex)
+            return next
+        }
+
+        return nil
+    }
+
+    /// Returns the next token in the token sequence and advances the token index
+    /// forward to the next token if it matches the given raw token kind, otherwise,
+    /// returns `nil` and doesn't move forward.
+    ///
+    /// Always returns `nil` if the token stream has reached the end.
+    @inlinable
+    public func nextIf(kind: RawTokenKind) throws -> Token? {
+        if let next = try peekToken(), next.rawToken.kind == kind {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
             return next

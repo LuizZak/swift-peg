@@ -2,15 +2,6 @@
 
 class TestTokenizer<Raw: RawTokenizerType>: Tokenizer<Raw> {
 
-    var mark_callCount: Int = 0
-    var mark_calls: [Mark] = []
-    override func mark() -> Mark {
-        let result = super.mark()
-        mark_callCount += 1
-        mark_calls.append(result)
-        return result
-    }
-
     var next_callCount: Int = 0
     var next_calls: [Token?] = []
     override func next() throws -> Token? {
@@ -20,12 +11,39 @@ class TestTokenizer<Raw: RawTokenizerType>: Tokenizer<Raw> {
         return result
     }
 
+    var nextIfToken_callCount: Int = 0
+    var nextIfToken_calls: [(RawToken, Token?)] = []
+    override func nextIf(_ token: RawToken) throws -> Token? {
+        let result = try super.nextIf(token)
+        nextIfToken_callCount += 1
+        nextIfToken_calls.append((token, result))
+        return result
+    }
+
+    var nextIfTokenKind_callCount: Int = 0
+    var nextIfTokenKind_calls: [(RawTokenKind, Token?)] = []
+    override func nextIf(kind: RawTokenKind) throws -> Token? {
+        let result = try super.nextIf(kind: kind)
+        nextIfTokenKind_callCount += 1
+        nextIfTokenKind_calls.append((kind, result))
+        return result
+    }
+
     var peekToken_callCount: Int = 0
     var peekToken_calls: [Token?] = []
     override func peekToken() throws -> Token? {
         let result = try super.peekToken()
         peekToken_callCount += 1
         peekToken_calls.append(result)
+        return result
+    }
+
+    var mark_callCount: Int = 0
+    var mark_calls: [Mark] = []
+    override func mark() -> Mark {
+        let result = super.mark()
+        mark_callCount += 1
+        mark_calls.append(result)
         return result
     }
 
