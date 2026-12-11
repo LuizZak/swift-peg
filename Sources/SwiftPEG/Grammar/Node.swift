@@ -49,7 +49,7 @@ open class Node {
     /// Subclasses of `Node` can override this method to customize the visit call
     /// that is made to the visitor and support specialized `NodeVisitorType`
     /// types.
-    open func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: NodeVisitorType {
+    open func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: NodeVisitorType {
         try visitor.visit(self)
     }
 

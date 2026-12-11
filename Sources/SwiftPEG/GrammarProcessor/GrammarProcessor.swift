@@ -120,7 +120,7 @@ public class GrammarProcessor {
         let (processedTokens, tokenChannels, occlusionGraph) = try validateTokenSyntaxes(tokensFile)
 
         let (tokenNames, fragments) = try collectTokenNames(in: grammar, tokensFile: tokensFile)
-        try validateReferences(in: grammar, tokens: tokenNames, fragments: fragments)
+        try validateAndAssignReferences(in: grammar, tokens: tokenNames, fragments: fragments)
         diagnoseAltLabels(in: grammar)
         try validateNamedItems(in: grammar)
 
@@ -128,8 +128,8 @@ public class GrammarProcessor {
         try computeNullables(in: grammar, knownRules)
         try diagnoseUnreachableRules(in: grammar, knownRules, entryRuleName: entryRuleName)
 
-        try diagnoseRedundantCuts(in: grammar)
-        try diagnoseNonStandardRepetitions(in: grammar)
+        diagnoseRedundantCuts(in: grammar)
+        diagnoseNonStandardRepetitions(in: grammar)
 
         let internalGrammar = InternalGrammar.Grammar.from(grammar)
 
@@ -277,14 +277,14 @@ public class GrammarProcessor {
 
     /// Validates that all identifier references in a given grammar are either
     /// rules within the grammar itself or a token name from the provided set.
-    func validateReferences(
+    func validateAndAssignReferences(
         in grammar: SwiftPEGGrammar.Grammar,
         tokens: Set<String>,
         fragments: Set<String>
     ) throws {
 
         // Populate references
-        var knownNames: [(ReferenceVisitor.KnownReference, SwiftPEGGrammar.IdentAtom.Identity)]
+        var knownNames: [(ReferenceResolutionVisitor.KnownReference, SwiftPEGGrammar.IdentAtom.Identity)]
         knownNames = tokens.map {
             (.token($0), .token)
         }
@@ -303,7 +303,7 @@ public class GrammarProcessor {
         }
 
         // Associate identities to all identifiers
-        let visitor = ReferenceVisitor(knownIdentifiers: knownNames)
+        let visitor = ReferenceResolutionVisitor(knownIdentifiers: knownNames)
 
         let walker = NodeWalker(visitor: visitor)
         try walker.walk(grammar)
@@ -373,7 +373,7 @@ public class GrammarProcessor {
         }
 
         let walker = NodeWalker(visitor: visitor)
-        try? walker.walk(grammar)
+        walker.walk(grammar)
 
         for (_, entries) in altsByParent {
             var firstDefinition: [String: SwiftPEGGrammar.AltLabel] = [:]
@@ -420,7 +420,7 @@ public class GrammarProcessor {
         }
     }
 
-    func diagnoseRedundantCuts(in grammar: SwiftPEGGrammar.Grammar) throws {
+    func diagnoseRedundantCuts(in grammar: SwiftPEGGrammar.Grammar) {
         let visitor = RedundantCutVisitor { (rule, alt, cut) in
             self.diagnostics.append(
                 .cutItemInLastAlt(rule, alt, cut)
@@ -428,10 +428,10 @@ public class GrammarProcessor {
         }
 
         let walker = NodeWalker(visitor: visitor)
-        try walker.walk(grammar)
+        walker.walk(grammar)
     }
 
-    func diagnoseNonStandardRepetitions(in grammar: SwiftPEGGrammar.Grammar) throws {
+    func diagnoseNonStandardRepetitions(in grammar: SwiftPEGGrammar.Grammar) {
         let visitor = NonStandardRepetitionVisitor { (rule, item, repetitionMode) in
             guard repetitionMode != .standard else {
                 return
@@ -443,7 +443,7 @@ public class GrammarProcessor {
         }
 
         let walker = NodeWalker(visitor: visitor)
-        try walker.walk(grammar)
+        walker.walk(grammar)
     }
 
     /// Gets all @token meta-properties in the grammar.
@@ -786,8 +786,11 @@ public class GrammarProcessor {
 // MARK: - Visitors
 
 private extension GrammarProcessor {
-    /// Visitor used to validate named references in rules.
-    final class ReferenceVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+    /// Visitor used to validate named references in rules, and assign identifier
+    /// atoms with a reference identity.
+    final class ReferenceResolutionVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+        typealias VisitError = any Error
+
         private let knownIdentifiers: [(name: KnownReference, type: SwiftPEGGrammar.IdentAtom.Identity)]
         var unknownReferences: [SwiftPEGGrammar.IdentAtom] = []
         var invalidParameterReferences: [(SwiftPEGGrammar.IdentAtom, String)] = []
@@ -796,7 +799,7 @@ private extension GrammarProcessor {
             self.knownIdentifiers = Array(knownIdentifiers)
         }
 
-        func visit(_ node: SwiftPEGGrammar.IdentAtom) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.IdentAtom) throws(VisitError) -> NodeVisitChildrenResult {
             let ref = node.identifier.string
 
             if let identifier = knownIdentifiers.first(where: { $0.name.name == ref }) {
@@ -851,6 +854,8 @@ private extension GrammarProcessor {
 
     /// Visitor used to validate named items in rules.
     final class NamedItemVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+        typealias VisitError = any Error
+
         var callback: (SwiftPEGGrammar.NamedItem) throws -> Void
         var errors: [GrammarProcessorError] = []
 
@@ -858,7 +863,7 @@ private extension GrammarProcessor {
             self.callback = callback
         }
 
-        func visit(_ node: SwiftPEGGrammar.NamedItem) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.NamedItem) throws(VisitError) -> NodeVisitChildrenResult {
             do {
                 try callback(node)
             } catch let error as GrammarProcessorError {
@@ -871,7 +876,8 @@ private extension GrammarProcessor {
 
     /// Visitor used to diagnose cuts in last alt of rules.
     final class RedundantCutVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
-        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.Cut) throws -> Void
+        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.Cut) -> Void
+        typealias VisitError = Never
 
         var callback: Callback
 
@@ -879,7 +885,7 @@ private extension GrammarProcessor {
             self.callback = callback
         }
 
-        func visit(_ node: SwiftPEGGrammar.Rule) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.Rule) -> NodeVisitChildrenResult {
             guard let lastAlt = node.alts.last else {
                 return .skipChildren
             }
@@ -887,7 +893,7 @@ private extension GrammarProcessor {
                 return .skipChildren
             }
 
-            try callback(node, lastAlt, cut)
+            callback(node, lastAlt, cut)
 
             return .skipChildren
         }
@@ -896,7 +902,8 @@ private extension GrammarProcessor {
     /// Visitor used to diagnose non-standard repetitions (`<`/`>`) at the end
     /// of alternatives.
     final class NonStandardRepetitionVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
-        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode) throws -> Void
+        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode) -> Void
+        typealias VisitError = Never
 
         var currentRule: SwiftPEGGrammar.Rule?
         var callback: Callback
@@ -911,18 +918,21 @@ private extension GrammarProcessor {
             }
         }
 
-        func visit(_ node: SwiftPEGGrammar.Alt) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.Alt) -> NodeVisitChildrenResult {
             guard let currentRule, let lastItem = node.namedItems.last?.item else {
                 return .visitChildren
             }
 
             switch lastItem {
             case let node as SwiftPEGGrammar.ZeroOrMoreItem:
-                try callback(currentRule, node, node.repetitionMode)
+                callback(currentRule, node, node.repetitionMode)
+
             case let node as SwiftPEGGrammar.OneOrMoreItem:
-                try callback(currentRule, node, node.repetitionMode)
+                callback(currentRule, node, node.repetitionMode)
+
             case let node as SwiftPEGGrammar.GatherItem:
-                try callback(currentRule, node, node.repetitionMode)
+                callback(currentRule, node, node.repetitionMode)
+
             default:
                 break
             }
@@ -939,7 +949,8 @@ private extension GrammarProcessor {
 
     /// Visitor used to diagnose repeated alternative labels in grammars.
     final class AltLabelVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
-        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.AltLabel) throws -> Void
+        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.AltLabel) -> Void
+        typealias VisitError = Never
 
         var currentRule: SwiftPEGGrammar.Rule?
         var callback: Callback
@@ -954,13 +965,13 @@ private extension GrammarProcessor {
             }
         }
 
-        func visit(_ node: SwiftPEGGrammar.Alt) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.Alt) -> NodeVisitChildrenResult {
             guard let currentRule else {
                 return .visitChildren
             }
 
             if let altLabel = node.altLabel {
-                try callback(currentRule, node, altLabel)
+                callback(currentRule, node, altLabel)
             }
 
             return .visitChildren

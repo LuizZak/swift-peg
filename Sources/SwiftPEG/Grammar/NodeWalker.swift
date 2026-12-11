@@ -12,7 +12,7 @@ public class NodeWalker<Visitor: NodeVisitorType> {
     public func walk(
         _ node: Node,
         accumulating accumulator: (Visitor.VisitResult, Visitor.VisitResult) -> Visitor.VisitResult
-    ) throws -> Visitor.VisitResult {
+    ) throws(Visitor.VisitError) -> Visitor.VisitResult {
 
         visitor.willVisit(node)
         var result = try node.accept(visitor)
@@ -34,7 +34,7 @@ public extension NodeWalker where Visitor.VisitResult == NodeVisitChildrenResult
     ///
     /// The result of each visit, a value of `NodeVisitChildrenResult`, is checked
     /// before an attempt at walking a node's children is made.
-    func walk(_ node: Node) throws {
+    func walk(_ node: Node) throws(Visitor.VisitError) {
         visitor.willVisit(node)
 
         if try node.accept(visitor) == .visitChildren {

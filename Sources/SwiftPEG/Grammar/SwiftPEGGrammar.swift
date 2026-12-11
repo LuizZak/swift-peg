@@ -7,19 +7,7 @@ extension SwiftPEGGrammar {
     /// Base class for grammar nodes.
     public class GrammarNode: Node {
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: NodeVisitorType {
-            if
-                let cast = visitor as? any GrammarNodeVisitorType,
-                let result = try self.accept(cast) as? Visitor.VisitResult
-            {
-                return result
-            }
-
-            return try super.accept(visitor)
-        }
-
-        /// Accepts a given grammar-node visitor into this node.
-        public func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try super.accept(visitor)
         }
     }
@@ -43,7 +31,7 @@ extension SwiftPEGGrammar {
         private var _rules: [Rule] = []
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -82,7 +70,7 @@ extension SwiftPEGGrammar {
         }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -118,7 +106,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { String(identifier.string) }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -138,7 +126,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { string.asStringLiteral() }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -195,7 +183,7 @@ extension SwiftPEGGrammar {
         }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -250,7 +238,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { String(name.string) }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -268,7 +256,7 @@ extension SwiftPEGGrammar {
         var _parameters: [RuleParameter]
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -290,7 +278,7 @@ extension SwiftPEGGrammar {
         public var type: CommonAbstract.SwiftType
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -325,7 +313,7 @@ extension SwiftPEGGrammar {
         var _failAction: Action?
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -405,7 +393,7 @@ extension SwiftPEGGrammar {
         var nullable: Bool = false
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -485,7 +473,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "&&" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -513,7 +501,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "&" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -540,7 +528,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "!" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -564,7 +552,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "~" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -622,7 +610,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "?" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -663,7 +651,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "?" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -703,7 +691,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "*\(repetitionMode._suffixString)" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -743,7 +731,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { "+\(repetitionMode._suffixString)" }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -791,7 +779,7 @@ extension SwiftPEGGrammar {
         public var repetitionMode: CommonAbstract.RepetitionMode = .standard
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -821,7 +809,7 @@ extension SwiftPEGGrammar {
         var _atom: Atom
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -883,7 +871,7 @@ extension SwiftPEGGrammar {
         var _alts: [Alt]
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -930,7 +918,7 @@ extension SwiftPEGGrammar {
         public override var shortDebugDescription: String { string.asStringLiteral() }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -965,7 +953,7 @@ extension SwiftPEGGrammar {
         }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
 
@@ -1015,7 +1003,7 @@ extension SwiftPEGGrammar {
         var _parameters: [AtomParameter]
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -1037,7 +1025,7 @@ extension SwiftPEGGrammar {
         var _action: Action
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -1077,7 +1065,7 @@ extension SwiftPEGGrammar {
         }
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -1098,7 +1086,7 @@ extension SwiftPEGGrammar {
         public var name: Token
 
         /// Accepts a given grammar-node visitor into this node.
-        public override func accept<Visitor>(_ visitor: Visitor) throws -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
+        public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
         }
     }
@@ -1188,114 +1176,218 @@ extension SwiftPEGGrammar {
     /// Protocol for visiting Grammar node types.
     public protocol GrammarNodeVisitorType: NodeVisitorType {
         /// Visits a Grammar node.
-        func visit(_ node: Grammar) throws -> VisitResult
+        func visit(_ node: Grammar) throws(VisitError) -> VisitResult
 
         /// Visits a Meta-property node.
-        func visit(_ node: Meta) throws -> VisitResult
+        func visit(_ node: Meta) throws(VisitError) -> VisitResult
 
         /// Visits a Meta-property identifier value node.
-        func visit(_ node: MetaIdentifierValue) throws -> VisitResult
+        func visit(_ node: MetaIdentifierValue) throws(VisitError) -> VisitResult
 
         /// Visits a Meta-property string value node.
-        func visit(_ node: MetaStringValue) throws -> VisitResult
+        func visit(_ node: MetaStringValue) throws(VisitError) -> VisitResult
 
         /// Visits a Rule node.
-        func visit(_ node: Rule) throws -> VisitResult
+        func visit(_ node: Rule) throws(VisitError) -> VisitResult
 
         /// Visits a Rule Name node.
-        func visit(_ node: RuleName) throws -> VisitResult
+        func visit(_ node: RuleName) throws(VisitError) -> VisitResult
 
         /// Visits an Rule Parameters node.
-        func visit(_ node: RuleParameters) throws -> VisitResult
+        func visit(_ node: RuleParameters) throws(VisitError) -> VisitResult
 
         /// Visits an Rule Parameter node.
-        func visit(_ node: RuleParameter) throws -> VisitResult
+        func visit(_ node: RuleParameter) throws(VisitError) -> VisitResult
 
         /// Visits an Alt node.
-        func visit(_ node: Alt) throws -> VisitResult
+        func visit(_ node: Alt) throws(VisitError) -> VisitResult
+
+        /// Visits an Alt Label node.
+        func visit(_ node: AltLabel) throws(VisitError) -> VisitResult
 
         /// Visits a Named Item node.
-        func visit(_ node: NamedItem) throws -> VisitResult
+        func visit(_ node: NamedItem) throws(VisitError) -> VisitResult
 
         /// Visits a Forced node.
-        func visit(_ node: Forced) throws -> VisitResult
+        func visit(_ node: Forced) throws(VisitError) -> VisitResult
 
         /// Visits a Positive Lookahead node.
-        func visit(_ node: PositiveLookahead) throws -> VisitResult
+        func visit(_ node: PositiveLookahead) throws(VisitError) -> VisitResult
 
         /// Visits a Negative Lookahead node.
-        func visit(_ node: NegativeLookahead) throws -> VisitResult
+        func visit(_ node: NegativeLookahead) throws(VisitError) -> VisitResult
 
         /// Visits a Cut node.
-        func visit(_ node: Cut) throws -> VisitResult
+        func visit(_ node: Cut) throws(VisitError) -> VisitResult
 
         /// Visits an Optional Alts node.
-        func visit(_ node: OptionalItems) throws -> VisitResult
+        func visit(_ node: OptionalItems) throws(VisitError) -> VisitResult
 
         /// Visits an Optional Atom node.
-        func visit(_ node: OptionalItem) throws -> VisitResult
+        func visit(_ node: OptionalItem) throws(VisitError) -> VisitResult
 
         /// Visits a Zero Or More Item node.
-        func visit(_ node: ZeroOrMoreItem) throws -> VisitResult
+        func visit(_ node: ZeroOrMoreItem) throws(VisitError) -> VisitResult
 
         /// Visits a One Or More Item node.
-        func visit(_ node: OneOrMoreItem) throws -> VisitResult
+        func visit(_ node: OneOrMoreItem) throws(VisitError) -> VisitResult
 
         /// Visits a Gather Item node.
-        func visit(_ node: GatherItem) throws -> VisitResult
+        func visit(_ node: GatherItem) throws(VisitError) -> VisitResult
 
         /// Visits an Atom Item node.
-        func visit(_ node: AtomItem) throws -> VisitResult
+        func visit(_ node: AtomItem) throws(VisitError) -> VisitResult
 
         /// Visits a Group Atom node.
-        func visit(_ node: GroupAtom) throws -> VisitResult
+        func visit(_ node: GroupAtom) throws(VisitError) -> VisitResult
 
         /// Visits a String Atom node.
-        func visit(_ node: StringAtom) throws -> VisitResult
+        func visit(_ node: StringAtom) throws(VisitError) -> VisitResult
 
         /// Visits an Identifier Atom node.
-        func visit(_ node: IdentAtom) throws -> VisitResult
+        func visit(_ node: IdentAtom) throws(VisitError) -> VisitResult
 
         /// Visits an Atom Parameters node.
-        func visit(_ node: AtomParameters) throws -> VisitResult
+        func visit(_ node: AtomParameters) throws(VisitError) -> VisitResult
 
         /// Visits an Atom Parameter node.
-        func visit(_ node: AtomParameter) throws -> VisitResult
+        func visit(_ node: AtomParameter) throws(VisitError) -> VisitResult
 
         /// Visits an Action node.
-        func visit(_ node: Action) throws -> VisitResult
+        func visit(_ node: Action) throws(VisitError) -> VisitResult
 
         /// Visits an Action Attribute node.
-        func visit(_ node: ActionAttribute) throws -> VisitResult
+        func visit(_ node: ActionAttribute) throws(VisitError) -> VisitResult
+    }
+}
+
+public extension SwiftPEGGrammar.GrammarNodeVisitorType {
+    /// Implementation of base NodeVisitorType.visit(_:) that trampolines into
+    /// GrammarNodeVisitorType visits.
+    ///
+    /// - precondition: Node is a recognized subclass of `GrammarNode`.
+    func visit(_ node: Node) throws(VisitError) -> VisitResult {
+        switch node {
+        case let node as SwiftPEGGrammar.Grammar:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.Meta:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.MetaIdentifierValue:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.MetaStringValue:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.Rule:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.RuleName:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.RuleParameters:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.RuleParameter:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.Alt:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.AltLabel:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.NamedItem:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.Forced:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.PositiveLookahead:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.NegativeLookahead:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.NegativeLookahead:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.Cut:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.OptionalItems:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.OptionalItem:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.ZeroOrMoreItem:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.OneOrMoreItem:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.GatherItem:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.AtomItem:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.GroupAtom:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.StringAtom:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.IdentAtom:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.AtomParameters:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.AtomParameter:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.Action:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.ActionAttribute:
+            return try visit(node)
+
+        default:
+            fatalError("Unknown grammar node type \(type(of: node))")
+        }
     }
 }
 
 public extension SwiftPEGGrammar.GrammarNodeVisitorType where VisitResult == NodeVisitChildrenResult {
-    func visit(_ node: SwiftPEGGrammar.Grammar) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.Meta) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.MetaIdentifierValue) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.MetaStringValue) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.Rule) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.RuleName) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.RuleParameters) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.RuleParameter) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.Alt) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.NamedItem) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.Forced) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.PositiveLookahead) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.NegativeLookahead) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.Cut) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.OptionalItems) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.OptionalItem) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.ZeroOrMoreItem) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.OneOrMoreItem) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.GatherItem) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.AtomItem) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.GroupAtom) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.StringAtom) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.IdentAtom) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.AtomParameters) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.AtomParameter) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.Action) throws -> NodeVisitChildrenResult { .visitChildren }
-    func visit(_ node: SwiftPEGGrammar.ActionAttribute) throws -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.Grammar) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.Meta) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.MetaIdentifierValue) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.MetaStringValue) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.Rule) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleName) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleParameters) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleParameter) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.Alt) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.AltLabel) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.NamedItem) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.Forced) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.PositiveLookahead) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.NegativeLookahead) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.Cut) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.OptionalItems) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.OptionalItem) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.ZeroOrMoreItem) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.OneOrMoreItem) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.GatherItem) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.AtomItem) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.GroupAtom) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.StringAtom) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.IdentAtom) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.AtomParameters) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.AtomParameter) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.Action) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.ActionAttribute) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
 }

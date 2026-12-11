@@ -9,7 +9,7 @@ extension GrammarProcessor {
         }
         let walker = NodeWalker(visitor: visitor)
 
-        try? walker.walk(grammar)
+        walker.walk(grammar)
     }
 
     /// Validates sequential alts, checking that each subsequent alt is either
@@ -27,7 +27,7 @@ extension GrammarProcessor {
             for nextIndex in index..<alts.count where index != nextIndex {
                 let nextAlt = alts[nextIndex]
                 let nextAltInt = InternalGrammar.Alt.from(nextAlt)
-                
+
                 if _checkAltShadows(earlier: altInt, latter: nextAltInt, permuteCache: &permuteCache) {
                     diagnostics.append(
                         .altOrderIssue(rule: rule, alt, alwaysSucceedsBefore: nextAlt)
@@ -70,6 +70,8 @@ extension GrammarProcessor {
     }
 
     final class AltOrderVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+        typealias VisitError = Never
+
         var currentRule: SwiftPEGGrammar.Rule?
         var callback: ([SwiftPEGGrammar.Alt], SwiftPEGGrammar.Rule) -> Void
 
@@ -83,19 +85,19 @@ extension GrammarProcessor {
             }
         }
 
-        func visit(_ node: SwiftPEGGrammar.Rule) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.Rule) -> NodeVisitChildrenResult {
             callback(node.alts, node)
             return .visitChildren
         }
 
-        func visit(_ node: SwiftPEGGrammar.GroupAtom) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.GroupAtom) -> NodeVisitChildrenResult {
             if let currentRule {
                 callback(node.alts, currentRule)
             }
             return .visitChildren
         }
 
-        func visit(_ node: SwiftPEGGrammar.OptionalItems) throws -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.OptionalItems) -> NodeVisitChildrenResult {
             if let currentRule {
                 callback(node.alts, currentRule)
             }

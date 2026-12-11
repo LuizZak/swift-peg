@@ -23,7 +23,7 @@ public class GrammarRawTokenizer: RawTokenizerType {
     }
 
     @inlinable
-    public func next() throws -> (rawToken: RawToken, location: Location)? {
+    public func next() throws(Error) -> (rawToken: RawToken, location: Location)? {
         guard !_stream.isEof else {
             return nil
         }

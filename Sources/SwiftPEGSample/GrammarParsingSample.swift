@@ -121,7 +121,7 @@ class GrammarParsingSample: ParsableCommand {
         if try !parser.isEOF() {
             let visitor = PrintingNodeVisitor()
             let walker = NodeWalker(visitor: visitor)
-            try walker.walk(grammar)
+            walker.walk(grammar)
 
             print("Warning: Tokenizer did not consume entire file!", to: &standardError)
 
