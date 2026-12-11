@@ -651,33 +651,46 @@ extension SwiftCodeGen {
         sortedTokens: [InternalGrammar.TokenDefinition]
     ) -> VariableMemberDecl {
 
+        let toEmit = sortedTokens.filter(shouldEmitInTokenType(_:))
         let skipChannelTokens = processedGrammar.skipChannelTokens
         let attributes = generateInlinableAttribute(settings: settings)
         let accessLevel = generateAccessLevel(settings: settings)
 
-        var switchCases: [SwitchCase] = []
-        for token in sortedTokens where shouldEmitInTokenType(token) {
-            guard skipChannelTokens.contains(token) else {
-                continue
+        let storage: VariableMemberDecl.VariableStorage
+
+        if Set(toEmit.map(\.name)) == Set(skipChannelTokens.map(\.name)) {
+            // All tokens are skip channel tokens
+            storage = .getter([
+                .expression(.constant(true))
+            ])
+        } else {
+            var switchCases: [SwitchCase] = []
+            for token in toEmit {
+                guard skipChannelTokens.contains(token) else {
+                    continue
+                }
+
+                let name = caseName(for: token)
+
+                let pattern: SwitchCase.CasePattern = .init(pattern: .expression(.implicitMember(name)))
+                let body: Statement = .return(.constant(true))
+
+                switchCases.append(
+                    .init(casePatterns: [pattern], body: [body])
+                )
             }
-
-            let name = caseName(for: token)
-
-            let pattern: SwitchCase.CasePattern = .init(pattern: .expression(.implicitMember(name)))
-            let body: Statement = .return(.constant(true))
-
-            switchCases.append(
-                .init(casePatterns: [pattern], body: [body])
+            let defaultCase = SwitchDefaultCase(statements: [
+                .return(.constant(false))
+            ])
+            let switchExpr: SwitchExpression = .switch(
+                .identifier("self"),
+                cases: switchCases,
+                default: defaultCase
             )
+            storage = .getter([
+                .expression(switchExpr)
+            ])
         }
-        let defaultCase = SwitchDefaultCase(statements: [
-            .return(.constant(false))
-        ])
-        let switchExpr: SwitchExpression = .switch(
-            .identifier("self"),
-            cases: switchCases,
-            default: defaultCase
-        )
 
         return .init(
             leadingComments: [],
@@ -686,9 +699,7 @@ extension SwiftCodeGen {
             isConstant: false,
             name: "isSkipChannel",
             type: .bool,
-            storage: .getter([
-                .expression(switchExpr)
-            ])
+            storage: storage
         )
     }
 

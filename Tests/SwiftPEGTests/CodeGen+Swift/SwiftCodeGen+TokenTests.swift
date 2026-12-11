@@ -1838,6 +1838,102 @@ struct SwiftCodeGen_TokenTests {
     }
 
     @Test
+    func generateTokenType_isSkipChannel_allTokensAreSkipChannel_returnsTrue() throws {
+        var tokens = try parseTokenDefinitions(#"""
+        $a: " " ;
+        $b: "b" ;
+        """#)
+        tokens[0].tokenChannel = "a"
+        tokens[1].tokenChannel = "b"
+        let tokenChannels: [InternalGrammar.TokenChannel] = [
+            .init(name: "a", target: .skip),
+            .init(name: "b", target: .skip),
+        ]
+
+        let sut = makeSut(tokens, tokenChannels: tokenChannels)
+
+        let result = try sut.generateTokenType()
+
+        diffTest(expected: #"""
+        struct ParserToken: RawTokenType, CustomStringConvertible {
+            var kind: TokenKind
+
+            var string: Substring
+
+            var length: Int {
+                string.count
+            }
+
+            var description: String {
+                String(string)
+            }
+
+            static func produceDummy(_ kind: TokenKind) -> Self {
+                .init(kind: kind, string: "<dummy>")
+            }
+
+            static func from<StringType>(stream: inout StringStream<StringType>) -> Self? where StringType.SubSequence == Substring {
+                guard !stream.isEof else {
+                    return nil
+                }
+
+                stream.markSubstringStart()
+
+                if consume_a(from: &stream) {
+                    return .init(kind: .a, string: stream.substring)
+                }
+
+                if consume_b(from: &stream) {
+                    return .init(kind: .b, string: stream.substring)
+                }
+
+                return nil
+            }
+
+            enum TokenKind: TokenKindType {
+                /// `" "`
+                case a
+
+                /// `"b"`
+                case b
+
+                var description: String {
+                    switch self {
+                    case .a:
+                        " "
+                    case .b:
+                        "b"
+                    }
+                }
+
+                var isSkipChannel: Bool {
+                    true
+                }
+            }
+
+            /// ```
+            /// a:
+            ///     | " "
+            ///     ;
+            /// ```
+            static func consume_a<StringType>(from stream: inout StringStream<StringType>) -> Bool {
+                stream.advanceIfNext(character: " ")
+            }
+
+            /// ```
+            /// b:
+            ///     | "b"
+            ///     ;
+            /// ```
+            static func consume_b<StringType>(from stream: inout StringStream<StringType>) -> Bool {
+                stream.advanceIfNext(character: "b")
+            }
+        }
+
+        """#).diff(result)
+    }
+
+    @Test
     func generateTokenType_simplifiesOptionalIfChecks() throws {
         let tokens = try parseTokenDefinitions(#"""
         $tok: 'a' b? ;
