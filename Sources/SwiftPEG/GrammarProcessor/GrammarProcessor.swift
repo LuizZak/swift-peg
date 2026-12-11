@@ -312,7 +312,7 @@ public class GrammarProcessor {
 
         var firstError: Error?
         for ref in visitor.unknownReferences {
-            guard let rule: SwiftPEGGrammar.Rule = ref.firstAncestor() else {
+            guard let rule: SwiftPEGGrammar.Rule = ref.findAncestor() else {
                 fatalError("Found atom \(ref.name) @ \(ref.location) that has no Rule parent?")
             }
 
@@ -336,7 +336,7 @@ public class GrammarProcessor {
         }
 
         for (ref, description) in visitor.invalidParameterReferences {
-            guard let rule: SwiftPEGGrammar.Rule = ref.firstAncestor() else {
+            guard let rule: SwiftPEGGrammar.Rule = ref.findAncestor() else {
                 fatalError("Found atom \(ref.name) @ \(ref.location) that has no Rule parent?")
             }
 

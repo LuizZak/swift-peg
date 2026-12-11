@@ -17,7 +17,7 @@ public class NodeWalker<Visitor: NodeVisitorType> {
         visitor.willVisit(node)
         var result = try node.accept(visitor)
 
-        for child in node.children {
+        try node.forEachChild { child throws(Visitor.VisitError) in
             let next = try walk(child, accumulating: accumulator)
             result = accumulator(result, next)
         }
@@ -38,7 +38,7 @@ public extension NodeWalker where Visitor.VisitResult == NodeVisitChildrenResult
         visitor.willVisit(node)
 
         if try node.accept(visitor) == .visitChildren {
-            for child in node.children {
+            try node.forEachChild { child throws(Visitor.VisitError) in
                 try walk(child)
             }
         }
@@ -50,11 +50,11 @@ public extension NodeWalker where Visitor.VisitResult == NodeVisitChildrenResult
 public extension NodeWalker where Visitor.VisitResult == Void {
     /// Starts walking in depth-first manner on a given node's hierarchy.
     /// The `node` itself is also visited.
-    func walk(_ node: Node) throws {
+    func walk(_ node: Node) throws(Visitor.VisitError) {
         visitor.willVisit(node)
         try node.accept(visitor)
 
-        for child in node.children {
+        try node.forEachChild { child throws(Visitor.VisitError) in
             try walk(child)
         }
 

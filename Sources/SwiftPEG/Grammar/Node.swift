@@ -56,7 +56,7 @@ open class Node {
     /// Returns the first ancestor of this node that can be type-cast into `T`.
     /// If no parent is present, or none can be cast to `T`, `nil` is returned,
     /// instead.
-    public func firstAncestor<T>(ofType type: T.Type = T.self) -> T? where T: Node {
+    public func findAncestor<T>(ofType type: T.Type = T.self) -> T? where T: Node {
         var current: Node = self
 
         while let next = current.parent {
@@ -68,6 +68,13 @@ open class Node {
         }
 
         return nil
+    }
+
+    /// Invokes a given closure for each child node of this node.
+    open func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+        for child in children {
+            try closure(child)
+        }
     }
 }
 
@@ -106,5 +113,39 @@ public extension Node {
     @inlinable
     static func makeNodeList(lists: [Node]..., nodes: Node?...) -> [Node] {
         return lists.flatMap({ $0 }) + nodes.compactMap({ $0 })
+    }
+}
+
+public extension Optional {
+    /// If this optional value contains a node, invokes the given closure with
+    /// that node as an argument.
+    @inlinable
+    func forEachNode<E>(_ closure: (Node) throws(E) -> Void) throws(E) where Wrapped: Node {
+        try self.map(closure)
+    }
+
+    /// If this optional value contains an array of nodes, invokes the given
+    /// closure with those nodes as an argument.
+    @inlinable
+    func forEachNode<E, N>(_ closure: (Node) throws(E) -> Void) throws(E) where N: Node, Wrapped == [N] {
+        switch self {
+        case .some(let value):
+            for item in value {
+                try closure(item)
+            }
+
+        case .none:
+            return
+        }
+    }
+}
+
+public extension Sequence {
+    /// Invokes a given closure for each node within this sequence.
+    @inlinable
+    func forEachNode<E>(_ closure: (Node) throws(E) -> Void) throws(E) where Element: Node {
+        for item in self {
+            try closure(item)
+        }
     }
 }
