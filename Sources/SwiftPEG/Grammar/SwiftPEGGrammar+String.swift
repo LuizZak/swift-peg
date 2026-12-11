@@ -23,7 +23,7 @@ extension SwiftPEGGrammar {
 
         /// Returns the contents of this grammar string as a Swift string literal.
         public func asStringLiteral() -> String {
-            "\(quote.raw)\(pieces.map({$0.escaped(self.quote)}).joined())\(quote.raw)"
+            "\(quote.raw)\(pieces.map({ $0.escaped(self.quote) }).joined())\(quote.raw)"
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -38,7 +38,7 @@ extension SwiftPEGGrammar {
         /// Attempts to construct a grammar string from a given string grammar
         /// token.
         ///
-        /// Expects the token to contain the surrounding quotes.
+        /// Expects the token to contain matching surrounding quotes.
         ///
         /// Throws errors if the token is not of 'string' token kind, if the
         /// terminators surrounding the string are not recognized, or if the
@@ -79,21 +79,36 @@ extension SwiftPEGGrammar {
 
             // Escape the string
             var pieces: [Piece] = []
-            var leadLiteral = ""
             var stream = StringStream(source: section)
+            stream.markSubstringStart()
             var inEscapeSequence = false
             while !stream.isEof {
                 if inEscapeSequence {
                     switch stream.peek() {
-                    case "\\": pieces.append(.escapeSequence("\\"))
-                    case "n": pieces.append(.escapeSequence("n"))
-                    case "r": pieces.append(.escapeSequence("r"))
-                    case "t": pieces.append(.escapeSequence("t"))
-                    case "(": pieces.append(.literal(#"\("#))
+                    case "\\":
+                        pieces.append(.escapeSequence("\\"))
+                        stream.advance()
+
+                    case "n":
+                        pieces.append(.escapeSequence("n"))
+                        stream.advance()
+
+                    case "r":
+                        pieces.append(.escapeSequence("r"))
+                        stream.advance()
+
+                    case "t":
+                        pieces.append(.escapeSequence("t"))
+                        stream.advance()
+
+                    case "(":
+                        pieces.append(.literal(#"\("#))
+                        stream.advance()
+
                     case "u":
                         stream.advance()
 
-                        guard stream.advanceIfNext("{") else {
+                        guard stream.advanceIfNext(character: "{") else {
                             throw Error.unknownEscapeSequence("\\u\(stream.peek())", at: stream.index)
                         }
 
@@ -106,7 +121,7 @@ extension SwiftPEGGrammar {
                         let scalarString = stream.substring
 
                         guard
-                            stream.advanceIfNext("}"),
+                            stream.advanceIfNext(character: "}"),
                             let scalarInt = Int(scalarString, radix: 16),
                             let scalar = UnicodeScalar(scalarInt)
                         else {
@@ -115,32 +130,31 @@ extension SwiftPEGGrammar {
 
                         pieces.append(.unicodeCharacter(scalar))
 
-                        inEscapeSequence = false
-                        continue
-
                     case _ where stream.advanceIfNext(quote.raw):
                         pieces.append(.escapeSequence(quote.raw))
-                        inEscapeSequence = false
-                        continue
 
                     default:
                         throw Error.unknownEscapeSequence("\\\(stream.peek())", at: stream.index)
                     }
 
-                    stream.advance()
                     inEscapeSequence = false
-                } else if stream.advanceIfNext("\\") {
-                    pieces.append(.literal(leadLiteral))
-                    leadLiteral = ""
+                    stream.markSubstringStart()
+                } else if stream.isNext(character: "\\") {
+                    pieces.append(.literal(String(stream.substring)))
 
+                    stream.advance()
                     inEscapeSequence = true
                 } else {
-                    leadLiteral.append(stream.next())
+                    stream.advance()
                 }
             }
 
-            if !leadLiteral.isEmpty {
-                pieces.append(.literal(leadLiteral))
+            if inEscapeSequence {
+                throw Error.emptyEscapeSequence(stream.index)
+            }
+
+            if stream.substringStartIndex < stream.index {
+                pieces.append(.literal(String(stream.substring)))
             }
 
             return .init(pieces: pieces, quote: quote, location: location)
@@ -220,6 +234,10 @@ extension SwiftPEGGrammar {
             /// Reports a Unicode character escape code that is invalid.
             case invalidUnicodeCharacter(String, at: String.Index)
 
+            /// Reports an escape sequence character that was not followed by
+            /// any characters.
+            case emptyEscapeSequence(String.Index)
+
             /// A token that is not a string token was provided.
             case unrecognizedStringToken
 
@@ -233,6 +251,9 @@ extension SwiftPEGGrammar {
 
                 case .invalidUnicodeCharacter(let sequence, _):
                     return "Invalid Unicode character code \(sequence)"
+
+                case .emptyEscapeSequence(_):
+                    return "Found unexpected escape sequence being character at the end of a string"
 
                 case .unrecognizedStringToken:
                     return "Expected token with kind SwiftPEGGrammar.Token.TokenKind._string"

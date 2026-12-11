@@ -32,6 +32,13 @@ struct SwiftPEGGrammar_StringTests {
     }
 
     @Test
+    func grammarString_fromStringToken_unendedEscapeSequence() throws {
+        let token = makeStringToken(#""a\""#)
+
+        assertThrows({ try makeSut(fromStringToken: token) })
+    }
+
+    @Test
     func grammarString_fromStringToken_unicodeLiteral_invalidLiteral() throws {
         let token = makeStringToken(#""a\u{FFFFFF}""#)
 
