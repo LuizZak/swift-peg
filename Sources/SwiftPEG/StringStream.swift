@@ -72,6 +72,8 @@ public struct StringStream<StringType: StringProtocol> {
     /// Returns `true` if the current index, advanced by `offset`, points past
     /// the end of the indexable space of the string.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func isEofPast(_ offset: Int) -> Bool {
         guard let index = source.index(index, offsetBy: offset, limitedBy: source.endIndex) else {
             return false
@@ -82,6 +84,8 @@ public struct StringStream<StringType: StringProtocol> {
 
     /// Performs an unchecked peek at the current character in the stream.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func peek() -> StringType.Element {
         return source[index]
     }
@@ -89,6 +93,8 @@ public struct StringStream<StringType: StringProtocol> {
     /// Performs an unchecked peek at the current character offset + `offset` in
     /// the stream.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func peek(_ offset: Int) -> StringType.Element {
         let idx = source.index(index, offsetBy: offset)
 
@@ -99,12 +105,16 @@ public struct StringStream<StringType: StringProtocol> {
     /// character if the current index is not at end-of-stream, and `nil`
     /// otherwise.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func safePeek() -> StringType.Element? {
         isEof ? nil : source[index]
     }
 
     /// Checks that the next character in the stream is `character`.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func isNext(character: StringType.Element) -> Bool {
         return !isEof && source[index] == character
     }
@@ -120,17 +130,23 @@ public struct StringStream<StringType: StringProtocol> {
 
     /// Checks that the next character in the stream is within a given range.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func isNextInRange(_ range: Range<StringType.Element>) -> Bool {
         return range.contains(source[index])
     }
 
     /// Checks that the next character in the stream is within a given range.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func isNextInRange(_ range: ClosedRange<StringType.Element>) -> Bool {
         return range.contains(source[index])
     }
 
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public func isNext(where predicate: (StringType.Element) -> Bool) -> Bool {
         if isEof { return false }
 
@@ -142,6 +158,8 @@ public struct StringStream<StringType: StringProtocol> {
     /// + advance.
     @discardableResult
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public mutating func advanceIfNext(character: StringType.Element) -> Bool {
         guard !isEof, isNext(character: character) else {
             return false
@@ -172,6 +190,8 @@ public struct StringStream<StringType: StringProtocol> {
     /// Performs an unchecked advance to the next string index, returning the
     /// character that was skipped over.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public mutating func next() -> StringType.Element {
         defer { source.formIndex(after: &index) }
 
@@ -180,6 +200,8 @@ public struct StringStream<StringType: StringProtocol> {
 
     /// Performs an unchecked advance to the next string index.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public mutating func advance() {
         source.formIndex(after: &index)
     }
@@ -187,6 +209,8 @@ public struct StringStream<StringType: StringProtocol> {
     /// Performs an unchecked advance of the string index by a given distance
     /// forward.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public mutating func advance(_ distance: Int) {
         source.formIndex(&index, offsetBy: distance)
     }
@@ -211,6 +235,8 @@ extension StringStream where StringType.SubSequence == Substring {
     /// Advances the stream if the given regex matches at the current string's
     /// position.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public mutating func advanceIfNext(matches regex: Regex<Substring>) -> Bool {
         let remaining = source[index...]
         guard let match = remaining.prefixMatch(of: regex) else {
@@ -226,6 +252,8 @@ extension StringStream where StringType.SubSequence == Substring {
     /// Advances the stream if the given regex matches at the current string's
     /// position.
     @inlinable
+    @specialized(where StringType == String)
+    @specialized(where StringType == Substring)
     public mutating func advanceIfNext(matches regex: Regex<AnyRegexOutput>) -> Bool {
         let remaining = source[index...]
         guard let match = remaining.prefixMatch(of: regex) else {
