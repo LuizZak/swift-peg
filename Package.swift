@@ -54,9 +54,11 @@ let package = Package(
                     verb: "generate-parser",
                     description: "Generate parser or token type file in target where .gram/.tokens file is present"
                 ),
-                permissions: [.writeToPackageDirectory(
-                    reason: "Save generated parser or token type code"
-                )]
+                permissions: [
+                    .writeToPackageDirectory(
+                        reason: "Save generated parser or token type code"
+                    ),
+                ]
             ),
             dependencies: [
                 .target(name: "SwiftPEGGenerator"),
