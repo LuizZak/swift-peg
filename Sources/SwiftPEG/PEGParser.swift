@@ -78,10 +78,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
         defer { self.restore(mark) }
 
         if skipSkippable {
-            do {
-                try skipChannelSkipTokens()
-            } catch {
-            }
+            try? skipChannelSkipTokens()
         }
 
         let errorMark = self.mark()
@@ -91,11 +88,11 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     }
 
     /// Returns `true` if the tokenizer has reached the end of the relevant,
-    /// non-whitespace tokens in the stream.
+    /// non-skip channel tokens in the stream.
     ///
     /// Checking end-of-stream with the parser is preferred over checking the
     /// tokenizer since the parser is able to syntactically analyze trailing
-    /// whitespace.
+    /// skip channel tokens.
     ///
     /// Implicates that the underlying raw tokenizer also has reached the end of
     /// its stream.
@@ -107,7 +104,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
             return false
         }
 
-        // Attempt to skip whitespace
+        // Attempt to skip skip-channel tokens
         let mark = self.mark()
         defer { self.restore(mark) }
 
@@ -122,7 +119,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     @specialized(where RawTokenizer == GrammarRawTokenizer)
     open func skipChannelSkipTokens(_ except: Set<RawToken.TokenKind>) throws {
         repeat {
-            let next: Token? = try tokenizer.peekToken()
+            let next = try tokenizer.peekToken()
 
             guard
                 let kind = next?.rawToken.kind,
@@ -145,7 +142,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     @specialized(where RawTokenizer == GrammarRawTokenizer)
     open func skipChannelSkipTokens(_ except: RawToken.TokenKind) throws {
         repeat {
-            let next: Token? = try tokenizer.peekToken()
+            let next = try tokenizer.peekToken()
 
             guard
                 let kind = next?.rawToken.kind,
@@ -167,7 +164,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     @specialized(where RawTokenizer == GrammarRawTokenizer)
     open func skipChannelSkipTokens() throws {
         repeat {
-            let next: Token? = try tokenizer.peekToken()
+            let next = try tokenizer.peekToken()
 
             guard
                 let kind = next?.rawToken.kind,
@@ -240,17 +237,17 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     }
 
     /// Updates a node's location to point to a given mark, optionally skipping
-    /// leading whitespace.
+    /// leading skip-channel tokens.
     ///
     /// Returns `node` back.
     @inlinable
     open func setLocation<T>(
         _ node: T,
         at mark: Mark,
-        skippingWhitespace: Bool = true
+        skippingSkipChannelTokens: Bool = true
     ) -> T where T: Node {
 
-        guard skippingWhitespace else {
+        guard skippingSkipChannelTokens else {
             node.location = tokenizer.location(at: mark)
             return node
         }
@@ -260,10 +257,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
 
         restore(mark)
 
-        do {
-            try skipChannelSkipTokens()
-        } catch {
-        }
+        try? skipChannelSkipTokens()
 
         node.location = tokenizer.location(at: self.mark())
         return node
