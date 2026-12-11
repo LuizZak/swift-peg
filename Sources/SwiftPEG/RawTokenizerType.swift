@@ -13,7 +13,7 @@ public protocol RawTokenizerType {
     associatedtype Location: Hashable, Comparable, Sendable
 
     /// Error that can be raised by `next()`.
-    associatedtype NextTokenError: Error = Error
+    associatedtype NextTokenError: Error = any Error
 
     /// Gets whether any more tokens can be consumed from this tokenizer.
     var isEOF: Bool { get }

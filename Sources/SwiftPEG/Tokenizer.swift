@@ -5,6 +5,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     public typealias RawToken = Raw.RawToken
     public typealias RawTokenKind = Raw.RawToken.TokenKind
     public typealias Location = Raw.Location
+    public typealias TokenizerError = Raw.NextTokenError
 
     @usableFromInline
     internal var _raw: Raw
@@ -79,7 +80,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     ///
     /// Returns `nil` if at EOF.
     @inlinable
-    public func location() throws -> Raw.Location? {
+    public func location() throws(TokenizerError) -> Raw.Location? {
         try peekToken()?.location
     }
 
@@ -92,7 +93,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     /// Peeks the next token from the underlying raw stream without advancing the
     /// token index.
     @inlinable
-    public func peekToken() throws -> Token? {
+    public func peekToken() throws(TokenizerError) -> Token? {
         _reach = max(_reach, tokenIndex + 1)
 
         // Look into cached tokens
@@ -125,7 +126,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     ///
     /// Returns `nil` to indicate the end of the token stream.
     @inlinable
-    public func next() throws -> Token? {
+    public func next() throws(TokenizerError) -> Token? {
         if let next = try peekToken() {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
@@ -141,7 +142,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     ///
     /// Always returns `nil` if the token stream has reached the end.
     @inlinable
-    public func nextIf(_ token: RawToken) throws -> Token? {
+    public func nextIf(_ token: RawToken) throws(TokenizerError) -> Token? {
         if let next = try peekToken(), next.rawToken == token {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
@@ -157,7 +158,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     ///
     /// Always returns `nil` if the token stream has reached the end.
     @inlinable
-    public func nextIf(kind: RawTokenKind) throws -> Token? {
+    public func nextIf(kind: RawTokenKind) throws(TokenizerError) -> Token? {
         if let next = try peekToken(), next.rawToken.kind == kind {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
@@ -169,7 +170,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
 
     /// Skips the current token in the stream without consuming it.
     @inlinable
-    public func skip() throws {
+    public func skip() throws(TokenizerError) {
         if isInCache {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
