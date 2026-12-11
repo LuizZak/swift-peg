@@ -8,8 +8,6 @@ extension SwiftCodeGen {
         settings: ParserGenSettings = .default
     ) throws -> [TopLevelDecl] {
 
-        self.latestSettings = settings
-
         var result: [TopLevelDecl] = []
         buffer.resetState()
 
@@ -96,12 +94,12 @@ extension SwiftCodeGen {
         switch generationKind {
         case nil, "extension":
             result.append(
-                .extension(try generateParser_extension())
+                .extension(try generateParser_extension(settings: settings))
             )
 
         case "class":
             result.append(
-                .class(try generateParser_class())
+                .class(try generateParser_class(settings: settings))
             )
 
         case let ident?:
@@ -112,8 +110,8 @@ extension SwiftCodeGen {
     }
 
     /// Generates a parser as an extension of a type.
-    func generateParser_extension() throws -> ExtensionDecl {
-        let members = try generateRemainingProductions()
+    func generateParser_extension(settings: ParserGenSettings) throws -> ExtensionDecl {
+        let members = try generateRemainingProductions(settings: settings)
 
         return .init(
             leadingComments: [],
@@ -126,12 +124,12 @@ extension SwiftCodeGen {
     }
 
     /// Generates a parser as class type.
-    func generateParser_class() throws -> ClassDecl {
+    func generateParser_class(settings: ParserGenSettings) throws -> ClassDecl {
         guard let tokenTypeName = grammar.tokenTypeName() else {
             throw Error.missingTokenTypeName
         }
 
-        let members = try generateRemainingProductions()
+        let members = try generateRemainingProductions(settings: settings)
 
         return .init(
             leadingComments: [],
@@ -151,13 +149,13 @@ extension SwiftCodeGen {
 
     // MARK: - Main productions
 
-    func generateRemainingProductions() throws -> [MemberDecl] {
+    func generateRemainingProductions(settings: ParserGenSettings) throws -> [MemberDecl] {
         var result: [MemberDecl] = []
 
         while !remaining.isEmpty {
             let next = remaining.removeFirst()
 
-            result.append(contentsOf: try generateRemainingProduction(next))
+            result.append(contentsOf: try generateRemainingProduction(next, settings: settings))
 
             generated.append(next)
         }
@@ -165,15 +163,15 @@ extension SwiftCodeGen {
         return result
     }
 
-    func generateRemainingProduction(_ production: RemainingProduction) throws -> [MemberDecl] {
+    func generateRemainingProduction(_ production: RemainingProduction, settings: ParserGenSettings) throws -> [MemberDecl] {
         switch production {
         case .rule(let rule):
-            if let rule = try generateRule(rule, for: production) {
+            if let rule = try generateRule(rule, for: production, settings: settings) {
                 return [.function(rule)]
             }
 
         case .auxiliary(let rule, _):
-            if let rule = try generateRule(rule, for: production) {
+            if let rule = try generateRule(rule, for: production, settings: settings) {
                 return [.function(rule)]
             }
 
@@ -181,7 +179,8 @@ extension SwiftCodeGen {
             let rule = try generateNonStandardRepetition(
                 auxInfo,
                 repetition,
-                for: production
+                for: production,
+                settings: settings
             )
 
             return [.function(rule)]
@@ -194,9 +193,10 @@ extension SwiftCodeGen {
 
     fileprivate func generateRule(
         _ rule: InternalGrammar.Rule,
-        for production: RemainingProduction
+        for production: RemainingProduction,
+        settings: ParserGenSettings
     ) throws -> FunctionMemberDecl? {
-        if latestSettings.omitUnreachable && !rule.isReachable {
+        if settings.omitUnreachable && !rule.isReachable {
             return nil
         }
 
@@ -212,7 +212,8 @@ extension SwiftCodeGen {
 
         let attributes = generateRuleMethodAttributes(
             memoization: memoizationMode,
-            memoizedName: name
+            memoizedName: name,
+            settings: settings
         )
 
         let fName = memoizationMode == .none ? name : "__\(name)"
@@ -258,7 +259,7 @@ extension SwiftCodeGen {
             return result
         }
 
-        let requiresMarkers = self.requiresMarkers(rule)
+        let requiresMarkers = self.requiresMarkers(rule, settings: settings)
         let requiresCutFlag = self.requiresCutFlag(rule)
         var markerBlock: () -> Statement = { .do([]) }
         var cutBlock: () -> Statement = { .do([]) }
@@ -288,6 +289,7 @@ extension SwiftCodeGen {
                 alt,
                 altIndex,
                 in: production,
+                settings: settings,
                 backtrackBlock: markerBlock,
                 cutFlagBlock: cutBlock
             )
@@ -310,7 +312,8 @@ extension SwiftCodeGen {
     func generateNonStandardRepetition(
         _ info: AuxiliaryRuleInformation,
         _ repetitionInfo: RepetitionInfo,
-        for production: RemainingProduction
+        for production: RemainingProduction,
+        settings: ParserGenSettings
     ) throws -> FunctionMemberDecl {
 
         // Production
@@ -329,7 +332,8 @@ extension SwiftCodeGen {
         // @specialized
         let attributes = generateRuleMethodAttributes(
             memoization: info.memoizationMode,
-            memoizedName: ruleName
+            memoizedName: ruleName,
+            settings: settings
         )
 
         let fName = info.memoizationMode == .none ? ruleName : "__\(ruleName)"
@@ -369,35 +373,41 @@ extension SwiftCodeGen {
         switch repetitionInfo.repetition {
         case .item(_, .zeroOrMore(_, repetitionMode: .minimal), _):
             body.appendStatements(
-                try generateZeroOrMoreMinimalBody(info)
+                try generateZeroOrMoreMinimalBody(info, settings: settings)
             )
 
         case .item(_, .zeroOrMore(_, repetitionMode: .maximal), _):
             body.appendStatements(
-                try generateZeroOrMoreMaximalBody(info)
+                try generateZeroOrMoreMaximalBody(info, settings: settings)
             )
 
         case .item(_, .oneOrMore(_, repetitionMode: .minimal), _):
             body.appendStatements(
-                try generateOneOrMoreMinimalBody(info)
+                try generateOneOrMoreMinimalBody(info, settings: settings)
             )
 
         case .item(_, .oneOrMore(_, repetitionMode: .maximal), _):
             body.appendStatements(
-                try generateOneOrMoreMaximalBody(info)
+                try generateOneOrMoreMaximalBody(info, settings: settings)
             )
 
         case .item(_, .gather(let sep, let node, repetitionMode: .minimal), _):
             body.appendStatements(
                 try generateGatherMinimalBody(
-                    separator: sep, node: node, info
+                    separator: sep,
+                    node: node,
+                    info,
+                    settings: settings
                 )
             )
 
         case .item(_, .gather(let sep, let node, repetitionMode: .maximal), _):
             body.appendStatements(
                 try generateGatherMaximalBody(
-                    separator: sep, node: node, info
+                    separator: sep,
+                    node: node,
+                    info,
+                    settings: settings
                 )
             )
 
@@ -508,7 +518,8 @@ extension SwiftCodeGen {
     /// ```
     fileprivate func generateRuleMethodAttributes(
         memoization: MemoizationMode,
-        memoizedName: String
+        memoizedName: String,
+        settings: ParserGenSettings
     ) -> [DeclarationAttribute] {
         var result: [DeclarationAttribute] = []
 
@@ -531,7 +542,7 @@ extension SwiftCodeGen {
 
         result.append(.init(name: "inlinable"))
 
-        if let specializedRawTokenizer = latestSettings.specializedRawTokenizer {
+        if let specializedRawTokenizer = settings.specializedRawTokenizer {
             result.append(
                 .init(name: "specialized", arguments: [
                     .unlabeled(raw: "where RawTokenizer == \(specializedRawTokenizer)")
@@ -565,6 +576,7 @@ extension SwiftCodeGen {
         _ alt: InternalGrammar.Alt,
         _ altIndex: Int,
         in production: RemainingProduction,
+        settings: ParserGenSettings,
         backtrackBlock: () -> Statement,
         cutFlagBlock: () -> Statement
     ) throws -> [Statement] {
@@ -575,7 +587,7 @@ extension SwiftCodeGen {
         declContext.push()
 
         // if bindings/conditions
-        let clauses = try generateNamedItems(alt.namedItems, in: production)
+        let clauses = try generateNamedItems(alt.namedItems, in: production, settings: settings)
 
         // if block
         let ifExpr: Expression = .if(clauses: clauses.0, body: [
@@ -587,7 +599,7 @@ extension SwiftCodeGen {
 
         declContext.pop()
 
-        if requiresMarkers(alt) {
+        if requiresMarkers(alt, settings: settings) {
             // Alt failure results in a restore to a previous mark
             results.append(backtrackBlock())
         }
@@ -674,7 +686,8 @@ extension SwiftCodeGen {
     @discardableResult
     func generateNamedItems(
         _ namedItems: [InternalGrammar.NamedItem],
-        in production: RemainingProduction
+        in production: RemainingProduction,
+        settings: ParserGenSettings
     ) throws -> (ConditionalClauses, [[String]]) {
 
         var resultClauses: [ConditionalClauseElement] = []
@@ -695,7 +708,8 @@ extension SwiftCodeGen {
                 let (clauses, bindings) = try generateBindingsToItem(
                     item,
                     auxInfo.bindings,
-                    in: production
+                    in: production,
+                    settings: settings
                 )
                 resultClauses.append(clauses)
                 resultBindings.append(bindings)
@@ -703,7 +717,7 @@ extension SwiftCodeGen {
                 // Stop emitting items after the repetition binding is emitted
                 break
             } else {
-                let (clauses, bindings) = try generateNamedItem(namedItem, in: production)
+                let (clauses, bindings) = try generateNamedItem(namedItem, in: production, settings: settings)
                 resultClauses.append(clauses)
                 resultBindings.append(bindings)
             }
@@ -722,7 +736,8 @@ extension SwiftCodeGen {
     @discardableResult
     fileprivate func generateNamedItem(
         _ namedItem: InternalGrammar.NamedItem,
-        in production: RemainingProduction
+        in production: RemainingProduction,
+        settings: ParserGenSettings
     ) throws -> (ConditionalClauseElement, [String]) {
 
         switch namedItem {
@@ -734,7 +749,7 @@ extension SwiftCodeGen {
                 ]
             }
 
-            return try generateBindingsToItem(item, bindings, in: production)
+            return try generateBindingsToItem(item, bindings, in: production, settings: settings)
 
         case .lookahead(let lookahead):
             let exp = try generateLookahead(lookahead, in: production)
@@ -751,7 +766,8 @@ extension SwiftCodeGen {
     func generateBindingsToItem(
         _ item: InternalGrammar.Item,
         _ bindings: [BindingEngine.Binding],
-        in production: RemainingProduction
+        in production: RemainingProduction,
+        settings: ParserGenSettings
     ) throws -> (ConditionalClauseElement, [String]) {
 
         // Emit bindings
@@ -760,7 +776,8 @@ extension SwiftCodeGen {
             bindings,
             forceCase: isOptionalItem,
             performUnwrap: !isOptionalItem,
-            in: production
+            in: production,
+            settings: settings
         )
 
         let exp = try generateItem(item, in: production)
@@ -932,7 +949,8 @@ extension SwiftCodeGen {
         _ bindings: [BindingEngine.Binding],
         forceCase: Bool = false,
         performUnwrap: Bool = true,
-        in production: RemainingProduction
+        in production: RemainingProduction,
+        settings: ParserGenSettings
     ) throws -> (ConditionalClauseElement, [String]) {
 
         let clause = ConditionalClauseElement(
@@ -1009,7 +1027,7 @@ extension SwiftCodeGen {
             clause.pattern = .tuple(bindingTuple)
         }
 
-        if latestSettings.emitTypesInBindings && !isCasePatternBind {
+        if settings.emitTypesInBindings && !isCasePatternBind {
             if bindingTuple.count == 0 {
                 clause.pattern = .tuple(bindingTuple)
             } else if bindingTuple.count == 1 {

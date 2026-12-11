@@ -2,8 +2,8 @@ import SwiftAST
 
 extension SwiftCodeGen {
     /// Produces a zero-or-more minimal (`*<`) repetition parsing method.
-    func generateZeroOrMoreMinimalBody(_ info: RepetitionBodyGenInfo) throws -> [Statement] {
-        try _generateMinimalBody(info) { _ in
+    func generateZeroOrMoreMinimalBody(_ info: RepetitionBodyGenInfo, settings: ParserGenSettings) throws -> [Statement] {
+        try _generateMinimalBody(info, settings: settings) { _ in
             return [.init(expression: .constant(true))]
         } whileTail: { ctx in
             /*
@@ -15,7 +15,7 @@ extension SwiftCodeGen {
             }
             */
             let bindings = bindingEngine.bindings(for: info.repetitionAtom).be_unwrapped()
-            let ifExpr = try _generateIfLet(item: .atom(info.repetitionAtom), bindings: bindings, in: info.production) { bindingNames in
+            let ifExpr = try _generateIfLet(item: .atom(info.repetitionAtom), bindings: bindings, in: info.production, settings: settings) { bindingNames in
                 let expr = defaultReturnExpression(for: bindingNames.scgr_asTupleExpr())
 
                 buffer.emitLine("\(ctx.currentArrayName).append(\(expr))")
@@ -34,8 +34,8 @@ extension SwiftCodeGen {
     }
 
     /// Produces a zero-or-more maximal (`*>`) repetition parsing method.
-    func generateZeroOrMoreMaximalBody(_ info: RepetitionBodyGenInfo) throws -> [Statement] {
-        try _generateMaximalBody(info) { _ in
+    func generateZeroOrMoreMaximalBody(_ info: RepetitionBodyGenInfo, settings: ParserGenSettings) throws -> [Statement] {
+        try _generateMaximalBody(info, settings: settings) { _ in
             /*
             var _current: [(Mark, <Item>)] = try self.repeatZeroOrMore({
                 if let <item> = try self.<item>() {
@@ -48,7 +48,7 @@ extension SwiftCodeGen {
             declContext.push()
             let item = InternalGrammar.Item.atom(info.repetitionAtom)
             let bindings = bindingEngine.bindings(for: info.repetitionAtom).be_unwrapped()
-            let (clause, bound) = try generateBindingsToItem(item, bindings, in: info.production)
+            let (clause, bound) = try generateBindingsToItem(item, bindings, in: info.production, settings: settings)
             let mapTupleExpr = (["self.mark()", bound.scgr_asTupleExprString()]).scgr_asTupleExpr()
             let itemStmts: [Statement] = [
                 .if(clauses: [clause], body: [
@@ -90,13 +90,13 @@ extension SwiftCodeGen {
     }
 
     /// Produces a one-or-more minimal (`+<`) repetition parsing method.
-    func generateOneOrMoreMinimalBody(_ info: RepetitionBodyGenInfo) throws -> [Statement] {
+    func generateOneOrMoreMinimalBody(_ info: RepetitionBodyGenInfo, settings: ParserGenSettings) throws -> [Statement] {
         var nextBindings: [String] = []
-        return try _generateMinimalBody(info, whileCondition: { _ -> [ConditionalClauseElement] in
+        return try _generateMinimalBody(info, settings: settings, whileCondition: { _ -> [ConditionalClauseElement] in
             let item = InternalGrammar.Item.atom(info.repetitionAtom)
             let bindings = bindingEngine.bindings(for: info.repetitionAtom).be_unwrapped()
             let clause: ConditionalClauseElement
-            (clause, nextBindings) = try generateBindingsToItem(item, bindings, in: info.production)
+            (clause, nextBindings) = try generateBindingsToItem(item, bindings, in: info.production, settings: settings)
 
             return [clause]
         }, whileHead: { ctx in
@@ -109,8 +109,8 @@ extension SwiftCodeGen {
     }
 
     /// Produces a one-or-more maximal (`+>`) repetition parsing method.
-    func generateOneOrMoreMaximalBody(_ info: RepetitionBodyGenInfo) throws -> [Statement] {
-        return try _generateMaximalBody(info) { _ in
+    func generateOneOrMoreMaximalBody(_ info: RepetitionBodyGenInfo, settings: ParserGenSettings) throws -> [Statement] {
+        return try _generateMaximalBody(info, settings: settings) { _ in
             /*
             var _current: [(Mark, <Item>)] = try self.repeatOneOrMore({
                 if let <item> = try self.<item>() { return (self.mark(), <item>) }
@@ -120,7 +120,7 @@ extension SwiftCodeGen {
             declContext.push()
             let item = InternalGrammar.Item.atom(info.repetitionAtom)
             let bindings = bindingEngine.bindings(for: info.repetitionAtom).be_unwrapped()
-            let (clause, bound) = try generateBindingsToItem(item, bindings, in: info.production)
+            let (clause, bound) = try generateBindingsToItem(item, bindings, in: info.production, settings: settings)
             let mapTupleExpr = (["self.mark()", bound.scgr_asTupleExprString()]).scgr_asTupleExpr()
             let itemStmts: [Statement] = [
                 .if(clauses: [clause], body: [
@@ -156,14 +156,15 @@ extension SwiftCodeGen {
     func generateGatherMinimalBody(
         separator: InternalGrammar.Atom,
         node: InternalGrammar.Atom,
-        _ info: RepetitionBodyGenInfo
+        _ info: RepetitionBodyGenInfo,
+        settings: ParserGenSettings
     ) throws -> [Statement] {
         var nextBindings: [String] = []
-        return try _generateMinimalBody(info, whileCondition: { _ -> [ConditionalClauseElement] in
+        return try _generateMinimalBody(info, settings: settings, whileCondition: { _ -> [ConditionalClauseElement] in
             let item = InternalGrammar.Item.atom(info.repetitionAtom)
             let bindings = bindingEngine.bindings(for: info.repetitionAtom).be_unwrapped()
             let clause: ConditionalClauseElement
-            (clause, nextBindings) = try generateBindingsToItem(item, bindings, in: info.production)
+            (clause, nextBindings) = try generateBindingsToItem(item, bindings, in: info.production, settings: settings)
 
             return [clause]
         }, whileHead: { ctx in
@@ -174,7 +175,7 @@ extension SwiftCodeGen {
             )
         }, whileTail: { ctx in
             let bindings = bindingEngine.bindings(for: separator).be_unlabeled()
-            let (stmt, _) = try _generateGuardBinding(item: .atom(separator), bindings: bindings, in: info.production) {
+            let (stmt, _) = try _generateGuardBinding(item: .atom(separator), bindings: bindings, in: info.production, settings: settings) {
                 return .break()
             }
 
@@ -186,9 +187,10 @@ extension SwiftCodeGen {
     func generateGatherMaximalBody(
         separator: InternalGrammar.Atom,
         node: InternalGrammar.Atom,
-        _ info: RepetitionBodyGenInfo
+        _ info: RepetitionBodyGenInfo,
+        settings: ParserGenSettings
     ) throws -> [Statement] {
-        try _generateMaximalBody(info) { _ in
+        try _generateMaximalBody(info, settings: settings) { _ in
             /*
             var _current: [(Mark, <Item>)] = try self.gather(separator: {
                 try self.<separator>()
@@ -204,7 +206,7 @@ extension SwiftCodeGen {
             declContext.push()
             let item = InternalGrammar.Item.atom(info.repetitionAtom)
             let bindings = bindingEngine.bindings(for: info.repetitionAtom).be_unwrapped()
-            let (clause, bound) = try generateBindingsToItem(item, bindings, in: info.production)
+            let (clause, bound) = try generateBindingsToItem(item, bindings, in: info.production, settings: settings)
             let mapTupleExpr = (["self.mark()", bound.scgr_asTupleExprString()]).scgr_asTupleExpr()
             let itemStmts: [Statement] = [
                 .if(clauses: [clause], body: [
@@ -253,6 +255,7 @@ extension SwiftCodeGen {
     /// while loop's body, after the ending `self.restore(_mark)` statement.
     fileprivate func _generateMinimalBody(
         _ info: RepetitionBodyGenInfo,
+        settings: ParserGenSettings,
         whileCondition: (BodyGenContext) throws -> [ConditionalClauseElement],
         whileHead: (BodyGenContext) throws -> Statement? = { _ in nil },
         whileTail: (BodyGenContext) throws -> Statement? = { _ in nil }
@@ -312,7 +315,7 @@ extension SwiftCodeGen {
         whileBody.append(whileMarkerStmt)
 
         whileBody.append(
-            .expression(try _generateSuccessBlock(info, leadItemExpr: currentArray))
+            .expression(try _generateSuccessBlock(info, leadItemExpr: currentArray, settings: settings))
         )
 
         whileBody.append(
@@ -362,6 +365,7 @@ extension SwiftCodeGen {
     /// optional bindings will go unused within the `if` statement's body.
     fileprivate func _generateMaximalBody(
         _ info: RepetitionBodyGenInfo,
+        settings: ParserGenSettings,
         initialProduction: (BodyGenContext) throws -> Expression,
         whileCondition: (BodyGenContext) throws -> [ConditionalClauseElement],
         whileHead: (BodyGenContext) throws -> Statement? = { _ in nil },
@@ -433,7 +437,7 @@ extension SwiftCodeGen {
 
         // if let <trail> = <trail>()
         //   ...
-        let ifExpr = try _generateSuccessBlock(info, leadItemExpr: "\(currentArray).map(\\.1)")
+        let ifExpr = try _generateSuccessBlock(info, leadItemExpr: "\(currentArray).map(\\.1)", settings: settings)
         ifExpr.elseBody = .elseIf(
             .if(clauses: try stopCondition(ctx), body: [
                 .break()
@@ -466,9 +470,10 @@ extension SwiftCodeGen {
     /// the repetition production's result tuple.
     fileprivate func _generateSuccessBlock(
         _ info: RepetitionBodyGenInfo,
-        leadItemExpr: String
+        leadItemExpr: String,
+        settings: ParserGenSettings
     ) throws -> IfExpression {
-        try _generateIfLet(namedItems: info.trailItems, in: info.production) { (bindingNames) in
+        try _generateIfLet(namedItems: info.trailItems, in: info.production, settings: settings) { (bindingNames) in
             let bindings = [leadItemExpr] + bindingNames.flatMap({ $0 })
 
             let expr = defaultReturnExpression(for: bindings.scgr_asTupleExpr())
@@ -494,12 +499,14 @@ extension SwiftCodeGen {
         item: InternalGrammar.Item,
         bindings: [BindingEngine.Binding],
         in production: RemainingProduction,
+        settings: ParserGenSettings,
         block: ([String]) throws -> Statement
     ) throws -> IfExpression {
         let bindingNames = try generateBindingsToItem(
             item,
             bindings,
-            in: production
+            in: production,
+            settings: settings
         )
 
         return .if(clauses: [bindingNames.0], body: [
@@ -523,12 +530,14 @@ extension SwiftCodeGen {
         item: InternalGrammar.Item,
         bindings: [BindingEngine.Binding],
         in production: RemainingProduction,
+        settings: ParserGenSettings,
         elseBlock: () throws -> Statement
     ) throws -> (GuardStatement, [String]) {
         let bindingNames = try generateBindingsToItem(
             item,
             bindings,
-            in: production
+            in: production,
+            settings: settings
         )
 
         let stmt = GuardStatement.guard(clauses: [bindingNames.0], else: [
@@ -557,12 +566,13 @@ extension SwiftCodeGen {
     fileprivate func _generateIfLet(
         namedItems: [InternalGrammar.NamedItem],
         in production: RemainingProduction,
+        settings: ParserGenSettings,
         block: ([[String]]) throws -> Statement
     ) throws -> IfExpression {
         declContext.push()
         defer { declContext.pop() }
 
-        let bindingNames = try generateNamedItems(namedItems, in: production)
+        let bindingNames = try generateNamedItems(namedItems, in: production, settings: settings)
 
         let body: CompoundStatement = [
             try block(bindingNames.1)
@@ -589,9 +599,10 @@ extension SwiftCodeGen {
     fileprivate func _generateGuardBinding(
         namedItems: [InternalGrammar.NamedItem],
         in production: RemainingProduction,
+        settings: ParserGenSettings,
         elseBlock: () throws -> Statement
     ) throws -> (GuardStatement, [[String]]) {
-        let bindingNames = try generateNamedItems(namedItems, in: production)
+        let bindingNames = try generateNamedItems(namedItems, in: production, settings: settings)
         let stmt = try GuardStatement.guard(clauses: bindingNames.0, else: [elseBlock()])
 
         return (stmt, bindingNames.1)

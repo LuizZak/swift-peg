@@ -106,7 +106,6 @@ public class SwiftCodeGen {
     let buffer: CodeStringBuffer
     var declContext: DeclarationsContext
 
-    var latestSettings: ParserGenSettings = .default
     var tokenCallKind: TokenCallKind = .expect
 
     /// List of productions generated so far.
@@ -858,12 +857,12 @@ extension SwiftCodeGen {
     ///
     /// Always returns `true` if `latestSettings.omitRedundantMarkRestores` is
     /// `false`.
-    func requiresMarkers(_ node: InternalGrammar.Rule) -> Bool {
-        guard latestSettings.omitRedundantMarkRestores else {
+    func requiresMarkers(_ node: InternalGrammar.Rule, settings: ParserGenSettings) -> Bool {
+        guard settings.omitRedundantMarkRestores else {
             return true
         }
 
-        return node.alts.contains(where: requiresMarkers)
+        return node.alts.contains { requiresMarkers($0, settings: settings) }
     }
 
     /// Returns `true` if the one of the given alts requires a marker to backtrack
@@ -871,12 +870,12 @@ extension SwiftCodeGen {
     ///
     /// Always returns `true` if `latestSettings.omitRedundantMarkRestores` is
     /// `false`.
-    func requiresMarkers(_ nodes: [InternalGrammar.Alt]) -> Bool {
-        guard latestSettings.omitRedundantMarkRestores else {
+    func requiresMarkers(_ nodes: [InternalGrammar.Alt], settings: ParserGenSettings) -> Bool {
+        guard settings.omitRedundantMarkRestores else {
             return true
         }
 
-        return nodes.contains(where: requiresMarkers)
+        return nodes.contains { requiresMarkers($0, settings: settings) }
     }
 
     /// Returns `true` if the given alt requires a marker to backtrack in case
@@ -887,8 +886,8 @@ extension SwiftCodeGen {
     ///
     /// Always returns `true` if `latestSettings.omitRedundantMarkRestores` is
     /// `false`.
-    func requiresMarkers(_ node: InternalGrammar.Alt) -> Bool {
-        guard latestSettings.omitRedundantMarkRestores else {
+    func requiresMarkers(_ node: InternalGrammar.Alt, settings: ParserGenSettings) -> Bool {
+        guard settings.omitRedundantMarkRestores else {
             return true
         }
 
