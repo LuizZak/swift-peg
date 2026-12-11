@@ -3,8 +3,8 @@ import SwiftAST
 // MARK: Generation
 extension SwiftCodeGen {
 
-    /// Generates Swift parser code.
-    public func _generateParser(
+    /// Generates Swift parser code structures.
+    public func generateParserStructures(
         settings: ParserGenSettings = .default
     ) throws -> [TopLevelDecl] {
 

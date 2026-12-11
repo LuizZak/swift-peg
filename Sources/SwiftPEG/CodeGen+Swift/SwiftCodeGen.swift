@@ -167,7 +167,7 @@ public class SwiftCodeGen {
         settings: ParserGenSettings = .default
     ) throws -> String {
 
-        let decls = try _generateParser(settings: settings)
+        let decls = try generateParserStructures(settings: settings)
 
         let emitter = SwiftASTEmitter()
         let conditional = emitter.buffer.startConditionalEmitter()

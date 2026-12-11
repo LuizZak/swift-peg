@@ -5,9 +5,7 @@ extension SwiftCodeGen {
     public func generateTokenType(
         settings: TokenTypeGenSettings = .default
     ) throws -> String {
-        var decls = try _generateTokenType(settings: settings)
-
-        decls = _applySyntaxPasses(decls)
+        let decls = try generateTokenTypeStructures(settings: settings)
 
         let emitter = SwiftASTEmitter()
         let conditional = emitter.buffer.startConditionalEmitter()
@@ -19,18 +17,8 @@ extension SwiftCodeGen {
         return emitter.finishBuffer(addTrailingNewline: true)
     }
 
-    private func _applySyntaxPasses(_ decls: [TopLevelDecl]) -> [TopLevelDecl] {
-        let applier = SyntaxNodeRewriterApplier(topLevelDecls: decls)
-
-        applier.apply(OptionalIfStatementSimplifier())
-        applier.apply(IfElseChainIntoGuardSimplifier())
-        applier.apply(GuardLetTrailSimplifier())
-
-        return applier.topLevelDecls
-    }
-
-    /// Generates Swift code defining the Token type of the grammar.
-    func _generateTokenType(
+    /// Generates Swift code structures defining the Token type of the grammar.
+    public func generateTokenTypeStructures(
         settings: TokenTypeGenSettings = .default
     ) throws -> [TopLevelDecl] {
         var result: [TopLevelDecl] = []
@@ -70,7 +58,19 @@ extension SwiftCodeGen {
             )
         )
 
+        result = _applySyntaxPasses(result)
+
         return result
+    }
+
+    private func _applySyntaxPasses(_ decls: [TopLevelDecl]) -> [TopLevelDecl] {
+        let applier = SyntaxNodeRewriterApplier(topLevelDecls: decls)
+
+        applier.apply(OptionalIfStatementSimplifier())
+        applier.apply(IfElseChainIntoGuardSimplifier())
+        applier.apply(GuardLetTrailSimplifier())
+
+        return applier.topLevelDecls
     }
 
     func generateTokenTypeMembers(
