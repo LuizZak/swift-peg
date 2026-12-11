@@ -129,15 +129,13 @@ extension SwiftPEGGrammar {
 
                     stream.advance()
                     inEscapeSequence = false
-                } else {
-                    if stream.advanceIfNext("\\") {
-                        pieces.append(.literal(leadLiteral))
-                        leadLiteral = ""
+                } else if stream.advanceIfNext("\\") {
+                    pieces.append(.literal(leadLiteral))
+                    leadLiteral = ""
 
-                        inEscapeSequence = true
-                    } else {
-                        leadLiteral.append(stream.next())
-                    }
+                    inEscapeSequence = true
+                } else {
+                    leadLiteral.append(stream.next())
                 }
             }
 
