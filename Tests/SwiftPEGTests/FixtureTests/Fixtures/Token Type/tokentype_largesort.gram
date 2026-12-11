@@ -1389,19 +1389,19 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
         /// ```
         /// floatingConstant[".floatingConstant"]:
         ///     | fractional_constant exponent_part? ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
-        ///     | "0"..."9" (_decimal_digit)* exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
+        ///     | "0"..."9" _decimal_digit* exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
         ///     | ("0x" | "0X") hexadecimal_fractional_constant binary_exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
-        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* binary_exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
+        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* binary_exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
         ///     ;
         /// ```
         case floatingConstant
 
         /// ```
         /// integerConstant[".integerConstant"]:
-        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* integer_suffix?
-        ///     | ("0b" | "0B") ("0" | "1") (_binary_digit)* integer_suffix?
-        ///     | "1"..."9" (_decimal_digit)* integer_suffix?
-        ///     | "0" (_octal_digit)* integer_suffix?
+        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* integer_suffix?
+        ///     | ("0b" | "0B") ("0" | "1") _binary_digit* integer_suffix?
+        ///     | "1"..."9" _decimal_digit* integer_suffix?
+        ///     | "0" _octal_digit* integer_suffix?
         ///     ;
         /// ```
         case integerConstant
@@ -5121,8 +5121,8 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// binary_exponent_part:
-    ///     | "p" ("+" | "-")? "0"..."9" (_decimal_digit)*
-    ///     | "P" ("+" | "-")? "0"..."9" (_decimal_digit)*
+    ///     | "p" ("+" | "-")? "0"..."9" _decimal_digit*
+    ///     | "P" ("+" | "-")? "0"..."9" _decimal_digit*
     ///     ;
     /// ```
     @inlinable
@@ -5234,9 +5234,9 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     /// floatingConstant[".floatingConstant"]:
     ///     | fractional_constant exponent_part? ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
-    ///     | "0"..."9" (_decimal_digit)* exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
+    ///     | "0"..."9" _decimal_digit* exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
     ///     | ("0x" | "0X") hexadecimal_fractional_constant binary_exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
-    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* binary_exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
+    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* binary_exponent_part ("f" | "l" | "F" | "L" | "df" | "dd" | "dl" | "DF" | "DD" | "DL")?
     ///     ;
     /// ```
     @inlinable
@@ -5340,8 +5340,8 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// fractional_constant:
-    ///     | digit_sequence? "." "0"..."9" (_decimal_digit)*
-    ///     | "0"..."9" (_decimal_digit)* "."
+    ///     | digit_sequence? "." "0"..."9" _decimal_digit*
+    ///     | "0"..."9" _decimal_digit* "."
     ///     ;
     /// ```
     @inlinable
@@ -5405,7 +5405,7 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// hexadecimal_digit_sequence:
-    ///     | ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)*
+    ///     | ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit*
     ///     ;
     /// ```
     @inlinable
@@ -5432,7 +5432,7 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// digit_sequence:
-    ///     | "0"..."9" (_decimal_digit)*
+    ///     | "0"..."9" _decimal_digit*
     ///     ;
     /// ```
     @inlinable
@@ -5461,8 +5461,8 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// exponent_part:
-    ///     | "e" ("+" | "-")? "0"..."9" (_decimal_digit)*
-    ///     | "E" ("+" | "-")? "0"..."9" (_decimal_digit)*
+    ///     | "e" ("+" | "-")? "0"..."9" _decimal_digit*
+    ///     | "E" ("+" | "-")? "0"..."9" _decimal_digit*
     ///     ;
     /// ```
     @inlinable
@@ -5538,8 +5538,8 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// hexadecimal_fractional_constant:
-    ///     | hexadecimal_digit_sequence? "." ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)*
-    ///     | ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* "."
+    ///     | hexadecimal_digit_sequence? "." ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit*
+    ///     | ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* "."
     ///     ;
     /// ```
     @inlinable
@@ -5599,10 +5599,10 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// integerConstant[".integerConstant"]:
-    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* integer_suffix?
-    ///     | ("0b" | "0B") ("0" | "1") (_binary_digit)* integer_suffix?
-    ///     | "1"..."9" (_decimal_digit)* integer_suffix?
-    ///     | "0" (_octal_digit)* integer_suffix?
+    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* integer_suffix?
+    ///     | ("0b" | "0B") ("0" | "1") _binary_digit* integer_suffix?
+    ///     | "1"..."9" _decimal_digit* integer_suffix?
+    ///     | "0" _octal_digit* integer_suffix?
     ///     ;
     /// ```
     @inlinable

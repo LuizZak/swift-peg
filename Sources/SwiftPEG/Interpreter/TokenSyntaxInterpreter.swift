@@ -241,10 +241,6 @@ public class TokenSyntaxInterpreter {
             case .group(let atoms):
                 return try parseAnyOf(atoms)
 
-            case .optionalAtom(let atom):
-                _=try parse(atom)
-                return true
-
             case .atom(let atom):
                 return try parse(atom)
             }

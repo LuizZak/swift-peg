@@ -340,7 +340,7 @@ struct SwiftCodeGen_TokenTests {
         diffTest(expected: #"""
         /// ```
         /// syntax:
-        ///     | "[" !"5" "0"..."9"? "]"
+        ///     | "[" (!"5" "0"..."9")? "]"
         ///     ;
         /// ```
         func consume_syntax<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1724,7 +1724,7 @@ struct SwiftCodeGen_TokenTests {
             }
 
             enum TokenKind: TokenKindType {
-                /// `(" ")+`
+                /// `" "+`
                 case whitespace
 
                 /// `"abc"`
@@ -1758,7 +1758,7 @@ struct SwiftCodeGen_TokenTests {
 
             /// ```
             /// whitespace:
-            ///     | (" ")+
+            ///     | " "+
             ///     ;
             /// ```
             static func consume_whitespace<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -2012,7 +2012,7 @@ struct SwiftCodeGen_TokenTests {
 
             /// ```
             /// b:
-            ///     | ("0"..."9")+
+            ///     | "0"..."9"+
             ///     ;
             /// ```
             @inlinable
@@ -2128,7 +2128,7 @@ struct SwiftCodeGen_TokenTests {
             }
 
             public enum TokenKind: TokenKindType {
-                /// `"a" (b)+`
+                /// `"a" b+`
                 case tok
 
                 @inlinable
@@ -2150,7 +2150,7 @@ struct SwiftCodeGen_TokenTests {
 
             /// ```
             /// b:
-            ///     | ("0"..."9")+
+            ///     | "0"..."9"+
             ///     ;
             /// ```
             @inlinable
@@ -2184,7 +2184,7 @@ struct SwiftCodeGen_TokenTests {
 
             /// ```
             /// tok:
-            ///     | "a" (b)+
+            ///     | "a" b+
             ///     ;
             /// ```
             @inlinable
@@ -2305,7 +2305,7 @@ struct SwiftCodeGen_TokenTests {
 
             /// ```
             /// b:
-            ///     | ("0"..."9")+
+            ///     | "0"..."9"+
             ///     ;
             /// ```
             @inlinable
@@ -2339,7 +2339,7 @@ struct SwiftCodeGen_TokenTests {
 
             /// ```
             /// c:
-            ///     | ("a"..."z")+
+            ///     | "a"..."z"+
             ///     ;
             /// ```
             @inlinable

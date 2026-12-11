@@ -548,9 +548,9 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
         /// ```
         /// floatingConstant[".floatingConstant"]:
         ///     | fractional_constant exponent_part?
-        ///     | "0"..."9" (_decimal_digit)* exponent_part
+        ///     | "0"..."9" _decimal_digit* exponent_part
         ///     | ("0x" | "0X") hexadecimal_fractional_constant binary_exponent_part
-        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* binary_exponent_part
+        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* binary_exponent_part
         ///     ;
         /// ```
         case floatingConstant
@@ -560,8 +560,8 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
         /// ```
         /// integerConstant[".integerConstant"]:
-        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)*
-        ///     | "1"..."9" (_decimal_digit)*
+        ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit*
+        ///     | "1"..."9" _decimal_digit*
         ///     ;
         /// ```
         case integerConstant
@@ -1538,9 +1538,9 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     /// floatingConstant[".floatingConstant"]:
     ///     | fractional_constant exponent_part?
-    ///     | "0"..."9" (_decimal_digit)* exponent_part
+    ///     | "0"..."9" _decimal_digit* exponent_part
     ///     | ("0x" | "0X") hexadecimal_fractional_constant binary_exponent_part
-    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* binary_exponent_part
+    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* binary_exponent_part
     ///     ;
     /// ```
     static func consume_floatingConstant<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1635,8 +1635,8 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// fractional_constant:
-    ///     | digit_sequence? "." "0"..."9" (_decimal_digit)*
-    ///     | "0"..."9" (_decimal_digit)* "."
+    ///     | digit_sequence? "." "0"..."9" _decimal_digit*
+    ///     | "0"..."9" _decimal_digit* "."
     ///     ;
     /// ```
     static func consume_fractional_constant<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1699,7 +1699,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// hexadecimal_digit_sequence:
-    ///     | ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)*
+    ///     | ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit*
     ///     ;
     /// ```
     static func consume_hexadecimal_digit_sequence<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1725,7 +1725,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// digit_sequence:
-    ///     | "0"..."9" (_decimal_digit)*
+    ///     | "0"..."9" _decimal_digit*
     ///     ;
     /// ```
     static func consume_digit_sequence<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1753,8 +1753,8 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// hexadecimal_fractional_constant:
-    ///     | hexadecimal_digit_sequence? "." ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)*
-    ///     | ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)* "."
+    ///     | hexadecimal_digit_sequence? "." ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit*
+    ///     | ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit* "."
     ///     ;
     /// ```
     static func consume_hexadecimal_fractional_constant<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1846,8 +1846,8 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// binary_exponent_part:
-    ///     | "p" ("+" | "-")? "0"..."9" (_decimal_digit)*
-    ///     | "P" ("+" | "-")? "0"..."9" (_decimal_digit)*
+    ///     | "p" ("+" | "-")? "0"..."9" _decimal_digit*
+    ///     | "P" ("+" | "-")? "0"..."9" _decimal_digit*
     ///     ;
     /// ```
     static func consume_binary_exponent_part<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1922,8 +1922,8 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// exponent_part:
-    ///     | "e" ("+" | "-")? "0"..."9" (_decimal_digit)*
-    ///     | "E" ("+" | "-")? "0"..."9" (_decimal_digit)*
+    ///     | "e" ("+" | "-")? "0"..."9" _decimal_digit*
+    ///     | "E" ("+" | "-")? "0"..."9" _decimal_digit*
     ///     ;
     /// ```
     static func consume_exponent_part<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -1998,8 +1998,8 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// integerConstant[".integerConstant"]:
-    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") (_hexadecimal_digit)*
-    ///     | "1"..."9" (_decimal_digit)*
+    ///     | ("0x" | "0X") ("0"..."9" | "a"..."f" | "A"..."F") _hexadecimal_digit*
+    ///     | "1"..."9" _decimal_digit*
     ///     ;
     /// ```
     static func consume_integerConstant<StringType>(from stream: inout StringStream<StringType>) -> Bool {

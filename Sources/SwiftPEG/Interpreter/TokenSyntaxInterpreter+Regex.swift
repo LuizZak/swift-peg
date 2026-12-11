@@ -128,13 +128,6 @@ extension TokenSyntaxInterpreter {
             case .group(let atoms):
                 return convertAnyOf(atoms)
 
-            case .optionalAtom(let atom):
-                if let atom = convert(atom) {
-                    return RegexBuilder.Optionally(atom).regex
-                }
-
-                return nil
-
             case .atom(let atom):
                 return convert(atom)
             }

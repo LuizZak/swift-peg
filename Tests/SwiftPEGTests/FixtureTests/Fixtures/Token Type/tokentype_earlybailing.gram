@@ -60,10 +60,10 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
         /// `"\\"" (!"\\"" .)+ "\\""`
         case a
 
-        /// `("c")+`
+        /// `"c"+`
         case c
 
-        /// `("d")*`
+        /// `"d"*`
         case d
 
         /// `!"f" "a"..."g"`
@@ -72,13 +72,13 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
         /// ```
         /// b:
         ///     | "a"
-        ///     | "b" ("c")+
+        ///     | "b" "c"+
         ///     | "d"
         ///     ;
         /// ```
         case b
 
-        /// `"1"..."9" (g)*`
+        /// `"1"..."9" g*`
         case f
 
         /// `"'"? "g"`
@@ -164,7 +164,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// c:
-    ///     | ("c")+
+    ///     | "c"+
     ///     ;
     /// ```
     static func consume_c<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -190,7 +190,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// d:
-    ///     | ("d")*
+    ///     | "d"*
     ///     ;
     /// ```
     static func consume_d<StringType>(from stream: inout StringStream<StringType>) -> Bool {
@@ -236,7 +236,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
     /// ```
     /// b:
     ///     | "a"
-    ///     | "b" ("c")+
+    ///     | "b" "c"+
     ///     | "d"
     ///     ;
     /// ```
@@ -282,7 +282,7 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// f:
-    ///     | "1"..."9" (g)*
+    ///     | "1"..."9" g*
     ///     ;
     /// ```
     static func consume_f<StringType>(from stream: inout StringStream<StringType>) -> Bool {

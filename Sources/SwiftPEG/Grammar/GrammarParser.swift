@@ -1389,7 +1389,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     ///     | '(' _=tokenSyntaxAtom _=tokenSyntaxAtom+ ')' @noReturn { throw syntaxError("Token atom sequences cannot be nested. Consider splitting the token syntax into sub-tokens or fragments instead.") }
     ///     | tokenSyntaxAtom '*' { .zeroOrMore([tokenSyntaxAtom]) }
     ///     | tokenSyntaxAtom '+' { .oneOrMore([tokenSyntaxAtom]) }
-    ///     | tokenSyntaxAtom '?' { .optionalAtom(tokenSyntaxAtom) }
+    ///     | tokenSyntaxAtom '?' { .optionalGroups([tokenSyntaxAtom]) }
     ///     | tokenSyntaxAtom { .atom(tokenSyntaxAtom) }
     ///     ;
     /// ```
@@ -1493,7 +1493,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
             let tokenSyntaxAtom = try self.tokenSyntaxAtom(),
             let _ = try self.expect(kind: .questionMark)
         {
-            return .optionalAtom(tokenSyntaxAtom)
+            return .optionalGroup([tokenSyntaxAtom])
         }
 
         self.restore(_mark)

@@ -645,9 +645,6 @@ extension CommonAbstract {
         /// `'(' '|'.tokenSyntaxAtom+ ')'`
         case group([TokenAtom])
 
-        /// `tokenSyntaxAtom '?'`
-        case optionalAtom(TokenAtom)
-
         /// `tokenSyntaxAtom`
         case atom(TokenAtom)
 
@@ -658,7 +655,7 @@ extension CommonAbstract {
                 .optionalGroup(let atoms), .group(let atoms):
                 return atoms
 
-            case .optionalAtom(let atom), .atom(let atom):
+            case .atom(let atom):
                 return [atom]
             }
         }
@@ -666,19 +663,28 @@ extension CommonAbstract {
         public var description: String {
             switch self {
             case .oneOrMore(let atoms):
+                if atoms.count == 1 {
+                    return "\(atoms[0])+"
+                }
+
                 return "(\(atoms.map(\.description).joined(separator: " | ")))+"
 
             case .zeroOrMore(let atoms):
+                if atoms.count == 1 {
+                    return "\(atoms[0])*"
+                }
+
                 return "(\(atoms.map(\.description).joined(separator: " | ")))*"
 
             case .optionalGroup(let atoms):
+                if atoms.count == 1 {
+                    return "\(atoms[0])?"
+                }
+
                 return "(\(atoms.map(\.description).joined(separator: " | ")))?"
 
             case .group(let atoms):
                 return "(\(atoms.map(\.description).joined(separator: " | ")))"
-
-            case .optionalAtom(let atom):
-                return "\(atom)?"
 
             case .atom(let atom):
                 return atom.description
@@ -727,7 +733,7 @@ extension CommonAbstract {
             }
 
             switch (self, other) {
-            case (.optionalGroup, _), (.optionalAtom, _):
+            case (.optionalGroup, _):
                 // Optionals are prefix of all other items they are not optionally
                 // prefixes to
                 return _isPrefix(atoms, other.atoms)
@@ -742,7 +748,7 @@ extension CommonAbstract {
             case (.zeroOrMore, .group), (.zeroOrMore, .optionalGroup):
                 return false
 
-            case (.zeroOrMore, .atom), (.zeroOrMore, .optionalAtom):
+            case (.zeroOrMore, .atom):
                 return false
 
             // One or more
@@ -755,7 +761,7 @@ extension CommonAbstract {
             case (.oneOrMore, .group), (.oneOrMore, .optionalGroup):
                 return false
 
-            case (.oneOrMore, .atom), (.oneOrMore, .optionalAtom):
+            case (.oneOrMore, .atom):
                 return false
 
             // Group
@@ -770,9 +776,6 @@ extension CommonAbstract {
 
             case (.group(let lhs), .optionalGroup(let rhs)):
                 return _isPrefix(lhs, rhs)
-
-            case (.group(let lhs), .optionalAtom(let rhs)):
-                return _isPrefix(lhs, [rhs])
 
             case (.group(let lhs), .atom(let rhs)):
                 return _isPrefix(lhs, [rhs])
@@ -790,9 +793,6 @@ extension CommonAbstract {
             case (.atom(let lhs), .group(let rhs)):
                 return _isPrefix([lhs], rhs)
 
-            case (.atom(let lhs), .optionalAtom(let rhs)):
-                return lhs.isPrefix(of: rhs)
-
             case (.atom(let lhs), .atom(let rhs)):
                 return lhs.isPrefix(of: rhs)
             }
@@ -804,8 +804,6 @@ extension CommonAbstract {
             switch self {
             case .group(let atoms) where atoms.count == 1:
                 return .atom(atoms[0])
-            case .optionalGroup(let atoms) where atoms.count == 1:
-                return .optionalAtom(atoms[0])
             default:
                 return self
             }
@@ -1030,6 +1028,7 @@ extension CommonAbstract {
     /// ```
     public enum TokenTerminal: Equatable, CustomStringConvertible, Sendable {
         /// `IDENTIFIER action`
+        @GeneratedIsCase(accessLevel: "public")
         case characterPredicate(String, String)
 
         /// `string '...' string`

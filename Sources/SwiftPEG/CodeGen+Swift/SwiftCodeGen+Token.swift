@@ -940,7 +940,18 @@ extension SwiftCodeGen {
             result.append(try generateAtomLoop(alts))
 
         case .optionalGroup(let alts):
-            if let expr = try generateAtomAlts(alts, bailStatement: .none) {
+            if alts.count == 1 {
+                let bailStmt: BailStatementKind
+                if let advanceExpr = try tok_advanceExpr(for: alts[0], implicit: true) {
+                    bailStmt = .custom(.expression(advanceExpr))
+                } else {
+                    bailStmt = .none
+                }
+
+                let expr = try generateIfAtom(alts[0], bailStatement: .init(kind: bailStmt))
+
+                result.append(.expression(expr))
+            } else if let expr = try generateAtomAlts(alts, bailStatement: .none) {
                 result.append(.expression(expr))
             }
 
@@ -949,18 +960,6 @@ extension SwiftCodeGen {
             if let expr = try generateAtomAlts(alts, bailStatement: bailStatement) {
                 result.append(.expression(expr))
             }
-
-        case .optionalAtom(let atom):
-            let bailStmt: BailStatementKind
-            if let advanceExpr = try tok_advanceExpr(for: atom, implicit: true) {
-                bailStmt = .custom(.expression(advanceExpr))
-            } else {
-                bailStmt = .none
-            }
-
-            let expr = try generateIfAtom(atom, bailStatement: .init(kind: bailStmt))
-
-            result.append(.expression(expr))
 
         case .atom(let atom):
             result.append(try generateGuardAtom(atom, bailStatement: bailStatement))
@@ -1434,9 +1433,6 @@ extension SwiftCodeGen {
         case .atom(let atom):
             return tok_length(for: atom, implicit: implicit)
 
-        case .optionalAtom(let atom):
-            return tok_length(for: atom, implicit: implicit)
-
         case .optionalGroup(let atoms), .zeroOrMore(let atoms), .oneOrMore(let atoms), .group(let atoms):
             return atoms.reduce(0) { $0 + tok_length(for: $1, implicit: implicit) }
         }
@@ -1518,21 +1514,36 @@ extension SwiftCodeGen {
 
     /// Used to generate doc comments for token parsing functions.
     private func tok_describe(_ item: CommonAbstract.TokenItem) -> String {
+        // Should avoid collapsing character predicate terminals into flat */+/?
+        // atoms as they can be visually confusing when collapsed like that
         switch item {
         case .zeroOrMore(let terms):
+            if terms.count == 1, terms[0].excluded.isEmpty, !terms[0].terminal.isCharacterPredicate {
+                return "\(tok_describe(terms[0]))*"
+            }
+
             return "(\(terms.map({ tok_describe($0) }).joined(separator: " | ")))*"
 
         case .oneOrMore(let terms):
+            if terms.count == 1, terms[0].excluded.isEmpty, !terms[0].terminal.isCharacterPredicate {
+                return "\(tok_describe(terms[0]))+"
+            }
+
             return "(\(terms.map({ tok_describe($0) }).joined(separator: " | ")))+"
 
         case .optionalGroup(let terms):
+            if terms.count == 1, terms[0].excluded.isEmpty, !terms[0].terminal.isCharacterPredicate {
+                return "\(tok_describe(terms[0]))?"
+            }
+
             return "(\(terms.map({ tok_describe($0) }).joined(separator: " | ")))?"
 
         case .group(let terms):
-            return "(\(terms.map({ tok_describe($0) }).joined(separator: " | ")))"
+            if terms.count == 1 {
+                return "\(tok_describe(terms[0]))"
+            }
 
-        case .optionalAtom(let term):
-            return "\(tok_describe(term))?"
+            return "(\(terms.map({ tok_describe($0) }).joined(separator: " | ")))"
 
         case .atom(let term):
             return tok_describe(term)

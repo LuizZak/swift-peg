@@ -724,15 +724,6 @@ extension GrammarProcessor {
             case .group(let atoms):
                 return [group(visit(atoms))]
 
-            case .optionalAtom(let atom):
-                // Try to replace the atom with a group first
-                let grouped = visit([atom])
-                if grouped.count == 1 {
-                    return [.optionalAtom(visit(atom))]
-                }
-
-                return [.optionalGroup(grouped)]
-
             case .atom(let atom):
                 // Attempt to replace with a sequence of items first
                 let itemized = visitAsItem(atom)
