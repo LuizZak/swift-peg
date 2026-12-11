@@ -1,6 +1,6 @@
 /// A tokenizer for SwiftPEG grammar files.
 /// Reads tokens out of a character stream.
-public class GrammarRawTokenizer: RawTokenizerType {
+public struct GrammarRawTokenizer: RawTokenizerType, Sendable {
     public typealias RawToken = GrammarParserToken
     public typealias Location = FileSourceLocation
 
@@ -23,7 +23,7 @@ public class GrammarRawTokenizer: RawTokenizerType {
     }
 
     @inlinable
-    public func next() throws(Error) -> (rawToken: RawToken, location: Location)? {
+    public mutating func next() throws(Error) -> (rawToken: RawToken, location: Location)? {
         guard !_stream.isEof else {
             return nil
         }
@@ -51,7 +51,7 @@ public class GrammarRawTokenizer: RawTokenizerType {
     }
 
     @inlinable
-    internal func advance(by count: Int) {
+    internal mutating func advance(by count: Int) {
         for _ in 0..<count {
             if _stream.isEof { break }
 

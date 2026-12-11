@@ -130,7 +130,7 @@ class GrammarParsingSample: ParsableCommand {
             print("Remaining tokens:", to: &standardError)
 
             var tokens: [Substring] = []
-            while let next = try tokenizer.next() {
+            while let next = try parser.tokenizer.next() {
                 tokens.append(next.rawToken.string)
             }
 
