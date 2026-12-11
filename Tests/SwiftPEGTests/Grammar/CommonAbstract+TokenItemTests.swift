@@ -229,7 +229,7 @@ private func parseTokenItem(_ string: String) throws -> Sut {
     let tokenizer = GrammarRawTokenizer(source: string)
     let parser = GrammarParser(raw: tokenizer)
 
-    guard let item = try parser.tokenSyntaxItem(), tokenizer.isEOF else {
+    guard let item = try parser.tokenSyntaxItem(), parser.tokenizer.isEOF else {
         throw parser.makeSyntaxError()
     }
 

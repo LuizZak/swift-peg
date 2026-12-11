@@ -117,7 +117,7 @@ private func parseTokenAlt(_ string: String) throws -> Sut {
     let tokenizer = GrammarRawTokenizer(source: string)
     let parser = GrammarParser(raw: tokenizer)
 
-    guard let alt = try parser.tokenSyntaxAlt(), tokenizer.isEOF else {
+    guard let alt = try parser.tokenSyntaxAlt(), parser.tokenizer.isEOF else {
         throw parser.makeSyntaxError()
     }
 

@@ -300,7 +300,7 @@ private func parseInternalGrammar(
     let tokenizer = GrammarRawTokenizer(source: grammar)
     let parser = GrammarParser(raw: tokenizer)
 
-    guard let grammar = try parser.start(), tokenizer.isEOF else {
+    guard let grammar = try parser.start(), parser.tokenizer.isEOF else {
         throw parser.makeSyntaxError()
     }
 

@@ -54,7 +54,7 @@ private func runTest(
     }
 }
 
-private func makeSut<T>(_ raw: T) -> GrammarParser<T> where T: GrammarRawTokenizer {
+private func makeSut(_ raw: GrammarRawTokenizer) -> GrammarParser<GrammarRawTokenizer> {
     return GrammarParser(raw: raw)
 }
 

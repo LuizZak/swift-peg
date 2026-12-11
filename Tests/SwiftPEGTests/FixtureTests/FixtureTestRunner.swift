@@ -200,7 +200,7 @@ class FixtureTestRunner {
         let tokenizer = GrammarRawTokenizer(source: source)
         let parser = GrammarParser(raw: tokenizer)
 
-        guard let grammar = try parser.grammar(), tokenizer.isEOF else {
+        guard let grammar = try parser.grammar(), parser.tokenizer.isEOF else {
             throw parser.makeSyntaxError()
         }
 

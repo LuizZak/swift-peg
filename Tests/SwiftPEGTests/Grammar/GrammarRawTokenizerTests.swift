@@ -5,14 +5,14 @@ import Testing
 struct GrammarRawTokenizerTests {
     @Test
     func parseTokens() throws {
-        let sut = makeSut(#"""
+        var sut = makeSut(#"""
         "a"  'b' ; 
         $ [ ] abc 123 """
         abc
         """ a ... . .. ....
         """#)
 
-        try assertTokensAndLocations(sut, [
+        try assertTokensAndLocations(&sut, [
             (.string(#""a""#),                  makeLocation(line: 1, column: 1)),
             (.whitespace("  "),                 makeLocation(line: 1, column: 4)),
             (.string(#"'b'"#),                  makeLocation(line: 1, column: 6)),
@@ -47,12 +47,12 @@ struct GrammarRawTokenizerTests {
 
     @Test
     func parseTokens_onNewlineLocations() throws {
-        let sut = makeSut(#"""
+        var sut = makeSut(#"""
         @token a ;
         @token b ;
         """#)
 
-        try assertTokensAndLocations(sut, [
+        try assertTokensAndLocations(&sut, [
             (.at,                   makeLocation(line: 1, column: 1)),
             (.identifier("token"),  makeLocation(line: 1, column: 2)),
             (.whitespace(" "),      makeLocation(line: 1, column: 7)),
@@ -71,25 +71,25 @@ struct GrammarRawTokenizerTests {
 
     @Test
     func stringEscapeSequences() throws {
-        let sut = makeSut(#"""
+        var sut = makeSut(#"""
         'a\nb\'c\\'
         """#)
 
-        try assertTokensAndLocations(sut, [
+        try assertTokensAndLocations(&sut, [
             (.string(#"'a\nb\'c\\'"#), makeLocation(line: 1, column: 1)),
         ])
     }
 
     @Test
     func lexesComments() throws {
-        let sut = makeSut(#"""
+        var sut = makeSut(#"""
         # A line comment
         a b c
         d # Another line comment
         e
         """#)
 
-        try assertTokensAndLocations(sut, [
+        try assertTokensAndLocations(&sut, [
             (.comment("# A line comment\n"),        makeLocation(line: 1, column: 1)),
             (.identifier("a"),                      makeLocation(line: 2, column: 1)),
             (.whitespace(" "),                      makeLocation(line: 2, column: 2)),
@@ -116,7 +116,7 @@ private func makeLocation(line: Int, column: Int) -> FileSourceLocation {
 }
 
 private func assertTokens(
-    _ sut: GrammarRawTokenizer,
+    _ sut: inout GrammarRawTokenizer,
     _ tokens: [SwiftPEGGrammar.Token],
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
@@ -144,7 +144,7 @@ private func assertTokens(
 }
 
 private func assertTokensAndLocations(
-    _ sut: GrammarRawTokenizer,
+    _ sut: inout GrammarRawTokenizer,
     _ values: [(SwiftPEGGrammar.Token, FileSourceLocation)],
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
