@@ -1834,6 +1834,14 @@ public struct ParserToken: RawTokenType, CustomStringConvertible {
                 "stringLiteral"
             }
         }
+
+        @inlinable
+        public var isSkipChannel: Bool {
+            switch self {
+            default:
+                return false
+            }
+        }
     }
 
     /// ```

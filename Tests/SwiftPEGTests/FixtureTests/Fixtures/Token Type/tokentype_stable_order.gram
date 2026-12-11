@@ -734,6 +734,13 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
                 "integerConstant"
             }
         }
+
+        var isSkipChannel: Bool {
+            switch self {
+            default:
+                return false
+            }
+        }
     }
 
     /// ```

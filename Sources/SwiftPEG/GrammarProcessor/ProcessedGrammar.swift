@@ -32,3 +32,24 @@ public struct ProcessedGrammar: Sendable {
         self.tokenOcclusionGraph = tokenOcclusionGraph
     }
 }
+
+extension ProcessedGrammar {
+    var skipChannelTokens: [InternalGrammar.TokenDefinition] {
+        let skipChannels = tokenChannels.filter { tokenChannel in
+            tokenChannel.target == .skip
+        }.compactMap { tokenChannel in
+            tokenChannel.name
+        }
+
+        return tokens.filter { token in
+            guard let tokenChannel = token.tokenChannel else {
+                return false
+            }
+            guard !token.isFragment else {
+                return false
+            }
+
+            return skipChannels.contains(tokenChannel)
+        }
+    }
+}

@@ -136,7 +136,7 @@ extension SwiftCodeGen {
 
         // enum TokenKind
         result.append(
-            .type(.enum(try generateTokenKindEnum(
+            .type(.enum(generateTokenKindEnum(
                 settings: settings,
                 sortedTokens: sortedTokens
             )))
@@ -357,7 +357,7 @@ extension SwiftCodeGen {
                 .contains(where: { $0.end == token.name })
         }
 
-        for token in nonDependants.filter(showEmitInTokenParser) {
+        for token in nonDependants.filter(shouldEmitInTokenParser) {
             let stmt = try generateTokenParseCheck(
                 settings: settings,
                 token,
@@ -520,7 +520,7 @@ extension SwiftCodeGen {
         // TODO: Attempt to generate a switch over the first peeked character
         // TODO: like in SwiftPEGGrammar's old Token parser?
 
-        for token in sortedTokens.filter(showEmitInTokenParser) {
+        for token in sortedTokens.filter(shouldEmitInTokenParser) {
             let tokenName = caseName(for: token)
             let method = parseMethodName(for: token)
             let parseInvocation = "\(method)(from: &stream)"
@@ -558,15 +558,19 @@ extension SwiftCodeGen {
     func generateTokenKindEnum(
         settings: TokenTypeGenSettings,
         sortedTokens: [InternalGrammar.TokenDefinition]
-    ) throws -> EnumDecl {
+    ) -> EnumDecl {
         let accessLevel = generateAccessLevel(settings: settings)
 
         var cases: [EnumCaseDecl] = []
-        for token in sortedTokens.filter(self.showEmitInTokenType) {
-            cases.append(try generateTokenKindEnumCase(token))
+        for token in sortedTokens.filter(shouldEmitInTokenType) {
+            cases.append(generateTokenKindEnumCase(token))
         }
 
-        let tokenKindDesc = try generateTokenKindDescription(
+        let tokenKindDesc = generateTokenKindDescription(
+            settings: settings,
+            sortedTokens: sortedTokens
+        )
+        let isSkipChannel = generateTokenKindIsSkipChannel(
             settings: settings,
             sortedTokens: sortedTokens
         )
@@ -577,13 +581,13 @@ extension SwiftCodeGen {
             name: "TokenKind",
             inheritances: ["TokenKindType"],
             cases: cases,
-            members: [.variable(tokenKindDesc)]
+            members: [.variable(tokenKindDesc), .variable(isSkipChannel)]
         )
     }
 
     func generateTokenKindEnumCase(
         _ token: InternalGrammar.TokenDefinition
-    ) throws -> EnumCaseDecl {
+    ) -> EnumCaseDecl {
         var comments: [SwiftComment] = []
         if let syntax = token.tokenSyntax {
             /// Emit doc-comment for case
@@ -598,13 +602,13 @@ extension SwiftCodeGen {
     func generateTokenKindDescription(
         settings: TokenTypeGenSettings,
         sortedTokens: [InternalGrammar.TokenDefinition]
-    ) throws -> VariableMemberDecl {
+    ) -> VariableMemberDecl {
 
         let attributes = generateInlinableAttribute(settings: settings)
         let accessLevel = generateAccessLevel(settings: settings)
 
         var switchCases: [SwitchCase] = []
-        for token in sortedTokens where showEmitInTokenType(token) {
+        for token in sortedTokens where shouldEmitInTokenType(token) {
             guard let syntax = token.tokenSyntax else {
                 continue
             }
@@ -636,6 +640,52 @@ extension SwiftCodeGen {
             isConstant: false,
             name: "description",
             type: .string,
+            storage: .getter([
+                .expression(switchExpr)
+            ])
+        )
+    }
+
+    func generateTokenKindIsSkipChannel(
+        settings: TokenTypeGenSettings,
+        sortedTokens: [InternalGrammar.TokenDefinition]
+    ) -> VariableMemberDecl {
+
+        let skipChannelTokens = processedGrammar.skipChannelTokens
+        let attributes = generateInlinableAttribute(settings: settings)
+        let accessLevel = generateAccessLevel(settings: settings)
+
+        var switchCases: [SwitchCase] = []
+        for token in sortedTokens where shouldEmitInTokenType(token) {
+            guard skipChannelTokens.contains(token) else {
+                continue
+            }
+
+            let name = caseName(for: token)
+
+            let pattern: SwitchCase.CasePattern = .init(pattern: .expression(.implicitMember(name)))
+            let body: Statement = .return(.constant(true))
+
+            switchCases.append(
+                .init(casePatterns: [pattern], body: [body])
+            )
+        }
+        let defaultCase = SwitchDefaultCase(statements: [
+            .return(.constant(false))
+        ])
+        let switchExpr: SwitchExpression = .switch(
+            .identifier("self"),
+            cases: switchCases,
+            default: defaultCase
+        )
+
+        return .init(
+            leadingComments: [],
+            attributes: attributes,
+            accessLevel: accessLevel,
+            isConstant: false,
+            name: "isSkipChannel",
+            type: .bool,
             storage: .getter([
                 .expression(switchExpr)
             ])
@@ -1241,11 +1291,11 @@ extension SwiftCodeGen {
 
     // MARK: - Conditional checkers
 
-    private func showEmitInTokenType(_ token: InternalGrammar.TokenDefinition) -> Bool {
+    private func shouldEmitInTokenType(_ token: InternalGrammar.TokenDefinition) -> Bool {
         !token.isFragment
     }
 
-    private func showEmitInTokenParser(_ token: InternalGrammar.TokenDefinition) -> Bool {
+    private func shouldEmitInTokenParser(_ token: InternalGrammar.TokenDefinition) -> Bool {
         !token.isFragment
     }
 

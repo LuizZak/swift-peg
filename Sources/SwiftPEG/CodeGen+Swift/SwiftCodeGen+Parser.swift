@@ -131,8 +131,7 @@ extension SwiftCodeGen {
             throw Error.missingTokenTypeName
         }
 
-        var members = try generateRemainingProductions()
-        members.insert(.function(try generateSkipChannelSkipTokens()), at: 0)
+        let members = try generateRemainingProductions()
 
         return .init(
             leadingComments: [],
@@ -147,104 +146,6 @@ extension SwiftCodeGen {
                 .sameTypeRequirement(.nested(.init(base: "RawTokenizer", nested: "Location")), "FileSourceLocation"),
             ],
             members: members
-        )
-    }
-
-    // MARK: - Token channel manager
-
-    /// ```
-    /// public override func skipChannelSkipTokens(
-    ///     _ except: Set<RawToken.TokenKind> = []
-    /// ) throws {
-    ///     repeat {
-    ///         let next = try tokenizer.peekToken()
-    ///         guard
-    ///             let kind = next?.rawToken.kind,
-    ///             kind == .<skip token kind1> || kind == .<skip token kind2> || ...
-    ///         else {
-    ///             break
-    ///         }
-    ///         if except.contains(kind) {
-    ///             break
-    ///         }
-    ///         try tokenizer.skip()
-    ///     } while !tokenizer.isEOF
-    /// }
-    /// ```
-    func generateSkipChannelSkipTokens() throws -> FunctionMemberDecl {
-        let signature = FunctionSignature(
-            attributes: [],
-            genericParameters: nil,
-            name: "skipChannelSkipTokens",
-            parameters: [
-                .init(
-                    label: nil,
-                    name: "except",
-                    type: .generic("Set", parameters: [.type(.nested(.init(base: "RawToken", nested: "TokenKind")))]),
-                    defaultValue: .arrayLiteral([])
-                ),
-            ],
-            returnType: .void,
-            genericWhereClause: nil,
-            traits: [.throwing]
-        )
-
-        let skipChannels = processedGrammar.tokenChannels.filter { tokenChannel in
-            tokenChannel.target == .skip
-        }.compactMap { tokenChannel in
-            tokenChannel.name
-        }
-        let skipTokens: [Expression] = processedGrammar.tokens.filter { token in
-            guard let tokenChannel = token.tokenChannel else {
-                return false
-            }
-            guard !token.isFragment else {
-                return false
-            }
-
-            return skipChannels.contains(tokenChannel)
-        }.map({ Expression.implicitMember(caseName(for: $0)) })
-
-        let body: CompoundStatement
-        if !skipTokens.isEmpty {
-            let conditionals: [Expression] = skipTokens.map { exp in
-                .identifier("kind").binary(op: .equals, rhs: exp)
-            }
-
-            body = [
-                .repeatWhile(.unary(op: .negate, .identifier("tokenizer").dot("isEOF")), body: [
-                    .variableDeclaration(
-                        identifier: "next",
-                        type: .optional("Token"),
-                        isConstant: true,
-                        initialization: .try(.identifier("tokenizer").dot("peekToken").call())
-                    ),
-                    .guard(
-                        clauses: [
-                            .init(
-                                pattern: .valueBindingPattern(constant: true, .identifier("kind")),
-                                expression: .identifier("next").optional().dot("rawToken").dot("kind")
-                            ),
-                            .init(expression: conditionals.dropFirst().reduce(conditionals[0]) { $0.binary(op: .or, rhs: $1) }),
-                        ],
-                        else: [.break()]
-                    ),
-                    .if(.identifier("except").dot("contains").call([.identifier("kind")]), body: [
-                        .break(),
-                    ]),
-                    .expression(.try(.identifier("tokenizer").dot("skip").call()))
-                ]),
-            ]
-        } else {
-            body = []
-        }
-
-        return .init(
-            leadingComments: [],
-            accessLevel: .public,
-            isOverride: true,
-            signature: signature,
-            body: body
         )
     }
 

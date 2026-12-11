@@ -105,6 +105,13 @@ struct ParserToken: RawTokenType, CustomStringConvertible {
                 "string"
             }
         }
+
+        var isSkipChannel: Bool {
+            switch self {
+            default:
+                return false
+            }
+        }
     }
 
     /// ```

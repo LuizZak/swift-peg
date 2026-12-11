@@ -375,6 +375,18 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
                 "STRING"
             }
         }
+
+        @inlinable
+        public var isSkipChannel: Bool {
+            switch self {
+            case .whitespace:
+                return true
+            case .comment:
+                return true
+            default:
+                return false
+            }
+        }
     }
 
     /// ```

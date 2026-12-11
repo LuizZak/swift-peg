@@ -65,4 +65,5 @@ extension Int: RawTokenType {
 
 extension Int: TokenKindType {
     public static var whitespace: Int { -999 }
+    public var isSkipChannel: Bool { self == -999 }
 }

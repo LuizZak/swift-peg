@@ -35,4 +35,6 @@ public protocol RawTokenType: Hashable, Sendable {
 
 /// Specifies a kind of a token.
 public protocol TokenKindType: Hashable, CustomStringConvertible, Sendable {
+    /// Whether this token kind belongs to a skip channel.
+    var isSkipChannel: Bool { get }
 }

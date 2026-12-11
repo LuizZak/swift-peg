@@ -3,25 +3,6 @@
 /// A parser for SwiftPEG grammar files.
 
 public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == GrammarParserToken, RawTokenizer.Location == FileSourceLocation {
-    public override func skipChannelSkipTokens(_ except: Set<RawToken.TokenKind>) throws -> Void {
-        repeat {
-            let next: Token? = try tokenizer.peekToken()
-
-            guard
-                let kind = next?.rawToken.kind,
-                kind == .comment || kind == .whitespace
-            else {
-                break
-            }
-
-            if except.contains(kind) {
-                break
-            }
-
-            try tokenizer.skip()
-        } while !tokenizer.isEOF
-    }
-
     /// ```
     /// start[SwiftPEGGrammar.Grammar]:
     ///     | grammar { grammar }
@@ -49,6 +30,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("grammar")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __grammar() throws -> SwiftPEGGrammar.Grammar? {
         let _mark: Mark = self.mark()
 
@@ -75,6 +57,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("meta")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __meta() throws -> SwiftPEGGrammar.Meta? {
         let _mark: Mark = self.mark()
 
@@ -102,6 +85,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("metaValue")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __metaValue() throws -> SwiftPEGGrammar.MetaValue? {
         let _mark: Mark = self.mark()
 
@@ -127,6 +111,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("rule")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __rule() throws -> SwiftPEGGrammar.Rule? {
         let _mark: Mark = self.mark()
 
@@ -156,6 +141,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("ruleName")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __ruleName() throws -> SwiftPEGGrammar.RuleName? {
         let _mark: Mark = self.mark()
 
@@ -193,6 +179,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("ruleParameters")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __ruleParameters() throws -> SwiftPEGGrammar.RuleParameters? {
         let _mark: Mark = self.mark()
 
@@ -220,6 +207,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("ruleParameter")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __ruleParameter() throws -> SwiftPEGGrammar.RuleParameter? {
         let _mark: Mark = self.mark()
 
@@ -243,6 +231,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("alts")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __alts() throws -> [SwiftPEGGrammar.Alt]? {
         let _mark: Mark = self.mark()
 
@@ -268,6 +257,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("alt")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __alt() throws -> SwiftPEGGrammar.Alt? {
         let _mark: Mark = self.mark()
 
@@ -292,6 +282,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("altLabel")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __altLabel() throws -> SwiftPEGGrammar.AltLabel? {
         let _mark: Mark = self.mark()
 
@@ -314,6 +305,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("namedItems")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __namedItems() throws -> [SwiftPEGGrammar.NamedItem]? {
         let _mark: Mark = self.mark()
 
@@ -340,6 +332,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("namedItem")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __namedItem() throws -> SwiftPEGGrammar.NamedItem? {
         let _mark: Mark = self.mark()
 
@@ -403,6 +396,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("lookahead")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __lookahead() throws -> SwiftPEGGrammar.LookaheadOrCut? {
         let _mark: Mark = self.mark()
 
@@ -472,6 +466,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("item")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __item() throws -> SwiftPEGGrammar.Item? {
         let _mark: Mark = self.mark()
 
@@ -550,6 +545,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("repetitionMode")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __repetitionMode() throws -> CommonAbstract.RepetitionMode? {
         let _mark: Mark = self.mark()
 
@@ -577,6 +573,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("atom")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __atom() throws -> SwiftPEGGrammar.Atom? {
         let _mark: Mark = self.mark()
 
@@ -622,6 +619,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("atomParameters")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __atomParameters() throws -> SwiftPEGGrammar.AtomParameters? {
         let _mark: Mark = self.mark()
 
@@ -649,6 +647,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("atomParameter")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __atomParameter() throws -> SwiftPEGGrammar.AtomParameter? {
         let _mark: Mark = self.mark()
 
@@ -680,6 +679,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoizedLeftRecursive("swiftType")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __swiftType() throws -> CommonAbstract.SwiftType? {
         let _mark: Mark = self.mark()
 
@@ -803,6 +803,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("swiftTypeList")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __swiftTypeList() throws -> [CommonAbstract.GenericArgumentSwiftType]? {
         let _mark: Mark = self.mark()
 
@@ -829,6 +830,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("genericArgumentSwiftType")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __genericArgumentSwiftType() throws -> CommonAbstract.GenericArgumentSwiftType? {
         let _mark: Mark = self.mark()
 
@@ -854,6 +856,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("swiftTupleTypeList")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __swiftTupleTypeList() throws -> [CommonAbstract.TupleTypeElement]? {
         let _mark: Mark = self.mark()
 
@@ -880,6 +883,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("swiftTupleTypeElement")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __swiftTupleTypeElement() throws -> CommonAbstract.TupleTypeElement? {
         let _mark: Mark = self.mark()
 
@@ -909,6 +913,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("action")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __action() throws -> SwiftPEGGrammar.Action? {
         let _mark: Mark = self.mark()
 
@@ -935,6 +940,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("failAction")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __failAction() throws -> SwiftPEGGrammar.Action? {
         let _mark: Mark = self.mark()
 
@@ -962,6 +968,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("actionAttribute")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __actionAttribute() throws -> SwiftPEGGrammar.ActionAttribute? {
         let _mark: Mark = self.mark()
 
@@ -984,6 +991,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("balancedTokens")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __balancedTokens() throws -> SwiftPEGGrammar.TokenSequence? {
         let _mark: Mark = self.mark()
 
@@ -1009,6 +1017,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("balancedToken")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __balancedToken() throws -> SwiftPEGGrammar.TokenSequence? {
         let _mark: Mark = self.mark()
 
@@ -1054,6 +1063,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("balancedTokenAtom")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __balancedTokenAtom() throws -> SwiftPEGGrammar.TokenSequence? {
         let _mark: Mark = self.mark()
 
@@ -1087,6 +1097,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("string")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __string() throws -> SwiftPEGGrammar.GrammarString? {
         let _mark: Mark = self.mark()
 
@@ -1106,6 +1117,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokensFile")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokensFile() throws -> [SwiftPEGGrammar.TokenFileDeclaration]? {
         let _mark: Mark = self.mark()
 
@@ -1130,6 +1142,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokensFileDeclaration")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokensFileDeclaration() throws -> SwiftPEGGrammar.TokenFileDeclaration? {
         let _mark: Mark = self.mark()
 
@@ -1156,6 +1169,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenChannelDeclaration")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenChannelDeclaration() throws -> SwiftPEGGrammar.TokenChannelDeclaration? {
         let _mark: Mark = self.mark()
 
@@ -1193,6 +1207,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenChannelTarget")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenChannelTarget() throws -> SwiftPEGGrammar.TokenChannelTarget? {
         let _mark: Mark = self.mark()
 
@@ -1215,6 +1230,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenDefinition")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenDefinition() throws -> SwiftPEGGrammar.TokenDefinition? {
         let _mark: Mark = self.mark()
 
@@ -1291,6 +1307,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenOrFragmentSpecifier")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenOrFragmentSpecifier() throws -> RawToken? {
         let _mark: Mark = self.mark()
 
@@ -1316,6 +1333,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenSyntax")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenSyntax() throws -> CommonAbstract.TokenSyntax? {
         let _mark: Mark = self.mark()
 
@@ -1342,6 +1360,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenSyntaxAlt")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenSyntaxAlt() throws -> CommonAbstract.TokenAlt? {
         let _mark: Mark = self.mark()
 
@@ -1376,6 +1395,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenSyntaxItem")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenSyntaxItem() throws -> CommonAbstract.TokenItem? {
         let _mark: Mark = self.mark()
 
@@ -1494,6 +1514,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenSyntaxAtom")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenSyntaxAtom() throws -> CommonAbstract.TokenAtom? {
         let _mark: Mark = self.mark()
 
@@ -1520,6 +1541,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenSyntaxExclusion")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenSyntaxExclusion() throws -> CommonAbstract.TokenExclusion? {
         let _mark: Mark = self.mark()
 
@@ -1566,6 +1588,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("tokenSyntaxTerminal")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __tokenSyntaxTerminal() throws -> CommonAbstract.TokenTerminal? {
         let _mark: Mark = self.mark()
 
@@ -1617,6 +1640,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     @memoized("identifier")
     @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
     public func __identifier() throws -> Token? {
         let _mark: Mark = self.mark()
 

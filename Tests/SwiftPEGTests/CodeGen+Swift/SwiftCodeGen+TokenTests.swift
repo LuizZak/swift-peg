@@ -875,6 +875,13 @@ struct SwiftCodeGen_TokenTests {
                         "a"
                     }
                 }
+
+                var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
+                    }
+                }
             }
 
             /// ```
@@ -1087,6 +1094,13 @@ struct SwiftCodeGen_TokenTests {
                         "abc"
                     }
                 }
+
+                var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
+                    }
+                }
             }
 
             /// ```
@@ -1161,6 +1175,13 @@ struct SwiftCodeGen_TokenTests {
                         "abc"
                     }
                 }
+
+                var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
+                    }
+                }
             }
 
             /// ```
@@ -1226,6 +1247,13 @@ struct SwiftCodeGen_TokenTests {
                     switch self {
                     case .tok:
                         "tok"
+                    }
+                }
+
+                var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
                     }
                 }
             }
@@ -1344,6 +1372,13 @@ struct SwiftCodeGen_TokenTests {
                         "c"
                     }
                 }
+
+                var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
+                    }
+                }
             }
 
             /// ```
@@ -1435,6 +1470,14 @@ struct SwiftCodeGen_TokenTests {
                         "abc"
                     }
                 }
+
+                @inlinable
+                var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
+                    }
+                }
             }
 
             /// ```
@@ -1508,6 +1551,13 @@ struct SwiftCodeGen_TokenTests {
                     switch self {
                     case .tok:
                         "abc"
+                    }
+                }
+
+                public var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
                     }
                 }
             }
@@ -1591,6 +1641,14 @@ struct SwiftCodeGen_TokenTests {
                         "abc"
                     }
                 }
+
+                @inlinable
+                public var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
+                    }
+                }
             }
 
             /// ```
@@ -1601,6 +1659,178 @@ struct SwiftCodeGen_TokenTests {
             @inlinable
             public static func consume_tok<StringType>(from stream: inout StringStream<StringType>) -> Bool {
                 stream.advanceIfNext("abc")
+            }
+        }
+
+        """#).diff(result)
+    }
+
+    @Test
+    func generateTokenType_isSkipChannel() throws {
+        var tokens = try parseTokenDefinitions(#"""
+        $comment: "#" (!"\n" .)* "\n" ;
+        $whitespace: " "+ ;
+        $tok: 'abc' ;
+        """#)
+        tokens[0].tokenChannel = "comment"
+        tokens[1].tokenChannel = "whitespace"
+        let tokenChannels: [InternalGrammar.TokenChannel] = [
+            .init(name: "comment", target: .skip),
+            .init(name: "whitespace", target: .skip),
+        ]
+
+        let sut = makeSut(tokens, tokenChannels: tokenChannels)
+
+        let result = try sut.generateTokenType()
+
+        diffTest(expected: #"""
+        struct ParserToken: RawTokenType, CustomStringConvertible {
+            var kind: TokenKind
+
+            var string: Substring
+
+            var length: Int {
+                string.count
+            }
+
+            var description: String {
+                String(string)
+            }
+
+            static func produceDummy(_ kind: TokenKind) -> Self {
+                .init(kind: kind, string: "<dummy>")
+            }
+
+            static func from<StringType>(stream: inout StringStream<StringType>) -> Self? where StringType.SubSequence == Substring {
+                guard !stream.isEof else {
+                    return nil
+                }
+
+                stream.markSubstringStart()
+
+                if consume_whitespace(from: &stream) {
+                    return .init(kind: .whitespace, string: stream.substring)
+                }
+
+                if consume_tok(from: &stream) {
+                    return .init(kind: .tok, string: stream.substring)
+                }
+
+                if consume_comment(from: &stream) {
+                    return .init(kind: .comment, string: stream.substring)
+                }
+
+                return nil
+            }
+
+            enum TokenKind: TokenKindType {
+                /// `(" ")+`
+                case whitespace
+
+                /// `"abc"`
+                case tok
+
+                /// `"#" (!"\n" .)* "\n"`
+                case comment
+
+                var description: String {
+                    switch self {
+                    case .whitespace:
+                        "whitespace"
+                    case .tok:
+                        "abc"
+                    case .comment:
+                        "comment"
+                    }
+                }
+
+                var isSkipChannel: Bool {
+                    switch self {
+                    case .whitespace:
+                        return true
+                    case .comment:
+                        return true
+                    default:
+                        return false
+                    }
+                }
+            }
+
+            /// ```
+            /// whitespace:
+            ///     | (" ")+
+            ///     ;
+            /// ```
+            static func consume_whitespace<StringType>(from stream: inout StringStream<StringType>) -> Bool {
+                guard !stream.isEof else {
+                    return false
+                }
+
+                alt:
+                do {
+                    switch stream.peek() {
+                    case " ":
+                        stream.advance()
+                    default:
+                        return false
+                    }
+
+                    while stream.advanceIfNext(character: " ") {
+                    }
+
+                    return true
+                }
+            }
+
+            /// ```
+            /// tok:
+            ///     | "abc"
+            ///     ;
+            /// ```
+            static func consume_tok<StringType>(from stream: inout StringStream<StringType>) -> Bool {
+                stream.advanceIfNext("abc")
+            }
+
+            /// ```
+            /// comment:
+            ///     | "#" (!"\n" .)* "\n"
+            ///     ;
+            /// ```
+            static func consume_comment<StringType>(from stream: inout StringStream<StringType>) -> Bool {
+                guard !stream.isEof else {
+                    return false
+                }
+
+                let state: StringStream<StringType>.State = stream.save()
+
+                alt:
+                do {
+                    guard stream.advanceIfNext(character: "#") else {
+                        return false
+                    }
+
+                    loop:
+                    while !stream.isEof {
+                        if
+                            !stream.isNext(character: "\n"),
+                            !stream.isEof
+                        {
+                            stream.advance()
+                        } else {
+                            break loop
+                        }
+                    }
+
+                    guard stream.advanceIfNext(character: "\n") else {
+                        break alt
+                    }
+
+                    return true
+                }
+
+                stream.restore(state)
+
+                return false
             }
         }
 
@@ -1672,6 +1902,14 @@ struct SwiftCodeGen_TokenTests {
                     switch self {
                     case .tok:
                         "tok"
+                    }
+                }
+
+                @inlinable
+                public var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
                     }
                 }
             }
@@ -1802,6 +2040,14 @@ struct SwiftCodeGen_TokenTests {
                     switch self {
                     case .tok:
                         "tok"
+                    }
+                }
+
+                @inlinable
+                public var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
                     }
                 }
             }
@@ -1949,6 +2195,14 @@ struct SwiftCodeGen_TokenTests {
                     switch self {
                     case .tok:
                         "tok"
+                    }
+                }
+
+                @inlinable
+                public var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
                     }
                 }
             }
@@ -2149,6 +2403,14 @@ struct SwiftCodeGen_TokenTests {
                         "tok"
                     }
                 }
+
+                @inlinable
+                public var isSkipChannel: Bool {
+                    switch self {
+                    default:
+                        return false
+                    }
+                }
             }
 
             /// ```
@@ -2172,12 +2434,14 @@ struct SwiftCodeGen_TokenTests {
 private func makeSut(
     grammar: InternalGrammar.Grammar = .init(rules: []),
     _ tokens: [InternalGrammar.TokenDefinition],
+    tokenChannels: [InternalGrammar.TokenChannel] = [],
     tokenOcclusionGraph: TokenOcclusionGraph = .init(nodes: [], edges: [])
 ) -> SwiftCodeGen {
 
     SwiftCodeGen(
         grammar: grammar,
         tokenDefinitions: tokens,
+        tokenChannels: tokenChannels,
         tokenOcclusionGraph: tokenOcclusionGraph
     )
 }
