@@ -102,7 +102,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     ///
     /// Method can throw as any remaining tokens are parsed by the tokenizer.
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    open func isEOF() throws(RawTokenizer.NextTokenError) -> Bool {
+    open func isEOF() throws -> Bool {
         guard tokenizer._raw.isEOF else {
             return false
         }
@@ -120,7 +120,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// a specific set of token kinds.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    open func skipChannelSkipTokens(_ except: Set<RawToken.TokenKind>) throws(RawTokenizer.NextTokenError) {
+    open func skipChannelSkipTokens(_ except: Set<RawToken.TokenKind>) throws {
         repeat {
             let next: Token? = try tokenizer.peekToken()
 
@@ -143,7 +143,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// a specified token kind.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    open func skipChannelSkipTokens(_ except: RawToken.TokenKind) throws(RawTokenizer.NextTokenError) {
+    open func skipChannelSkipTokens(_ except: RawToken.TokenKind) throws {
         repeat {
             let next: Token? = try tokenizer.peekToken()
 
@@ -165,7 +165,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// Skips tokens associated with '~> skip' channels.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    open func skipChannelSkipTokens() throws(RawTokenizer.NextTokenError) {
+    open func skipChannelSkipTokens() throws {
         repeat {
             let next: Token? = try tokenizer.peekToken()
 
@@ -235,7 +235,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// Convenience for `self.tokenizer.location()`.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    open func location() throws(RawTokenizer.NextTokenError) -> RawTokenizer.Location? {
+    open func location() throws -> RawTokenizer.Location? {
         try tokenizer.location()
     }
 
@@ -274,7 +274,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func peekKind() throws(RawTokenizer.NextTokenError) -> RawToken.TokenKind? {
+    public func peekKind() throws -> RawToken.TokenKind? {
         return try tokenizer.peekToken()?.rawToken.kind
     }
 
@@ -283,7 +283,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func nextToken() throws(RawTokenizer.NextTokenError) -> Token? {
+    public func nextToken() throws -> Token? {
         return try tokenizer.next()
     }
 
@@ -294,7 +294,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func expect() throws(RawTokenizer.NextTokenError) -> Token? {
+    public func expect() throws -> Token? {
         return try nextToken()
     }
 
@@ -305,7 +305,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func expect(_ token: RawToken) throws(RawTokenizer.NextTokenError) -> Token? {
+    public func expect(_ token: RawToken) throws -> Token? {
         let mark = self.mark()
 
         // If expected kind is not explicitly a skippable token, skip all skippable
@@ -330,7 +330,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func expect(kind: RawToken.TokenKind) throws(RawTokenizer.NextTokenError) -> Token? {
+    public func expect(kind: RawToken.TokenKind) throws -> Token? {
         let mark = self.mark()
 
         // If expected kind is not explicitly a skippable token, skip all skippable
@@ -356,7 +356,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func expect(oneOfKind kinds: Set<RawToken.TokenKind>) throws(RawTokenizer.NextTokenError) -> Token? {
+    public func expect(oneOfKind kinds: Set<RawToken.TokenKind>) throws -> Token? {
         let mark = self.mark()
 
         // If expected kind is not explicitly a skippable token, skip all skippable
@@ -380,7 +380,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func maybe(_ token: RawToken) throws(RawTokenizer.NextTokenError) -> Bool {
+    public func maybe(_ token: RawToken) throws -> Bool {
         return try tokenizer.nextIf(token) != nil
     }
 
@@ -391,7 +391,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     /// - note: Call is not memoized.
     @inlinable
     @specialized(where RawTokenizer == GrammarRawTokenizer)
-    public func maybe(kind: RawToken.TokenKind) throws(RawTokenizer.NextTokenError) -> Bool {
+    public func maybe(kind: RawToken.TokenKind) throws -> Bool {
         return try tokenizer.nextIf(kind: kind) != nil
     }
 
