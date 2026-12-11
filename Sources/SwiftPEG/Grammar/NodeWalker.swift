@@ -1,5 +1,5 @@
 /// A walker that travels through `Node` hierarchies with a visitor type.
-public class NodeWalker<Visitor: NodeVisitorType> {
+public final class NodeWalker<Visitor: NodeVisitorType> {
     let visitor: Visitor
 
     public init(visitor: Visitor) {
@@ -27,6 +27,8 @@ public class NodeWalker<Visitor: NodeVisitorType> {
         return result
     }
 }
+
+extension NodeWalker: Sendable where Visitor: Sendable { }
 
 public extension NodeWalker where Visitor.VisitResult == NodeVisitChildrenResult {
     /// Starts walking in depth-first manner on a given node's hierarchy.
