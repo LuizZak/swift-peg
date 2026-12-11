@@ -74,46 +74,8 @@ open class Node {
         return nil
     }
 
-    /// Invokes a given closure for each child node of this node.
+    /// Invokes a given closure for each immediate child node of this node.
     open func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
-    }
-}
-
-public extension Node {
-    /// Helper extension for generating node lists from various sources.
-    @inlinable
-    static func makeNodeList() -> [Node] {
-        return []
-    }
-
-    /// Helper extension for generating node lists from various sources.
-    @inlinable
-    static func makeNodeList(nodes: Node...) -> [Node] {
-        return nodes
-    }
-
-    /// Helper extension for generating node lists from various sources.
-    @inlinable
-    static func makeNodeList(nodes: Node?...) -> [Node] {
-        return nodes.compactMap({ $0 })
-    }
-
-    /// Helper extension for generating node lists from various sources.
-    @inlinable
-    static func makeNodeList(lists: [Node]...) -> [Node] {
-        return lists.flatMap({ $0 })
-    }
-
-    /// Helper extension for generating node lists from various sources.
-    @inlinable
-    static func makeNodeList(lists: [Node]..., nodes: Node...) -> [Node] {
-        return lists.flatMap({ $0 }) + nodes
-    }
-
-    /// Helper extension for generating node lists from various sources.
-    @inlinable
-    static func makeNodeList(lists: [Node]..., nodes: Node?...) -> [Node] {
-        return lists.flatMap({ $0 }) + nodes.compactMap({ $0 })
     }
 }
 
