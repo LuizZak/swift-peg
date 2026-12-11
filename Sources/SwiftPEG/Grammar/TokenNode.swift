@@ -1,4 +1,5 @@
 /// A terminal Token node.
+@available(*, deprecated, message: "Use Tokenizer<RawTokenizer>.Token instead")
 open class TokenNode<RawTokenizer>: Node where RawTokenizer: RawTokenizerType {
     public typealias RawToken = RawTokenizer.RawToken
     public typealias Location = RawTokenizer.Location
