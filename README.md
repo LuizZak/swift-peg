@@ -20,7 +20,7 @@ Starting from a grammar file of a left-recursive mathematical expression:
 @token NUMBER ;
 @token NEWLINE ;
 
-start[TestGrammarAST.Expr]:  # Rules can optionally specify their return value within [ square brackets ]
+start[TestGrammarAST.Expr]:        # Rules can optionally specify their return value within [ square brackets ]
     | expr _=NEWLINE? { expr }     # Optional code with { curly braces } to be executed and returned when alternative matches
     ;
 
