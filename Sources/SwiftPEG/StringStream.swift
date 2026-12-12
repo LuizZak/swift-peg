@@ -10,7 +10,7 @@ public struct StringStream<StringType: StringProtocol> {
     /// Always `<= self.index` and `>= source.startIndex`.
     public var substringStartIndex: StringType.Index
 
-    /// The current index. Always > `source.startIndex`, and may point beyond
+    /// The current index. Always >= `source.startIndex`, and may point beyond
     /// the string's end.
     public var index: StringType.Index
 
