@@ -79,8 +79,45 @@ struct GrammarProcessor_TokenSyntaxTests {
         })
 
         assertEqual(error.description, """
-        Token definition $a @ line 1 column 1 specifies an invalid character range literal of \'c\'...\'a\': \'c\' is greater than \'a\'
+        Token definition $a @ line 1 column 1 specifies an invalid character range literal of 'c'...'a': 'c' is greater than 'a'
         """)
+    }
+
+    @Test
+    func diagnoseInvalidCharacterRangeCounts() throws {
+        let delegate = stubDelegate(tokensFile: """
+        $a: 'aa'...'b' 'b'...'cc' ;
+        $b: !'aa'...'b' !'b'...'cc' 'b' ;
+        """)
+        let grammar = makeGrammar()
+        let sut = makeSut(delegate)
+
+        let error = try assertUnwrap(assertThrows(errorType: GrammarProcessor.GrammarProcessorError.self) {
+            try sut.process(grammar)
+        })
+
+        assertEqualsOneOf(error.description,
+            """
+            Token definition $a @ line 1 column 1 specifies an invalid character range literal of 'aa'...'b': range literals must be single characters.
+            """,
+            """
+            Token definition $b @ line 2 column 1 specifies an invalid character range literal of 'aa'...'b': range literals must be single characters.
+            """
+        )
+        assertEqualsOneOf(sut.test_diagnosticMessages(),
+            """
+            Token definition $a @ line 1 column 1 specifies an invalid character range literal of 'aa'...'b': range literals must be single characters.
+            Token definition $a @ line 1 column 1 specifies an invalid character range literal of 'b'...'cc': range literals must be single characters.
+            Token definition $b @ line 2 column 1 specifies an invalid character range literal of 'aa'...'b': range literals must be single characters.
+            Token definition $b @ line 2 column 1 specifies an invalid character range literal of 'b'...'cc': range literals must be single characters.
+            """,
+            """
+            Token definition $b @ line 2 column 1 specifies an invalid character range literal of 'aa'...'b': range literals must be single characters.
+            Token definition $b @ line 2 column 1 specifies an invalid character range literal of 'b'...'cc': range literals must be single characters.
+            Token definition $a @ line 1 column 1 specifies an invalid character range literal of 'aa'...'b': range literals must be single characters.
+            Token definition $a @ line 1 column 1 specifies an invalid character range literal of 'b'...'cc': range literals must be single characters.
+            """
+        )
     }
 
     @Test

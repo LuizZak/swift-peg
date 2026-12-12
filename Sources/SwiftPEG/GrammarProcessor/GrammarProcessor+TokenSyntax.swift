@@ -192,8 +192,17 @@ extension GrammarProcessor {
 
         diagnostics.append(contentsOf: validator.diagnostics)
 
-        if let first = validator.diagnostics.first, case .invalidLiteralRange(let token, let start, let end) = first {
-            throw GrammarProcessorError.invalidTokenLiteralRange(token, start: start, end: end)
+        if let first = validator.diagnostics.first {
+            switch first {
+            case .invalidLiteralRange(let token, let start, let end):
+                throw GrammarProcessorError.invalidTokenLiteralRange(token, start: start, end: end)
+
+            case .invalidLiteralRangeCharacterLengths(token: let token, let start, let end):
+                throw GrammarProcessorError.invalidLiteralRangeCharacterLengths(token: token, start: start, end: end)
+
+            default:
+                break
+            }
         }
     }
 
@@ -419,6 +428,9 @@ extension GrammarProcessor {
                 if end.contents < start.contents {
                     diagnostics.append(.invalidLiteralRange(token: node, start: start, end: end))
                 }
+                if start.contents.count != 1 || end.contents.count != 1 {
+                    diagnostics.append(.invalidLiteralRangeCharacterLengths(token: node, start: start, end: end))
+                }
 
             default:
                 break
@@ -430,6 +442,9 @@ extension GrammarProcessor {
             case .rangeLiteral(let start, let end):
                 if end.contents < start.contents {
                     diagnostics.append(.invalidLiteralRange(token: node, start: start, end: end))
+                }
+                if start.contents.count != 1 || end.contents.count != 1 {
+                    diagnostics.append(.invalidLiteralRangeCharacterLengths(token: node, start: start, end: end))
                 }
 
             default:

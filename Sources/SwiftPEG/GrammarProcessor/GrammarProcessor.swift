@@ -515,6 +515,14 @@ public class GrammarProcessor {
         /// An invalid token range was found.
         case invalidTokenLiteralRange(SwiftPEGGrammar.TokenDefinition, start: CommonAbstract.DualString, end: CommonAbstract.DualString)
 
+        /// A token definition specifies a literal range that includes more than
+        /// one character.
+        case invalidLiteralRangeCharacterLengths(
+            token: SwiftPEGGrammar.TokenDefinition,
+            start: CommonAbstract.DualString,
+            end: CommonAbstract.DualString,
+        )
+
         /// A '@tokensFile' meta-property references a file that could not be
         /// loaded.
         case failedToLoadTokensFile(SwiftPEGGrammar.Meta)
@@ -571,6 +579,13 @@ public class GrammarProcessor {
                     Token definition \(token.isFragment ? "%" : "$")\(token.name) @ \(token.location) specifies \
                     an invalid character range literal of \(start.asStringLiteral)...\(end.asStringLiteral): \
                     \(start.asStringLiteral) is greater than \(end.asStringLiteral)
+                    """
+
+            case .invalidLiteralRangeCharacterLengths(let token, let start, let end):
+                return """
+                    Token definition \(token.isFragment ? "%" : "$")\(token.name) @ \(token.location) specifies \
+                    an invalid character range literal of \(start.asStringLiteral)...\(end.asStringLiteral): \
+                    range literals must be single characters.
                     """
 
             case .recursivityInTokens(let tokens):
@@ -643,6 +658,14 @@ public class GrammarProcessor {
             token: SwiftPEGGrammar.TokenDefinition,
             start: CommonAbstract.DualString,
             end: CommonAbstract.DualString
+        )
+
+        /// A token definition specifies a literal range that includes more than
+        /// one character.
+        case invalidLiteralRangeCharacterLengths(
+            token: SwiftPEGGrammar.TokenDefinition,
+            start: CommonAbstract.DualString,
+            end: CommonAbstract.DualString,
         )
 
         /// A fragment token definition declares a static token for the fragment,
@@ -722,6 +745,13 @@ public class GrammarProcessor {
                     Token definition \(token.isFragment ? "%" : "$")\(token.name) @ \(token.location) specifies \
                     an invalid character range literal of \(start.asStringLiteral)...\(end.asStringLiteral): \
                     \(start.asStringLiteral) is greater than \(end.asStringLiteral)
+                    """
+
+            case .invalidLiteralRangeCharacterLengths(let token, let start, let end):
+                return """
+                    Token definition \(token.isFragment ? "%" : "$")\(token.name) @ \(token.location) specifies \
+                    an invalid character range literal of \(start.asStringLiteral)...\(end.asStringLiteral): \
+                    range literals must be single characters.
                     """
 
             case .fragmentSpecifiesStaticToken(let token):
