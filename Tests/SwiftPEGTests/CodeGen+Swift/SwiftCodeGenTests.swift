@@ -3491,7 +3491,7 @@ struct SwiftCodeGenTests {
             @usableFromInline
             internal var _index: String.Index
 
-            /// Internal source location tracker
+            /// Internal source location tracker.
             @usableFromInline
             internal var _location: FileSourceLocation
 

@@ -372,7 +372,7 @@ class ParserMemoizeMacroTests: XCTestCase {
 
     // MARK: Diagnostics test
 
-    /// Declaration must be a function
+    /// Declaration must be a function.
     func testMemoizeMacro_diagnostic_notAttachedToFunction() {
         assertDiagnostics("""
             @memoized("method")
@@ -389,7 +389,7 @@ class ParserMemoizeMacroTests: XCTestCase {
             ])
     }
 
-    /// Declaration must have a non-Void return type
+    /// Declaration must have a non-Void return type.
     func testMemoizeMacro_diagnostic_voidReturnType() {
         assertDiagnostics("""
             @memoized("method1")
@@ -430,7 +430,7 @@ class ParserMemoizeMacroTests: XCTestCase {
             ])
     }
 
-    /// Target memoized method name cannot be empty
+    /// Target memoized method name cannot be empty.
     func testMemoizeMacro_diagnostic_emptyMemoizedTarget() {
         assertDiagnostics("""
             @memoized("")
@@ -453,7 +453,7 @@ class ParserMemoizeMacroTests: XCTestCase {
     }
 
     /// Target memoized method name cannot be the same name as the method the
-    /// macro is attached to
+    /// macro is attached to.
     func testMemoizeMacro_diagnostic_memoizedNamedHasSameName() {
         assertDiagnostics("""
             @memoized("m")
@@ -475,7 +475,7 @@ class ParserMemoizeMacroTests: XCTestCase {
             ])
     }
 
-    /// Memoization cache target cannot be empty string
+    /// Memoization cache target cannot be empty string.
     func testMemoizeMacro_diagnostic_emptyCacheTarget() {
         assertDiagnostics("""
             @memoized("method1", "")
@@ -507,7 +507,7 @@ class ParserMemoizeMacroTests: XCTestCase {
             ])
     }
 
-    /// Macro requires arguments
+    /// Macro requires arguments.
     func testMemoizeMacro_diagnostic_noArguments() {
         assertDiagnostics("""
             @memoized
@@ -537,7 +537,7 @@ class ParserMemoizeMacroTests: XCTestCase {
             ])
     }
 
-    /// Report extraneous arguments as errors
+    /// Report extraneous arguments as errors.
     func testMemoizeMacro_diagnostic_extraArguments() {
         assertDiagnostics("""
             @memoized("method1", "self.cache", "")

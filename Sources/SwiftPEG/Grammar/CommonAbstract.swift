@@ -1019,15 +1019,15 @@ extension CommonAbstract {
     ///
     /// ```
     /// tokenSyntaxTerminal:
-    ///     | IDENTIFIER action
+    ///     | identifier action
     ///     | string '...' string
     ///     | string
-    ///     | IDENTIFIER
+    ///     | identifier
     ///     | '.'
     ///     ;
     /// ```
     public enum TokenTerminal: Equatable, CustomStringConvertible, Sendable {
-        /// `IDENTIFIER action`
+        /// `identifier action`
         @GeneratedIsCase(accessLevel: "public")
         case characterPredicate(String, String)
 
@@ -1039,7 +1039,7 @@ extension CommonAbstract {
         @generateGetter(accessLevel: "public")
         case literal(DualString)
 
-        /// IDENTIFIER
+        /// identifier
         case identifier(String)
 
         /// `'.'`

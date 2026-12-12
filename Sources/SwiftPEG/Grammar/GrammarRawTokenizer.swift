@@ -7,7 +7,7 @@ public struct GrammarRawTokenizer: RawTokenizerType, Sendable {
     @usableFromInline
     var _stream: StringStream<String>
 
-    /// Internal source location tracker
+    /// Internal source location tracker.
     @usableFromInline
     internal var _location: FileSourceLocation
 

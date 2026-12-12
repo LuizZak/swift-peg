@@ -19,7 +19,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     @usableFromInline
     internal var _reach: Int = 0
 
-    /// Cached tokens to be returned for index-based token requests
+    /// Cached tokens to be returned for index-based token requests.
     @usableFromInline
     internal var cachedTokens: [Token] = []
 

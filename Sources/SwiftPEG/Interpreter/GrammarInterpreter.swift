@@ -845,12 +845,12 @@ class InterpretedRuleContextManager {
         stack[stack.count - 1].isCutOn = true
     }
 
-    /// Pushes a context level
+    /// Pushes a context level.
     func push() {
         stack.append(Context())
     }
 
-    /// Pops a context level
+    /// Pops a context level.
     func pop() {
         _=stack.popLast()
     }

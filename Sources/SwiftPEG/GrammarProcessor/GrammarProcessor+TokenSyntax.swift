@@ -198,7 +198,7 @@ extension GrammarProcessor {
     }
 
     // TODO: Implement alt/atom order diagnostics for tokens
-    /// Diagnoses alt order issues in token syntaxes
+    /// Diagnoses alt order issues in token syntaxes.
     fileprivate func diagnoseAltOrder(_ tokens: [SwiftPEGGrammar.TokenDefinition]) {
 #if false
         func inspect(token: SwiftPEGGrammar.TokenDefinition, _ alts: [CommonAbstract.TokenAlt]) {

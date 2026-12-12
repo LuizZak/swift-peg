@@ -1,4 +1,4 @@
-/// Matches strings, either partially, fully or by prefix-/suffix-
+/// Matches strings, either partially, fully or by prefix-/-suffix.
 enum StringMatcher: Equatable, CustomStringConvertible {
     /// Matches `term` exactly and fully.
     case exact(StringMatchPattern)

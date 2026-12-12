@@ -1,9 +1,9 @@
 import Foundation
 
-/// Unix-compatible stopwatch system
+/// Unix-compatible stopwatch system.
 public class Stopwatch {
     var start: timespec = timespec()
-    
+
     private init() {
         if #available(OSX 10.12, *) {
             clock_gettime(CLOCK_MONOTONIC_RAW, &start)
@@ -11,7 +11,7 @@ public class Stopwatch {
             fatalError()
         }
     }
-    
+
     public func stop() -> TimeInterval {
         var end: timespec = timespec()
         if #available(OSX 10.12, *) {
@@ -19,12 +19,12 @@ public class Stopwatch {
         } else {
             fatalError()
         }
-        
+
         let delta_us = (end.tv_sec - start.tv_sec) * 1000000 + (end.tv_nsec - start.tv_nsec) / 1000
-        
+
         return TimeInterval(delta_us) / 1_000_000
     }
-    
+
     public static func start() -> Stopwatch {
         Stopwatch()
     }

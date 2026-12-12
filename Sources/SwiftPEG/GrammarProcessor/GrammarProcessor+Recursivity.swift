@@ -25,7 +25,7 @@ extension GrammarProcessor {
         try computeLeftRecursive(in: grammar, graph, rules)
     }
 
-    /// Computes left-recursive rules in a given grammar
+    /// Computes left-recursive rules in a given grammar.
     func computeLeftRecursive(
         in grammar: SwiftPEGGrammar.Grammar,
         _ graph: StringDirectedGraph,

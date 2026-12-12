@@ -8,7 +8,7 @@ struct FixtureTestsFile: @unchecked Sendable {
     var grammar: SwiftPEGGrammar.Grammar
     var fixtures: [FixtureTest]
 
-    /// Flags for a fixture test file
+    /// Flags for a fixture test file.
     var flags: Flags = []
 
     struct Flags: OptionSet {

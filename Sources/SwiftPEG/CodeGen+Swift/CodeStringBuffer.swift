@@ -348,7 +348,7 @@ public class CodeStringBuffer {
         }
     }
 
-    /// Queues a given prefix to the appended to the next non-empty line
+    /// Queues a given prefix to the appended to the next non-empty line.
     public func queuePrefix(_ prefix: PendingPrefix) {
         pendingPrefix.append(prefix)
     }

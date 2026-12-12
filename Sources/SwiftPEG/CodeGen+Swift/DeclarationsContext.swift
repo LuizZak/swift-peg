@@ -197,7 +197,7 @@ public final class DeclarationsContext {
             case method
         }
 
-        /// Specifies type information for a declaration
+        /// Specifies type information for a declaration.
         public enum DeclType: Hashable, Sendable {
             /// No type was specified.
             case none

@@ -122,7 +122,7 @@ extension String {
         return lines
     }
 
-    /// Gets the line number for the given index in this string
+    /// Gets the line number for the given index in this string.
     func lineNumber(at index: Index) -> Int {
         let line =
             self[..<index].reduce(0) {

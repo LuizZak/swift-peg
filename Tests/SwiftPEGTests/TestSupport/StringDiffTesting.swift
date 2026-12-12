@@ -33,7 +33,7 @@ public extension DiffTestCaseFailureReporter {
     }
 }
 
-/// Represents a location for a diff'd string
+/// Represents a location for a diff'd string.
 public struct DiffLocation {
     var sourceLocation: SourceLocation
 

@@ -590,7 +590,7 @@ extension SwiftCodeGen {
     ) -> EnumCaseDecl {
         var comments: [SwiftComment] = []
         if let syntax = token.tokenSyntax {
-            /// Emit doc-comment for case
+            // Emit doc-comment for case
             comments = generateTokenDocComment(token, syntax, short: true)
         }
 
@@ -1005,7 +1005,7 @@ extension SwiftCodeGen {
     }
 
     /// Generates a `while` loop that continually consumes the first matched
-    /// atom in the provided list, returning
+    /// atom in the provided list.
     func generateAtomLoop(_ alts: [CommonAbstract.TokenAtom]) throws -> WhileStatement {
         // Attempt to flatten
         //

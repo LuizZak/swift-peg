@@ -1,4 +1,4 @@
-/// Internal string escaping utilities
+/// Internal string escaping utilities.
 enum StringEscaping {
     /// Attempts to escape the contents of a given string, returning it as a
     /// string surrounded by quotes, fit for printing as a string literal.

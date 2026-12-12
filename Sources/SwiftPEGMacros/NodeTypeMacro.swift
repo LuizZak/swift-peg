@@ -505,7 +505,7 @@ class NodeTypeMacroImplementation {
         var trimmedMember: TokenSyntax
         /// A syntax element to attach diagnostic message to.
         var diagnosticSyntax: any SyntaxProtocol
-        /// Type of the member
+        /// Type of the member.
         var type: TypeSyntax
 
         /// An initial value provided on the declaration.
