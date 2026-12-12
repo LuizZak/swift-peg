@@ -24,11 +24,9 @@ struct PerformanceTest: ParsableCommand {
         if useStringBuffer {
             let tokenString = tokensToCopy.joined(separator: " ")
             let buffer = String(repeating: tokenString, count: copies)
-            let tokenizer = stringRawTokenizer(buffer)
-            let parser = makeParser(tokenizer)
 
             print("Parsing sample with \(buffer.count) characters...")
-            try runParser(parser)
+            try runParse(buffer)
         } else {
             let tokenCount = tokensToCopy.count * copies
 
@@ -64,12 +62,23 @@ struct PerformanceTest: ParsableCommand {
         print("Success! Parsed in \(String(format: "%.2lf", duration))s")
     }
 
-    private func makeParser<Raw: RawTokenizerType>(_ tokenizer: Raw) -> GrammarParser<Raw> {
-        return GrammarParser(raw: tokenizer)
+    func runParse(_ source: String) throws {
+        let stopwatch = Stopwatch.start()
+
+        let parser = GrammarParser.makeParser(source: source)
+
+        guard let result = try parser.start(), try parser.isEOF() else {
+            throw parser.makeSyntaxError()
+        }
+
+        assert(result.rules.count == 10_000, "result.rules.count == 10_000")
+
+        let duration = stopwatch.stop()
+        print("Success! Parsed in \(String(format: "%.2lf", duration))s")
     }
 
-    private func stringRawTokenizer(_ source: String) -> GrammarRawTokenizer {
-        return GrammarRawTokenizer(source: source)
+    private func makeParser<Raw: RawTokenizerType>(_ tokenizer: Raw) -> GrammarParser<Raw> {
+        return GrammarParser(raw: tokenizer)
     }
 
     private func arrayRawTokenizer(_ tokens: [String]) -> ArrayRawTokenizer<GrammarParserToken> {
