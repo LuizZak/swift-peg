@@ -360,51 +360,53 @@ struct StringTests {
 
     @Test
     func trimWhitespace() {
-        assertEqual(SwiftPEG.trimWhitespace(""), "")
-        assertEqual(SwiftPEG.trimWhitespace("  "), "")
-        assertEqual(SwiftPEG.trimWhitespace("a "), "a")
-        assertEqual(SwiftPEG.trimWhitespace(" a"), "a")
-        assertEqual(SwiftPEG.trimWhitespace("abc"), "abc")
-        assertEqual(SwiftPEG.trimWhitespace("abc "), "abc")
-        assertEqual(SwiftPEG.trimWhitespace(" abc"), "abc")
-        assertEqual(SwiftPEG.trimWhitespace("  abc "), "abc")
-        assertEqual(SwiftPEG.trimWhitespace("\nabc\n"), "abc")
-        assertEqual(SwiftPEG.trimWhitespace("\n abc def \t "), "abc def")
-        assertEqual(SwiftPEG.trimWhitespace("  abc def "), "abc def")
+        assertEqual("".trimmingWhitespace(), "")
+        assertEqual("  ".trimmingWhitespace(), "")
+        assertEqual("a ".trimmingWhitespace(), "a")
+        assertEqual(" a".trimmingWhitespace(), "a")
+        assertEqual("abc".trimmingWhitespace(), "abc")
+        assertEqual("abc ".trimmingWhitespace(), "abc")
+        assertEqual(" abc".trimmingWhitespace(), "abc")
+        assertEqual("  abc ".trimmingWhitespace(), "abc")
+        assertEqual("\nabc\n".trimmingWhitespace(), "abc")
+        assertEqual("\n abc def \t ".trimmingWhitespace(), "abc def")
+        assertEqual("  abc def ".trimmingWhitespace(), "abc def")
     }
 
     @Test
     func trimWhitespaceLead() {
-        assertEqual(SwiftPEG.trimWhitespaceLead(""), "")
-        assertEqual(SwiftPEG.trimWhitespaceLead("  "), "")
-        assertEqual(SwiftPEG.trimWhitespaceLead("a "), "a ")
-        assertEqual(SwiftPEG.trimWhitespaceLead(" a"), "a")
-        assertEqual(SwiftPEG.trimWhitespaceLead("abc"), "abc")
-        assertEqual(SwiftPEG.trimWhitespaceLead("abc "), "abc ")
-        assertEqual(SwiftPEG.trimWhitespaceLead(" abc"), "abc")
-        assertEqual(SwiftPEG.trimWhitespaceLead("  abc "), "abc ")
-        assertEqual(SwiftPEG.trimWhitespaceLead("\nabc\n"), "abc\n")
-        assertEqual(SwiftPEG.trimWhitespaceLead("\n abc def \t "), "abc def \t ")
-        assertEqual(SwiftPEG.trimWhitespaceLead("  abc def "), "abc def ")
+        assertEqual("".trimmingWhitespaceLead(), "")
+        assertEqual("  ".trimmingWhitespaceLead(), "")
+        assertEqual("a ".trimmingWhitespaceLead(), "a ")
+        assertEqual(" a".trimmingWhitespaceLead(), "a")
+        assertEqual("abc".trimmingWhitespaceLead(), "abc")
+        assertEqual("abc ".trimmingWhitespaceLead(), "abc ")
+        assertEqual(" abc".trimmingWhitespaceLead(), "abc")
+        assertEqual("  abc ".trimmingWhitespaceLead(), "abc ")
+        assertEqual("\nabc\n".trimmingWhitespaceLead(), "abc\n")
+        assertEqual("\n abc def \t ".trimmingWhitespaceLead(), "abc def \t ")
+        assertEqual("  abc def ".trimmingWhitespaceLead(), "abc def ")
     }
 
     @Test
     func trimWhitespaceTrail() {
-        assertEqual(SwiftPEG.trimWhitespaceTrail(""), "")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("  "), "")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("a "), "a")
-        assertEqual(SwiftPEG.trimWhitespaceTrail(" a"), " a")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("abc"), "abc")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("abc "), "abc")
-        assertEqual(SwiftPEG.trimWhitespaceTrail(" abc"), " abc")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("  abc "), "  abc")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("\nabc\n"), "\nabc")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("\n abc def \t "), "\n abc def")
-        assertEqual(SwiftPEG.trimWhitespaceTrail("  abc def "), "  abc def")
+        assertEqual("".trimmingWhitespaceTrail(), "")
+        assertEqual("  ".trimmingWhitespaceTrail(), "")
+        assertEqual("a ".trimmingWhitespaceTrail(), "a")
+        assertEqual(" a".trimmingWhitespaceTrail(), " a")
+        assertEqual("abc".trimmingWhitespaceTrail(), "abc")
+        assertEqual("abc ".trimmingWhitespaceTrail(), "abc")
+        assertEqual(" abc".trimmingWhitespaceTrail(), " abc")
+        assertEqual("  abc ".trimmingWhitespaceTrail(), "  abc")
+        assertEqual("\nabc\n".trimmingWhitespaceTrail(), "\nabc")
+        assertEqual("\n abc def \t ".trimmingWhitespaceTrail(), "\n abc def")
+        assertEqual("  abc def ".trimmingWhitespaceTrail(), "  abc def")
     }
 }
 
-extension String {
+// MARK: - Test internals
+
+fileprivate extension String {
     func intRange<R>(_ range: R) -> Range<Index> where R: RangeExpression, R.Bound == Int {
         let range = range.relative(to: Array(0..<count))
 
