@@ -30,7 +30,7 @@ struct SwiftCodeGenTests {
 
         diffTest(expected: """
             // TestParser
-            public class TestParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == MyToken, RawTokenizer.Location == FileSourceLocation {
+            public class TestParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == MyToken {
             }
 
             """).diff(result)

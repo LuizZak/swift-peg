@@ -141,7 +141,6 @@ extension SwiftCodeGen {
             inheritances: [.generic("PEGParser", parameters: [.type("RawTokenizer")])],
             genericWhereClause: [
                 .sameTypeRequirement(.nested(.init(base: "RawTokenizer", nested: "RawToken")), .typeName(tokenTypeName)),
-                .sameTypeRequirement(.nested(.init(base: "RawTokenizer", nested: "Location")), "FileSourceLocation"),
             ],
             members: members
         )

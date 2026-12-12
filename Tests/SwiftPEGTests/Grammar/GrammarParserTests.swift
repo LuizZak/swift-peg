@@ -272,6 +272,18 @@ struct GrammarParserTests {
     }
 
     @Test
+    func parseIntegerLiteralGenericArgumentType_negativeNumbers() async throws {
+        let tokenizer = rawTokenizer("""
+        InlineArray<-10, Int>
+        """)
+        let sut = makeSut(tokenizer)
+
+        let result = try assertUnwrap(sut.swiftType())
+
+        assertEqual(result, .nominal(.init(identifier: "InlineArray", genericArguments: [.integer(-10), .type("Int")])))
+    }
+
+    @Test
     func parseTokenFile_groupedAtomSequenceError() throws {
         let tokenizer = rawTokenizer("""
         (a b c)+

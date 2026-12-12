@@ -283,7 +283,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
         /// `"#" (!"\n" .)* "\n"?`
         case comment
 
-        /// `("0"..."9")+`
+        /// `"0"..."9"+`
         case digits
 
         /// `("a"..."z" | "A"..."Z" | "_") ("0"..."9" | "a"..."z" | "A"..."Z" | "_")*`
@@ -811,7 +811,7 @@ public struct GrammarParserToken: RawTokenType, CustomStringConvertible {
 
     /// ```
     /// DIGITS[".digits"]:
-    ///     | ("0"..."9")+
+    ///     | "0"..."9"+
     ///     ;
     /// ```
     @inlinable

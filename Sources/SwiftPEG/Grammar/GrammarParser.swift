@@ -2,7 +2,7 @@
 
 /// A parser for SwiftPEG grammar files.
 
-public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == GrammarParserToken {
+public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == GrammarParserToken, RawTokenizer.Location == FileSourceLocation {
     /// ```
     /// start[SwiftPEGGrammar.Grammar]:
     ///     | grammar { grammar }
@@ -824,8 +824,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// genericArgumentSwiftType[CommonAbstract.GenericArgumentSwiftType]:
-    ///     | DIGITS { .integer(Int("\(digits)")!) }
     ///     | swiftType { .type(swiftType) }
+    ///     | MINUS? DIGITS { .integer(Int("\(minus?.description ?? "")\(digits)")!) }
     ///     ;
     /// ```
     @memoized("genericArgumentSwiftType")
@@ -834,14 +834,17 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     public func __genericArgumentSwiftType() throws -> CommonAbstract.GenericArgumentSwiftType? {
         let _mark: Mark = self.mark()
 
-        if let digits = try self.expect(kind: .digits) {
-            return .integer(Int("\(digits)")!)
+        if let swiftType = try self.swiftType() {
+            return .type(swiftType)
         }
 
         self.restore(_mark)
 
-        if let swiftType = try self.swiftType() {
-            return .type(swiftType)
+        if
+            case let minus = try self.expect(kind: .minus),
+            let digits = try self.expect(kind: .digits)
+        {
+            return .integer(Int("\(minus?.description ?? "")\(digits)")!)
         }
 
         self.restore(_mark)
@@ -1389,7 +1392,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     ///     | '(' _=tokenSyntaxAtom _=tokenSyntaxAtom+ ')' @noReturn { throw syntaxError("Token atom sequences cannot be nested. Consider splitting the token syntax into sub-tokens or fragments instead.") }
     ///     | tokenSyntaxAtom '*' { .zeroOrMore([tokenSyntaxAtom]) }
     ///     | tokenSyntaxAtom '+' { .oneOrMore([tokenSyntaxAtom]) }
-    ///     | tokenSyntaxAtom '?' { .optionalGroups([tokenSyntaxAtom]) }
+    ///     | tokenSyntaxAtom '?' { .optionalGroup([tokenSyntaxAtom]) }
     ///     | tokenSyntaxAtom { .atom(tokenSyntaxAtom) }
     ///     ;
     /// ```

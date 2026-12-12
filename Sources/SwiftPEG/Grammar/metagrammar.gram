@@ -127,8 +127,8 @@ swiftTypeList[[CommonAbstract.GenericArgumentSwiftType]]:
     ;
 
 genericArgumentSwiftType[CommonAbstract.GenericArgumentSwiftType]:
-    | DIGITS            { .integer(Int("\(digits)")!) }
     | swiftType         { .type(swiftType) }
+    | MINUS? DIGITS     { .integer(Int("\(minus?.description ?? "")\(digits)")!) }
     ;
 
 swiftTupleTypeList[[CommonAbstract.TupleTypeElement]]:
