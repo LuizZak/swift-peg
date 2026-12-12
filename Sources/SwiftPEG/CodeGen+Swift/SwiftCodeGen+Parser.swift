@@ -616,12 +616,11 @@ extension SwiftCodeGen {
         return results
     }
 
-    /// Generates the block of code that is run when a given alt is matched
-    /// successfully.
+    /// Generates the statement that is run when a given alt is matched successfully.
     ///
-    /// If `self.implicitReturns` is `true`, always appends `return` to the start
-    /// of the action's resolved string, unless '@noReturn' attribute was found
-    /// on its action.
+    /// If `self.implicitReturns` is `true`, always returns a `return` statement,
+    /// unless '@noReturn' attribute was found on its action, in which case an
+    /// expression statement is returned, instead.
     fileprivate func generateOnAltMatchBlock(
         _ alt: InternalGrammar.Alt,
         _ altIndex: Int,
@@ -670,7 +669,7 @@ extension SwiftCodeGen {
         return expression
     }
 
-    /// Generates a given action as an in-line string terminated with a newline.
+    /// Generates a given action as an expression.
     ///
     /// Whitespace surrounding the action's string is stripped before emitting
     /// the string.
@@ -679,10 +678,11 @@ extension SwiftCodeGen {
     }
 
     /// Generates items as a sequence of if-let segments from a given sequence of
-    /// named items, separated by commas.
+    /// named items.
     ///
-    /// Returns an array of arrays containing the deduplicated names of all named
-    /// bindings created. Return is empty if no named bindings where created.
+    /// Returns a conditional clause with all bindings, as well as an array of
+    /// arrays containing the deduplicated names of all named bindings created.
+    /// Return is empty if no named bindings where created.
     @discardableResult
     func generateNamedItems(
         _ namedItems: [InternalGrammar.NamedItem],
@@ -731,8 +731,9 @@ extension SwiftCodeGen {
     /// `case let (<bind1>?, <bind2?>, ...) = <production>`
     /// Depending on how many bindings exist in the named item.
     ///
-    /// Returns an array containing the deduplicated names of all named bindings
-    /// created. Return is empty if no named bindings where created.
+    /// Returns a conditional clause for the binding, as well as an array
+    /// containing the deduplicated names of all named bindings created.
+    /// Return is empty if no named bindings where created.
     @discardableResult
     fileprivate func generateNamedItem(
         _ namedItem: InternalGrammar.NamedItem,
@@ -760,8 +761,9 @@ extension SwiftCodeGen {
     /// Generates a binding pattern that binds the production described by `item`
     /// with a given set of bindings.
     ///
-    /// Returns an array containing the deduplicated names of all named bindings
-    /// created. Return is empty if no named bindings where created.
+    /// Returns a conditional clause with the binding, as well an array containing
+    /// the deduplicated names of all named bindings created. Return is empty
+    /// if no named bindings where created.
     @discardableResult
     func generateBindingsToItem(
         _ item: InternalGrammar.Item,
@@ -942,8 +944,9 @@ extension SwiftCodeGen {
     /// has the side effect of requiring optional unwrapping to be explicit on
     /// the patterns.
     ///
-    /// Returns an array containing the deduplicated names of all named bindings
-    /// created. Return is empty if no named bindings where created.
+    /// Returns a conditional clause with the binding, as well as an array
+    /// containing the deduplicated names of all named bindings created. Return
+    /// is empty if no named bindings where created.
     @discardableResult
     fileprivate func generatePatternBinds(
         _ bindings: [BindingEngine.Binding],
