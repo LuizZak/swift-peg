@@ -25,7 +25,7 @@ public extension NodeVisitorType where VisitResult == NodeVisitChildrenResult {
     func visit(_ node: Node) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
 }
 
-/// Return of `NodeVisitorType.wilVisit` calls; indicates whether children of
+/// Return of `NodeVisitorType.visit` calls; indicates whether children of
 /// nodes should be visited or skipped.
 public enum NodeVisitChildrenResult: Sendable {
     /// Walker will visit the children of `willVisit(node)`.

@@ -928,9 +928,9 @@ extension CommonAbstract {
     ///
     /// ```
     /// tokenSyntaxExclusion:
-    ///     | '!' STRING
-    ///     | '!' IDENTIFIER
-    ///     | '!' STRING '...' STRING
+    ///     | '!' string
+    ///     | '!' identifier
+    ///     | '!' string '...' string
     ///     ;
     /// ```
     @GeneratedCaseChecks(accessLevel: "public")
