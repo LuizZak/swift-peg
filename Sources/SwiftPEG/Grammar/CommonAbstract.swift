@@ -327,7 +327,7 @@ public enum CommonAbstract {
     /// ```
     /// genericSwiftArgumentType:
     ///     | swiftType
-    ///     | DIGITS
+    ///     | MINUS? DIGITS
     ///     ;
     /// ```
     public enum GenericArgumentSwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
@@ -338,7 +338,7 @@ public enum CommonAbstract {
 
         /// An integer expression generic argument type.
         ///
-        /// `DIGITS`
+        /// `MINUS? DIGITS`
         case integer(Int)
 
         public var description: String {
