@@ -112,6 +112,8 @@ public struct StringStream<StringType: StringProtocol> {
     }
 
     /// Checks that the next character in the stream is `character`.
+    ///
+    /// Method returns false if at end-of-stream.
     @inlinable
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
@@ -144,18 +146,21 @@ public struct StringStream<StringType: StringProtocol> {
         return range.contains(peek())
     }
 
+    /// Checks that the next character in the stream matches a given predicate.
+    ///
+    /// Method returns false if at end-of-stream.
     @inlinable
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNext(where predicate: (StringType.Element) -> Bool) -> Bool {
-        if isEof { return false }
-
-        return predicate(peek())
+        return !isEof && predicate(peek())
     }
 
     /// Checks that the next character in the stream is `character`, and if it
     /// does, advances the stream by one, returning `true` to indicate a match
     /// + advance.
+    ///
+    /// Method returns false if at end-of-stream.
     @discardableResult
     @inlinable
     @specialized(where StringType == String)
