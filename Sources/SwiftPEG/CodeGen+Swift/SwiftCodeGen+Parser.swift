@@ -727,7 +727,7 @@ extension SwiftCodeGen {
 
     /// `let <bind>[: <BindingType>] = <production>`
     /// Or:
-    /// `case let (<bind1>?, <bind2?>, ...) = <production>`
+    /// `case let (<bind1>?, <bind2?>, ...)[: <BindingType>] = <production>`
     /// Depending on how many bindings exist in the named item.
     ///
     /// Returns a conditional clause for the binding, as well as an array
@@ -741,7 +741,7 @@ extension SwiftCodeGen {
     ) throws -> (ConditionalClauseElement, [String]) {
 
         switch namedItem {
-        case .item(_, let item, _):
+        case .item(_, let item, let type):
             var bindings = bindingEngine.bindings(for: namedItem)
             if bindings.isEmpty {
                 bindings = [
@@ -749,7 +749,13 @@ extension SwiftCodeGen {
                 ]
             }
 
-            return try generateBindingsToItem(item, bindings, in: production, settings: settings)
+            let result = try generateBindingsToItem(item, bindings, in: production, settings: settings)
+
+            if let type {
+                result.0.pattern = result.0.pattern?.withTypePattern(type.asSwiftASTType)
+            }
+
+            return result
 
         case .lookahead(let lookahead):
             let exp = try generateLookahead(lookahead, in: production)
@@ -1258,6 +1264,30 @@ fileprivate extension SwiftCodeGen {
             return [.labeled("kind", resolvedToken)]
         } else {
             return [.unlabeled(resolvedToken)]
+        }
+    }
+}
+
+private extension Pattern {
+    func withTypePattern(_ swiftType: SwiftType) -> Self {
+        switch self {
+        case .asType(let pattern, _):
+            return .asType(pattern, swiftType)
+
+        case .expression, .optional:
+            return self
+
+        case .identifier(let identifier, _):
+            return .identifier(identifier, .init(type: swiftType))
+
+        case .tuple(let tuple, _):
+            return .tuple(tuple, .init(type: swiftType))
+
+        case .valueBindingPattern(let isConstant, let pattern):
+            return .valueBindingPattern(constant: isConstant, pattern.withTypePattern(swiftType))
+
+        case .wildcard:
+            return .wildcard(.init(type: swiftType))
         }
     }
 }

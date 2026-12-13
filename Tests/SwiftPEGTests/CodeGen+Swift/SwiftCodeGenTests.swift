@@ -3168,6 +3168,173 @@ struct SwiftCodeGenTests {
 
             """#).diff(result)
     }
+
+    @Test
+    func generateParser_optionalGroup_namedItem_typed() throws {
+        let grammar = makeGrammar([
+            .init(name: "a", alts: [
+                .init(namedItems: [
+                    .item(.optionalItems([
+                        .init(namedItems: [
+                            .item("b"),
+                            #"'\'"#,
+                            .item("c"),
+                        ]),
+                    ]), type: "SomeType"),
+                ]),
+            ]),
+        ])
+        let sut = makeSut(grammar)
+
+        let result = try sut.generateParser()
+
+        diffTest(expected: #"""
+            // TestParser
+            extension TestParser {
+                /// ```
+                /// a:
+                ///     | [b '\' c][SomeType]
+                ///     ;
+                /// ```
+                @memoized("a")
+                @inlinable
+                public func __a() throws -> Node? {
+                    let _mark: Mark = self.mark()
+
+                    if case let (b, c): SomeType = self.shuffleTuple(try self._a__group_()) {
+                        return Node()
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+
+                /// ```
+                /// _a__group_[(Node, Node)]:
+                ///     | b '\' c { (b: b, c: c) }
+                ///     ;
+                /// ```
+                @memoized("_a__group_")
+                @inlinable
+                public func ___a__group_() throws -> (Node, Node)? {
+                    let _mark: Mark = self.mark()
+
+                    if
+                        let b = try self.b(),
+                        let _ = try self.expect("\\"),
+                        let c = try self.c()
+                    {
+                        return (b: b, c: c)
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+            }
+
+            """#).diff(result)
+    }
+
+    @Test
+    func generateParser_repetitionGroup_namedItem_typed() throws {
+        let grammar = makeGrammar([
+            .init(name: "a", alts: [
+                .init(namedItems: [
+                    .item(.zeroOrMore(
+                        .group([
+                            .init(namedItems: [
+                                .item(
+                                    .optionalItems([
+                                        .init(namedItems: [
+                                            .item("b"),
+                                            #"'\'"#,
+                                            .item("c"),
+                                        ]),
+                                    ]), type: "SomeType"
+                                )
+                            ])
+                        ])
+                    ), type: "SomeOtherType"),
+                ]),
+            ]),
+        ])
+        let sut = makeSut(grammar)
+
+        let result = try sut.generateParser()
+
+        diffTest(expected: #"""
+            // TestParser
+            extension TestParser {
+                /// ```
+                /// a:
+                ///     | ([b '\' c][SomeType])*[SomeOtherType]
+                ///     ;
+                /// ```
+                @memoized("a")
+                @inlinable
+                public func __a() throws -> Node? {
+                    let _mark: Mark = self.mark()
+
+                    if
+                        let _: SomeOtherType = try self.repeatZeroOrMore({
+                            try self._a__group_()
+                        })
+                    {
+                        return Node()
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+
+                /// ```
+                /// _a__group_[(SomeType, SomeType)]:
+                ///     | (b '\' c)?[SomeType] { (b: b, c: c) }
+                ///     ;
+                /// ```
+                @memoized("_a__group_")
+                @inlinable
+                public func ___a__group_() throws -> (SomeType, SomeType)? {
+                    let _mark: Mark = self.mark()
+
+                    if case let (b, c): SomeType = self.shuffleTuple(try self.__a__group___group_()) {
+                        return (b: b, c: c)
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+
+                /// ```
+                /// __a__group___group_[(Node, Node)]:
+                ///     | b '\' c { (b: b, c: c) }
+                ///     ;
+                /// ```
+                @memoized("__a__group___group_")
+                @inlinable
+                public func ____a__group___group_() throws -> (Node, Node)? {
+                    let _mark: Mark = self.mark()
+
+                    if
+                        let b = try self.b(),
+                        let _ = try self.expect("\\"),
+                        let c = try self.c()
+                    {
+                        return (b: b, c: c)
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+            }
+
+            """#).diff(result)
+    }
 }
 
 // MARK: - Test internals
