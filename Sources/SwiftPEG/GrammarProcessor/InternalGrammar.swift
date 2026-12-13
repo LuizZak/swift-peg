@@ -403,7 +403,7 @@ public enum InternalGrammar {
         }
     }
 
-    @GeneratedCaseChecks
+    @GenerateCaseChecks
     public enum NamedItem: Hashable, CustomStringConvertible, Sendable {
         /// `name=IDENT? item ('[' swiftType ']')?`
         case item(name: String? = nil, Item, type: CommonAbstract.SwiftType? = nil)
@@ -535,7 +535,7 @@ public enum InternalGrammar {
         }
     }
 
-    @GeneratedCaseChecks
+    @GenerateCaseChecks
     public enum Item: Hashable, CustomStringConvertible, Sendable {
         /// `'[' alts ']'`
         case optionalItems([Alt])
@@ -913,7 +913,7 @@ public enum InternalGrammar {
     /// ```
     public indirect enum Atom: Hashable, CustomStringConvertible, Sendable {
         /// `'(' alts ')'`
-        @GeneratedIsCase(accessLevel: "public")
+        @generateIsCase(accessLevel: "public")
         case group([Alt])
 
         /// `ident`

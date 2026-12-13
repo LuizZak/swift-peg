@@ -126,7 +126,7 @@ public enum CommonAbstract {
     ///     | swiftType
     ///     ;
     /// ```
-    @GeneratedCaseChecks
+    @GenerateCaseChecks
     public indirect enum SwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
         /// A Swift tuple type
         ///
@@ -631,7 +631,7 @@ extension CommonAbstract {
     ///     | tokenSyntaxAtom
     ///     ;
     /// ```
-    @GeneratedCaseChecks(accessLevel: "public")
+    @GenerateCaseChecks(accessLevel: "public")
     public enum TokenItem: Equatable, CustomStringConvertible, Sendable {
         /// `'(' '|'.tokenSyntaxAtom+ ')' '*'`
         case zeroOrMore([TokenAtom])
@@ -933,7 +933,7 @@ extension CommonAbstract {
     ///     | '!' string '...' string
     ///     ;
     /// ```
-    @GeneratedCaseChecks(accessLevel: "public")
+    @GenerateCaseChecks(accessLevel: "public")
     public enum TokenExclusion: Hashable, CustomStringConvertible, Sendable {
         case literal(DualString)
         case identifier(String)
@@ -1028,14 +1028,14 @@ extension CommonAbstract {
     /// ```
     public enum TokenTerminal: Equatable, CustomStringConvertible, Sendable {
         /// `identifier action`
-        @GeneratedIsCase(accessLevel: "public")
+        @generateIsCase(accessLevel: "public")
         case characterPredicate(String, String)
 
         /// `string '...' string`
         case rangeLiteral(DualString, DualString)
 
         /// `string`
-        @GeneratedIsCase(accessLevel: "public")
+        @generateIsCase(accessLevel: "public")
         @generateGetter(accessLevel: "public")
         case literal(DualString)
 
@@ -1043,7 +1043,7 @@ extension CommonAbstract {
         case identifier(String)
 
         /// `'.'`
-        @GeneratedIsCase(accessLevel: "public")
+        @generateIsCase(accessLevel: "public")
         case any
 
         fileprivate var _range: ClosedRange<Character>? {
