@@ -11,12 +11,16 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
 
-            try metas.forEach { try $0.accept(visitor) }
-            try rules.forEach { try $0.accept(visitor) }
+            for meta in metas {
+                try meta.accept(visitor)
+            }
+            for rule in rules {
+                try rule.accept(visitor)
+            }
 
             try visitor.didVisit(self)
         }
@@ -24,7 +28,6 @@ public enum InternalGrammar {
         public static func from(
             _ node: SwiftPEGGrammar.Grammar
         ) -> Self {
-
             .init(
                 metas: node.metas.map(MetaProperty.from),
                 rules: node.rules.map(Rule.from)
@@ -53,14 +56,15 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
+            try visitor.willVisit(self)
             try visitor.visit(self)
+            try visitor.didVisit(self)
         }
 
         public static func from(
             _ node: SwiftPEGGrammar.Meta
         ) -> Self {
-
             .init(
                 name: String(node.name.string),
                 values: node.values.map(Value.from)
@@ -78,7 +82,6 @@ public enum InternalGrammar {
             public static func from(
                 _ node: SwiftPEGGrammar.MetaValue
             ) -> Self {
-
                 switch node {
                 case let value as SwiftPEGGrammar.MetaIdentifierValue:
                     return .identifier(String(value.identifier.string))
@@ -127,15 +130,19 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
 
             if let ruleParameters {
-                try ruleParameters.forEach { try $0.accept(visitor) }
+                for ruleParameter in ruleParameters {
+                    try ruleParameter.accept(visitor)
+                }
             }
 
-            try alts.forEach { try $0.accept(visitor) }
+            for alt in alts {
+                try alt.accept(visitor)
+            }
 
             try visitor.didVisit(self)
         }
@@ -162,7 +169,6 @@ public enum InternalGrammar {
         public static func from(
             _ node: SwiftPEGGrammar.Rule
         ) -> Self {
-
             return .init(
                 name: String(node.ruleName),
                 ruleParameters: node.parameters.map({ $0.parameters.map(RuleParameter.from) }),
@@ -201,7 +207,7 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
             try visitor.didVisit(self)
@@ -285,11 +291,14 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
 
-            try namedItems.forEach { try $0.accept(visitor) }
+            for namedItem in namedItems {
+                try namedItem.accept(visitor)
+            }
+
             try action?.accept(visitor)
             try failAction?.accept(visitor)
 
@@ -362,9 +371,11 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
-            try attributes.forEach { try $0.accept(visitor) }
+            for attribute in attributes {
+                try attribute.accept(visitor)
+            }
             try visitor.visit(self)
             try visitor.didVisit(self)
         }
@@ -396,7 +407,7 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
             try visitor.didVisit(self)
@@ -491,7 +502,7 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
 
@@ -713,7 +724,7 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
 
@@ -735,8 +746,8 @@ public enum InternalGrammar {
                 try atom.accept(visitor)
 
             case .optionalItems(let alts):
-                try alts.forEach {
-                    try $0.accept(visitor)
+                for alt in alts {
+                    try alt.accept(visitor)
                 }
             }
 
@@ -766,7 +777,6 @@ public enum InternalGrammar {
         public static func from(
             _ node: SwiftPEGGrammar.Item
         ) -> Self {
-
             switch node {
             case let item as SwiftPEGGrammar.OptionalItems:
                 return .optionalItems(item.alts.map(Alt.from(_:)))
@@ -867,7 +877,7 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
 
@@ -888,7 +898,6 @@ public enum InternalGrammar {
         public static func from(
             _ node: SwiftPEGGrammar.LookaheadOrCut
         ) -> Self {
-
             switch node {
             case let forced as SwiftPEGGrammar.Forced:
                 return .forced(Atom.from(forced.atom))
@@ -995,15 +1004,19 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
 
             if case .group(let alts) = self {
-                try alts.forEach { try $0.accept(visitor) }
+                for alt in alts {
+                    try alt.accept(visitor)
+                }
             }
             if case .ruleName(_, let parameters?) = self {
-                try parameters.forEach { try $0.accept(visitor) }
+                for parameter in parameters {
+                    try parameter.accept(visitor)
+                }
             }
 
             try visitor.didVisit(self)
@@ -1012,7 +1025,6 @@ public enum InternalGrammar {
         public static func from(
             _ node: SwiftPEGGrammar.Atom
         ) -> Self {
-
             switch node {
             case let group as SwiftPEGGrammar.GroupAtom:
                 return .group(group.alts.map(Alt.from(_:)))
@@ -1070,7 +1082,7 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
             try visitor.didVisit(self)
@@ -1162,14 +1174,15 @@ public enum InternalGrammar {
 
         /// Accepts a given visitor, and recursively passes the visitor to nested
         /// property types within this object that can be visited, if present.
-        public func accept(_ visitor: some Visitor) throws {
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
+            try visitor.willVisit(self)
             try visitor.visit(self)
+            try visitor.didVisit(self)
         }
 
         public static func from(
             _ node: SwiftPEGGrammar.TokenDefinition
         ) -> Self {
-
             .init(
                 name: String(node.name.string),
                 isFragment: node.isFragment,
@@ -1199,10 +1212,15 @@ public enum InternalGrammar {
             return "@channel \(name) ;"
         }
 
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
+            try visitor.willVisit(self)
+            try visitor.visit(self)
+            try visitor.didVisit(self)
+        }
+
         public static func from(
             _ node: SwiftPEGGrammar.TokenChannelDeclaration
         ) -> Self {
-
             .init(
                 name: node.name.map(String.init),
                 target: node.target.flatMap(Target.from)
@@ -1223,7 +1241,6 @@ public enum InternalGrammar {
             static func from(
                 _ node: SwiftPEGGrammar.TokenChannelTarget
             ) -> Self? {
-
                 switch node.identifier.string {
                 case "skip":
                     return .skip
@@ -1240,96 +1257,116 @@ public enum InternalGrammar {
 
     /// Simplified visitor protocol for internal grammar trees.
     public protocol Visitor {
-        func visit(_ node: TokenDefinition) throws
+        associatedtype VisitError: Error = any Error
 
-        func willVisit(_ node: Grammar) throws
-        func visit(_ node: Grammar) throws
-        func didVisit(_ node: Grammar) throws
+        func willVisit(_ node: TokenDefinition) throws(VisitError)
+        func visit(_ node: TokenDefinition) throws(VisitError)
+        func didVisit(_ node: TokenDefinition) throws(VisitError)
 
-        func visit(_ node: MetaProperty) throws
+        func willVisit(_ node: TokenChannel) throws(VisitError)
+        func visit(_ node: TokenChannel) throws(VisitError)
+        func didVisit(_ node: TokenChannel) throws(VisitError)
 
-        func willVisit(_ node: Rule) throws
-        func visit(_ node: Rule) throws
-        func didVisit(_ node: Rule) throws
+        func willVisit(_ node: Grammar) throws(VisitError)
+        func visit(_ node: Grammar) throws(VisitError)
+        func didVisit(_ node: Grammar) throws(VisitError)
 
-        func willVisit(_ node: RuleParameter) throws
-        func visit(_ node: RuleParameter) throws
-        func didVisit(_ node: RuleParameter) throws
+        func willVisit(_ node: MetaProperty) throws(VisitError)
+        func visit(_ node: MetaProperty) throws(VisitError)
+        func didVisit(_ node: MetaProperty) throws(VisitError)
 
-        func willVisit(_ node: Alt) throws
-        func visit(_ node: Alt) throws
-        func didVisit(_ node: Alt) throws
+        func willVisit(_ node: Rule) throws(VisitError)
+        func visit(_ node: Rule) throws(VisitError)
+        func didVisit(_ node: Rule) throws(VisitError)
 
-        func visit(_ node: Action) throws
+        func willVisit(_ node: RuleParameter) throws(VisitError)
+        func visit(_ node: RuleParameter) throws(VisitError)
+        func didVisit(_ node: RuleParameter) throws(VisitError)
 
-        func willVisit(_ node: NamedItem) throws
-        func visit(_ node: NamedItem) throws
-        func didVisit(_ node: NamedItem) throws
+        func willVisit(_ node: Alt) throws(VisitError)
+        func visit(_ node: Alt) throws(VisitError)
+        func didVisit(_ node: Alt) throws(VisitError)
 
-        func willVisit(_ node: Item) throws
-        func visit(_ node: Item) throws
-        func didVisit(_ node: Item) throws
+        func willVisit(_ node: Action) throws(VisitError)
+        func visit(_ node: Action) throws(VisitError)
+        func didVisit(_ node: Action) throws(VisitError)
 
-        func willVisit(_ node: Lookahead) throws
-        func visit(_ node: Lookahead) throws
-        func didVisit(_ node: Lookahead) throws
+        func willVisit(_ node: NamedItem) throws(VisitError)
+        func visit(_ node: NamedItem) throws(VisitError)
+        func didVisit(_ node: NamedItem) throws(VisitError)
 
-        func willVisit(_ node: Atom) throws
-        func visit(_ node: Atom) throws
-        func didVisit(_ node: Atom) throws
+        func willVisit(_ node: Item) throws(VisitError)
+        func visit(_ node: Item) throws(VisitError)
+        func didVisit(_ node: Item) throws(VisitError)
 
-        func willVisit(_ node: AtomParameter) throws
-        func visit(_ node: AtomParameter) throws
-        func didVisit(_ node: AtomParameter) throws
+        func willVisit(_ node: Lookahead) throws(VisitError)
+        func visit(_ node: Lookahead) throws(VisitError)
+        func didVisit(_ node: Lookahead) throws(VisitError)
+
+        func willVisit(_ node: Atom) throws(VisitError)
+        func visit(_ node: Atom) throws(VisitError)
+        func didVisit(_ node: Atom) throws(VisitError)
+
+        func willVisit(_ node: AtomParameter) throws(VisitError)
+        func visit(_ node: AtomParameter) throws(VisitError)
+        func didVisit(_ node: AtomParameter) throws(VisitError)
     }
 }
 
 public extension InternalGrammar.Visitor {
-    func willVisit(_ node: InternalGrammar.Grammar) throws { }
-    func visit(_ node: InternalGrammar.Grammar) throws { }
-    func didVisit(_ node: InternalGrammar.Grammar) throws { }
+    func willVisit(_ node: InternalGrammar.Grammar) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.Grammar) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.Grammar) throws(VisitError) { }
 
-    func visit(_ node: InternalGrammar.MetaProperty) throws { }
+    func willVisit(_ node: InternalGrammar.MetaProperty) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.MetaProperty) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.MetaProperty) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.Rule) throws { }
-    func visit(_ node: InternalGrammar.Rule) throws { }
-    func didVisit(_ node: InternalGrammar.Rule) throws { }
+    func willVisit(_ node: InternalGrammar.Rule) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.Rule) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.Rule) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.RuleParameter) throws { }
-    func visit(_ node: InternalGrammar.RuleParameter) throws { }
-    func didVisit(_ node: InternalGrammar.RuleParameter) throws { }
+    func willVisit(_ node: InternalGrammar.RuleParameter) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.RuleParameter) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.RuleParameter) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.Alt) throws { }
-    func visit(_ node: InternalGrammar.Alt) throws { }
-    func didVisit(_ node: InternalGrammar.Alt) throws { }
+    func willVisit(_ node: InternalGrammar.Alt) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.Alt) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.Alt) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.Action) throws { }
-    func visit(_ node: InternalGrammar.Action) throws { }
-    func didVisit(_ node: InternalGrammar.Action) throws { }
+    func willVisit(_ node: InternalGrammar.Action) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.Action) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.Action) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.ActionAttribute) throws { }
-    func visit(_ node: InternalGrammar.ActionAttribute) throws { }
-    func didVisit(_ node: InternalGrammar.ActionAttribute) throws { }
+    func willVisit(_ node: InternalGrammar.ActionAttribute) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.ActionAttribute) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.ActionAttribute) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.NamedItem) throws { }
-    func visit(_ node: InternalGrammar.NamedItem) throws { }
-    func didVisit(_ node: InternalGrammar.NamedItem) throws { }
+    func willVisit(_ node: InternalGrammar.NamedItem) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.NamedItem) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.NamedItem) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.Item) throws { }
-    func visit(_ node: InternalGrammar.Item) throws { }
-    func didVisit(_ node: InternalGrammar.Item) throws { }
+    func willVisit(_ node: InternalGrammar.Item) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.Item) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.Item) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.Lookahead) throws { }
-    func visit(_ node: InternalGrammar.Lookahead) throws { }
-    func didVisit(_ node: InternalGrammar.Lookahead) throws { }
+    func willVisit(_ node: InternalGrammar.Lookahead) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.Lookahead) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.Lookahead) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.Atom) throws { }
-    func visit(_ node: InternalGrammar.Atom) throws { }
-    func didVisit(_ node: InternalGrammar.Atom) throws { }
+    func willVisit(_ node: InternalGrammar.Atom) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.Atom) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.Atom) throws(VisitError) { }
 
-    func willVisit(_ node: InternalGrammar.AtomParameter) throws { }
-    func visit(_ node: InternalGrammar.AtomParameter) throws { }
-    func didVisit(_ node: InternalGrammar.AtomParameter) throws { }
+    func willVisit(_ node: InternalGrammar.AtomParameter) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.AtomParameter) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.AtomParameter) throws(VisitError) { }
 
-    func visit(_ node: InternalGrammar.TokenDefinition) throws { }
+    func willVisit(_ node: InternalGrammar.TokenDefinition) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.TokenDefinition) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.TokenDefinition) throws(VisitError) { }
+
+    func willVisit(_ node: InternalGrammar.TokenChannel) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.TokenChannel) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.TokenChannel) throws(VisitError) { }
 }
