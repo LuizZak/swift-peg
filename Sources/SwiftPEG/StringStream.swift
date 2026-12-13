@@ -108,7 +108,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func safePeek() -> StringType.Element? {
-        isEof ? nil : source[index]
+        isEof ? nil : peek()
     }
 
     /// Checks that the next character in the stream is `character`.
@@ -116,7 +116,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNext(character: StringType.Element) -> Bool {
-        return !isEof && source[index] == character
+        return !isEof && peek() == character
     }
 
     /// Checks that the next characters in the stream match `match`.
@@ -133,7 +133,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNextInRange(_ range: Range<StringType.Element>) -> Bool {
-        return range.contains(source[index])
+        return range.contains(peek())
     }
 
     /// Checks that the next character in the stream is within a given range.
@@ -141,7 +141,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNextInRange(_ range: ClosedRange<StringType.Element>) -> Bool {
-        return range.contains(source[index])
+        return range.contains(peek())
     }
 
     @inlinable
@@ -150,7 +150,7 @@ public struct StringStream<StringType: StringProtocol> {
     public func isNext(where predicate: (StringType.Element) -> Bool) -> Bool {
         if isEof { return false }
 
-        return predicate(source[index])
+        return predicate(peek())
     }
 
     /// Checks that the next character in the stream is `character`, and if it
@@ -161,7 +161,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public mutating func advanceIfNext(character: StringType.Element) -> Bool {
-        guard !isEof, isNext(character: character) else {
+        guard isNext(character: character) else {
             return false
         }
 
@@ -193,7 +193,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public mutating func next() -> StringType.Element {
-        defer { source.formIndex(after: &index) }
+        defer { advance() }
 
         return peek()
     }
