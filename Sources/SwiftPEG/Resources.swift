@@ -9,7 +9,7 @@ public enum Resources {
         guard let url = resources.url(forResource: "metagrammar", withExtension: "gram") else {
             fatalError("Failed to find embedded metagrammar.gram file")
         }
-        
+
         return url
     }
 }

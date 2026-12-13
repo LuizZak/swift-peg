@@ -745,7 +745,7 @@ struct SwiftCodeGenTests {
                 func produce_aAndB_alt1(_mark: Mark, a: AProduction, b: BProduction) throws -> AAndBProduction
                 func produce_aAndB_alt2(_mark: Mark, a: AProduction, b: BProduction, a1: AProduction) throws -> AAndBProduction
             }
-            
+
             public class DefaultTestParserProducer<RawTokenizer: RawTokenizerType>: TestParserProducer {
                 public typealias Mark = Tokenizer<RawTokenizer>.Mark
                 public typealias Token = Tokenizer<RawTokenizer>.Token
@@ -968,7 +968,7 @@ struct SwiftCodeGenTests {
 
                 func produce_a_alt1(_mark: Mark, add: [Token]?) throws -> AProduction
             }
-            
+
             public class DefaultTestParserProducer<RawTokenizer: RawTokenizerType>: TestParserProducer {
                 public typealias Mark = Tokenizer<RawTokenizer>.Mark
                 public typealias Token = Tokenizer<RawTokenizer>.Token
@@ -1053,7 +1053,7 @@ struct SwiftCodeGenTests {
 
                 func produce_a_alt1(_mark: Mark, add: [Token]?) throws -> AProduction
             }
-            
+
             public class DefaultTestParserProducer<RawTokenizer: RawTokenizerType>: TestParserProducer {
                 public typealias Mark = Tokenizer<RawTokenizer>.Mark
                 public typealias Token = Tokenizer<RawTokenizer>.Token
@@ -1064,7 +1064,7 @@ struct SwiftCodeGenTests {
                     return add
                 }
             }
-            
+
             public class VoidTestParserProducer<RawTokenizer: RawTokenizerType>: TestParserProducer {
                 public typealias Mark = Tokenizer<RawTokenizer>.Mark
                 public typealias Token = Tokenizer<RawTokenizer>.Token

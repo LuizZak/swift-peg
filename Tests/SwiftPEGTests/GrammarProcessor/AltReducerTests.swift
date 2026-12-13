@@ -237,7 +237,7 @@ private func assertEqual(
     fail(
         """
         Sequences of alts do not match. \(diffAtMessage)
-        
+
         \(makeBuffer(lhs))
 
         is not equal to 

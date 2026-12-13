@@ -426,7 +426,7 @@ struct SyntaxNodeLayoutGenTests {
         string:
             | token=STRING
             ;
-        
+
         action:
             | string
             ;

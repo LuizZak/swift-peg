@@ -687,9 +687,9 @@ private func assertLinesMatch(
         Strings:
         
         \(actual)
-        
+
         vs
-        
+
         \(expected)
         """,
         sourceLocation: sourceLocation

@@ -85,7 +85,7 @@ struct GrammarProcessor_ReachabilityTests {
             | ~ \(makeRef[11])
             | named=\(makeRef[12])
             ;
-        
+
         \(makeRef.dumpRules())
         """
         let grammar = try parseGrammar(grammarString)

@@ -2,7 +2,7 @@
 /// for the depth of the visited node at each step.
 public final class PrintingNodeVisitor: NodeVisitorType {
     var nodeStack: [Node] = []
-        
+
     public init() {
 
     }

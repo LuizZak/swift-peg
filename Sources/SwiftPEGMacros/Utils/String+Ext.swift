@@ -4,7 +4,7 @@ extension StringProtocol {
         if isEmpty {
             return String(self)
         }
-        
+
         return prefix(1).uppercased() + dropFirst()
     }
 }
