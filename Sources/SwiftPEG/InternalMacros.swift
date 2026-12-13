@@ -24,7 +24,7 @@ macro GeneratedIsCase(accessLevel: String = "") =
 ///
 /// If no case of the enumeration has an associated value, a warning is issued.
 @attached(member, names: arbitrary)
-macro generateGetters(accessLevel: String? = nil) =
+macro GenerateGetters(accessLevel: String? = nil) =
     #externalMacro(module: "SwiftPEGMacros", type: "EnumAsGetterGenerator")
 
 /// Synthesizes a getter for the associated values of an enumeration's case
