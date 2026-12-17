@@ -9,7 +9,6 @@ class MacroArgumentParser {
         _ type: T.Type = T.self,
         attributeSyntax: AttributeSyntax
     ) throws -> T {
-
         let json = try attributeSyntax._toJson().description
         guard let data = json.data(using: .utf8) else {
             throw MacroError.diagnostic(

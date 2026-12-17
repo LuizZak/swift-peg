@@ -166,7 +166,6 @@ public class SwiftCodeGen {
     public func generateParser(
         settings: ParserGenSettings = .default
     ) throws -> String {
-
         let decls = try generateParserStructures(settings: settings)
 
         let emitter = SwiftASTEmitter()
@@ -536,7 +535,6 @@ extension SwiftCodeGen {
         unwrapped: Bool,
         alts: [InternalGrammar.Alt]
     ) -> String {
-
         var alts = alts
 
         var elements = bindingEngine.computeBindings(alts)
@@ -590,7 +588,6 @@ extension SwiftCodeGen {
         suffix: String,
         namedItem: InternalGrammar.NamedItem
     ) -> String {
-
         enqueueAuxiliaryRule(for: production, suffix: suffix, unwrapped: true, alts: [
             .init(namedItems: [namedItem])
         ])
@@ -608,7 +605,6 @@ extension SwiftCodeGen {
         type: CommonAbstract.SwiftType,
         alts: [InternalGrammar.Alt]
     ) -> String {
-
         let name = "_\(production.name)_\(suffix)"
 
         let memoization = memoizationMode(for: production)
@@ -637,7 +633,6 @@ extension SwiftCodeGen {
         for production: RemainingProduction,
         _ namedItems: some Collection<InternalGrammar.NamedItem>
     ) -> AuxiliaryRuleInformation {
-
         guard let lead = namedItems.first, namedItems.count > 1 else {
             preconditionFailure("namedItems.count > 1")
         }
@@ -691,7 +686,6 @@ extension SwiftCodeGen {
         _ rule: InternalGrammar.Rule,
         _ info: AuxiliaryRuleInformation
     ) -> String {
-
         var rule = rule
         rule.name = enqueueProduction(.auxiliary(rule, info)).name
 
@@ -718,7 +712,6 @@ extension SwiftCodeGen {
         _ production: RemainingProduction,
         reuseExisting: Bool = true
     ) -> RemainingProduction {
-
         if reuseExisting && !production.isGrammarRule {
             for previous in generated {
                 if previous.isEquivalent(to: production) {

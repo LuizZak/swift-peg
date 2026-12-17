@@ -50,7 +50,6 @@ private func assertIsPrefix(
     _ rhs: Sut,
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     let lhs = try parseTokenAlt(lhs)
 
     assertIsPrefix(lhs, rhs, sourceLocation: sourceLocation)
@@ -61,7 +60,6 @@ private func assertIsPrefix(
     parsing rhs: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     let rhs = try parseTokenAlt(rhs)
 
     assertIsPrefix(lhs, rhs, sourceLocation: sourceLocation)
@@ -72,7 +70,6 @@ private func assertIsPrefix(
     parsing rhs: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     let lhs = try parseTokenAlt(lhs)
     let rhs = try parseTokenAlt(rhs)
 
@@ -84,7 +81,6 @@ private func assertIsNotPrefix(
     _ rhs: Sut,
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     let lhs = try parseTokenAlt(lhs)
 
     assertIsNotPrefix(lhs, rhs, sourceLocation: sourceLocation)
@@ -95,7 +91,6 @@ private func assertIsNotPrefix(
     parsing rhs: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     let rhs = try parseTokenAlt(rhs)
 
     assertIsNotPrefix(lhs, rhs, sourceLocation: sourceLocation)
@@ -106,7 +101,6 @@ private func assertIsNotPrefix(
     parsing rhs: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     let lhs = try parseTokenAlt(lhs)
     let rhs = try parseTokenAlt(rhs)
 

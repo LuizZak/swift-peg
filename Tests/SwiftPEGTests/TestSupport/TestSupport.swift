@@ -17,7 +17,6 @@ func fail(
     _ message: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     Issue.record(Comment(stringLiteral: message), sourceLocation: sourceLocation)
 }
 
@@ -28,7 +27,6 @@ func assertUnwrap<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws -> T {
-
     return try #require(value, Comment(stringLiteral: message()), sourceLocation: sourceLocation)
 }
 
@@ -40,7 +38,6 @@ func assertCast<T, U>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws -> U {
-
     try assertUnwrap(
         value as? U,
         message: "\(#function) failure: \(value) cannot be cast to \(U.self) \(message())",
@@ -56,7 +53,6 @@ func assertCast<T, U>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws -> U {
-
     try assertUnwrap(
         value as? U,
         message: "\(#function) failure: \(String(describing: value)) cannot be cast to \(U.self) \(message())",
@@ -107,7 +103,6 @@ func assertIdentical<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: AnyObject {
-
     #expect(lhs === rhs, Comment(stringLiteral: message()), sourceLocation: sourceLocation)
 }
 
@@ -118,7 +113,6 @@ func assertEqual<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable {
-
     #expect(lhs == rhs, Comment(stringLiteral: message()), sourceLocation: sourceLocation)
 }
 
@@ -130,7 +124,6 @@ func assertEqualsOneOf<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable {
-
     if !rhs.contains(lhs) {
         fail(
             "Expected \(lhs) to be contained in one of: \(rhs)",
@@ -147,7 +140,6 @@ func assertEqual<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable & CustomDebugStringConvertible {
-
     #expect(
         lhs == rhs,
         Comment(stringLiteral: message() + " lhs: \(lhs.debugDescription) rhs: \(rhs.debugDescription)"),
@@ -162,7 +154,6 @@ func assertEqual<T, E>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable, E: Equatable {
-
     #expect(lhs == rhs, Comment(stringLiteral: message()), sourceLocation: sourceLocation)
 }
 
@@ -173,7 +164,6 @@ func assertNoThrow<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws -> T {
-
     do {
         return try block()
     } catch {
@@ -236,7 +226,6 @@ func assertFailure<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     switch value {
     case .success(let value):
         fail("Expected .failure() case, got: .success(\(value))", sourceLocation: sourceLocation)
@@ -253,7 +242,6 @@ func assertSuccessEqual<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable {
-
     switch (lhs, rhs) {
     case (.success(let lhs), .success(let rhs)):
         assertEqual(lhs, rhs, message: message(), sourceLocation: sourceLocation)
@@ -286,7 +274,6 @@ func assertSuccessEqual<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable {
-
     switch (lhs, rhs) {
     case (.success(let lhs), .success(let rhs)):
         assertEqual(lhs, rhs, message: message(), sourceLocation: sourceLocation)
@@ -321,7 +308,6 @@ func assertSuccessesEqual<T>(
     _ rhs: some Sequence<Result<T?, any Error>>,
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable {
-
     let lhsArray = Array(lhs)
     let rhsArray = Array(rhs)
 
@@ -348,7 +334,6 @@ func assertFailures<T>(
     _ value: some Sequence<Result<T?, any Error>>,
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable {
-
     for (i, valueEntry) in value.enumerated() {
         assertFailure(
             valueEntry,
@@ -366,7 +351,6 @@ func assertEmpty(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     if !value.isEmpty {
         fail(
             "Collection is not empty: \(value) \(message())",
@@ -382,7 +366,6 @@ func assertCount(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     if value.count != count {
         fail(
             "Expected collection to have \(count) item(s) but found \(value.count): \(value) \(message())",
@@ -399,7 +382,6 @@ func assertEqualUnordered<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) where T: Equatable {
-
     assertEqualUnordered(
         lhs,
         rhs,
@@ -418,7 +400,6 @@ func assertEqualUnordered<T>(
     message: @autoclosure () -> String = "",
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     if lhs.count != rhs.count {
         fail(
             "lhs.count != rhs.count (\(lhs.count) != \(rhs.count)) lhs: \(lhs) rhs: \(rhs) \(message())",

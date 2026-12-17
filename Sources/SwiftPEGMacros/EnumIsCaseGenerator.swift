@@ -11,7 +11,6 @@ public struct EnumIsCaseGenerator: MemberMacro, PeerMacro {
         conformingTo protocols: [TypeSyntax],
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-
         let impl = EnumIsCaseMemberImplementation(
             node: node,
             declaration: declaration,
@@ -27,7 +26,6 @@ public struct EnumIsCaseGenerator: MemberMacro, PeerMacro {
         providingPeersOf declaration: some DeclSyntaxProtocol,
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-
         let impl = EnumIsCasePeerImplementation(
             node: node,
             declaration: declaration,
@@ -40,7 +38,6 @@ public struct EnumIsCaseGenerator: MemberMacro, PeerMacro {
     private static func runImplementation(
         _ impl: EnumIsCaseGeneratorImplementationBase
     ) throws -> [DeclSyntax] {
-
         do {
             return try impl.expand()
         } catch MacroError.diagnostic(let diag) {

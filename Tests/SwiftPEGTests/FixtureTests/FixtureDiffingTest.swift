@@ -8,7 +8,6 @@ class FixtureDiffingTest: DiffingTest {
         diffOnly: Bool,
         target: any LineDiagnosticTarget
     ) {
-
         self.target = target
 
         super.init(

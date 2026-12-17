@@ -217,7 +217,6 @@ class FixtureTestRunner {
         highlightLineInEditor: Bool = true,
         diffOnly: Bool = false
     ) -> DiffingTest {
-
         let location = DiffLocation(
             sourceLocation: .init(fileID: #fileID, filePath: #file, line: lineOffset + 1, column: 1)
         )
@@ -347,7 +346,6 @@ class FixtureTestRunner {
             highlightLineInEditor: Bool,
             diffOnly: Bool
         ) -> DiffingTest {
-
             return runner.diffTest(
                 expected: input,
                 lineOffset: lineOffset,
@@ -390,7 +388,6 @@ class FixtureTestRunner {
             loadTokensFileNamed name: String,
             ofGrammar grammar: SwiftPEGGrammar.Grammar
         ) throws -> String {
-
             let url = basePath.appendingPathComponent(name)
             return try String(contentsOf: url, encoding: .utf8)
         }

@@ -42,7 +42,6 @@ extension GrammarProcessor {
         latter: InternalGrammar.Alt,
         permuteCache: inout AltPermuteCache
     ) -> Bool {
-
         // If the earlier alt is nullable, then it always succeeds before any
         // other alt
         guard let earlierRed = earlier.reduced else {

@@ -757,7 +757,6 @@ private func parseTokens(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> [SwiftPEGGrammar.TokenFileDeclaration] {
-
     let tokenizer = GrammarRawTokenizer(source: tokensFile)
     let parser = GrammarParser(raw: tokenizer)
 
@@ -773,7 +772,6 @@ private func parseTokenDefinitions(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> [InternalGrammar.TokenDefinition] {
-
     return
         try parseTokens(tokensFile, file: file, line: line)
         .compactMap { decl in

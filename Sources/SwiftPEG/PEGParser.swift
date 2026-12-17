@@ -221,7 +221,6 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
         _ name: String = #function,
         arguments: [AnyHashable]? = nil
     ) -> ParserCache<RawTokenizer>.Key {
-
         return .init(
             mark: tokenizer.mark(),
             ruleName: name,
@@ -246,7 +245,6 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
         at mark: Mark,
         skippingSkipChannelTokens: Bool = true
     ) -> T where T: Node {
-
         guard skippingSkipChannelTokens else {
             node.location = tokenizer.location(at: mark)
             return node
@@ -472,7 +470,6 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
         separator separatorProducer: () throws -> S?,
         item itemProducer: () throws -> T?
     ) throws -> [T]? {
-
         var mark = self.mark()
 
         guard let item = try itemProducer() else {

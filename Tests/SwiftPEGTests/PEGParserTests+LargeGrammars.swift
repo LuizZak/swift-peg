@@ -39,7 +39,6 @@ private func runTest(
     file: StaticString = #file,
     line: UInt = #line
 ) throws {
-
     let source = PEGParser_LargeGrammarsTests.grammarLines
     let linesPerCopy = source.split(separator: "\n").count
     let testSource = makeTestSource(source, copies: copies)

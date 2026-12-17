@@ -430,7 +430,6 @@ class BindingEngine {
     func computeImplicitBindings(
         _ rule: InternalGrammar.Rule
     ) -> [Binding] {
-
         computeBindings(rule.alts)
     }
 
@@ -445,7 +444,6 @@ class BindingEngine {
     func computeBindings(
         _ alts: [InternalGrammar.Alt]
     ) -> [Binding] {
-
         // Fill bindings
 
         var firstBindingNames: [String] = [] // For ordering later
@@ -519,7 +517,6 @@ class BindingEngine {
     func computeBindings(
         _ namedItems: some Sequence<InternalGrammar.NamedItem>
     ) -> [Binding] {
-
         var result: [Binding] = []
         for item in namedItems {
             for binding in bindings(for: item) {

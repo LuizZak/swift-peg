@@ -102,7 +102,6 @@ class TestInterpreterDelegate: GrammarInterpreter.AltDelegate, GrammarInterprete
         for alt: InternalGrammar.Alt,
         context: GrammarInterpreter.AltContext
     ) throws -> Any? {
-
         produceResult_callCount += 1
         produceResult_calls.append((alt, context))
 
@@ -122,7 +121,6 @@ class TestInterpreterDelegate: GrammarInterpreter.AltDelegate, GrammarInterprete
     func produceToken(
         string: Substring
     ) throws -> GrammarInterpreter.Token? {
-
         produceToken_callCount += 1
         produceToken_calls.append((string))
 
@@ -143,7 +141,6 @@ class TestInterpreterDelegate: GrammarInterpreter.AltDelegate, GrammarInterprete
         _ tokenResult: GrammarInterpreter.Token,
         matchesTokenName tokenName: String
     ) -> Bool {
-
         tokenResult_matchesTokenName_callCount += 1
         tokenResult_matchesTokenName_calls.append((tokenResult, tokenName))
 
@@ -171,7 +168,6 @@ class TestInterpreterDelegate: GrammarInterpreter.AltDelegate, GrammarInterprete
         _ tokenResult: GrammarInterpreter.Token,
         matchesTokenLiteral tokenLiteral: String
     ) -> Bool {
-
         tokenResult_matchesTokenLiteral_callCount += 1
         tokenResult_matchesTokenLiteral_calls.append((tokenResult, tokenLiteral))
 

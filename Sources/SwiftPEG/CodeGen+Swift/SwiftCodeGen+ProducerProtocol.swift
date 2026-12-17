@@ -52,7 +52,6 @@ extension SwiftCodeGen {
     fileprivate func generateProducerMethods(
         _ protocolInfo: ProducerProtocolInfo
     ) throws -> [ProtocolFunctionMemberDecl] {
-
         var result: [ProtocolFunctionMemberDecl] = []
 
         // Organize methods by rule name
@@ -128,7 +127,6 @@ extension SwiftCodeGen {
 // MARK: - Default implementation generation
 
 extension SwiftCodeGen {
-
     func generateDefaultProducerImplementationInfo() -> ProducerProtocolImplementationInfo {
         ProducerProtocolImplementationInfo(
             kind: .default
@@ -145,7 +143,6 @@ extension SwiftCodeGen {
         _ protocolInfo: ProducerProtocolInfo,
         _ implementationInfo: ProducerProtocolImplementationInfo
     ) throws -> ClassDecl {
-
         let prefix: String
         switch implementationInfo.kind {
         case .default:
@@ -188,7 +185,6 @@ extension SwiftCodeGen {
         _ protocolInfo: ProducerProtocolInfo,
         _ implementationInfo: ProducerProtocolImplementationInfo
     ) throws -> [TypealiasDecl] {
-
         var result: [TypealiasDecl] = []
 
         // public typealias Mark = Tokenizer<RawTokenizer>.Mark
@@ -372,7 +368,6 @@ extension SwiftCodeGen {
         for rule: InternalGrammar.Rule,
         bindingEngine: BindingEngine
     ) -> [ProducerMethodInfo] {
-
         let results = (0..<rule.alts.count).map { altIndex in
             producerRuleMethodInfo(
                 for: rule,

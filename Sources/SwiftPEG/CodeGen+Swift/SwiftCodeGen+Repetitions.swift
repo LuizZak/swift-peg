@@ -638,7 +638,6 @@ extension SwiftCodeGen {
             repetitionVariable: String = "_current",
             codeGen: SwiftCodeGen
         ) -> String {
-
             var elements = ruleInfo.bindings.map { element in
                 (label: element.label ?? "_", identifier: element.label ?? "_")
             }
@@ -651,7 +650,6 @@ extension SwiftCodeGen {
             repetitionVariable: String = "_current",
             codeGen: SwiftCodeGen
         ) -> Expression {
-
             var elements = ruleInfo.bindings.map { element in
                 (label: element.label ?? "_", identifier: element.label ?? "_")
             }

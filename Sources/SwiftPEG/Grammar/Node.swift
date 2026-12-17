@@ -44,7 +44,6 @@ open class Node {
     open var location: any (Hashable & Comparable) = 0
 
     public init() {
-
     }
 
     /// Accepts a given visitor on this node, invoking its corresponding visit

@@ -7,7 +7,6 @@ extension GrammarProcessor {
         _ knownRules: [String: SwiftPEGGrammar.Rule],
         entryRuleName: String
     ) throws {
-
         let unreachableRules = try computeUnreachableRules(in: grammar, startRuleName: entryRuleName, rules: knownRules)
 
         for unreachable in unreachableRules.sorted() { // Sort results to ensure stable and predictable diagnostics issuing
@@ -33,7 +32,6 @@ extension GrammarProcessor {
         startRuleName: String,
         rules: [String: SwiftPEGGrammar.Rule]
     ) throws -> Set<String> {
-
         printIfVerbose("Computing reachable rules...")
 
         var graph = StringDirectedGraph()

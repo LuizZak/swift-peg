@@ -18,6 +18,5 @@ struct SwiftPEGSample: ParsableCommand {
     )
 
     func run() throws {
-
     }
 }

@@ -8,7 +8,6 @@ public struct ParserMemoizeLeftRecursiveMacro: PeerMacro {
         providingPeersOf declaration: some DeclSyntaxProtocol,
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-
         do {
             let impl = ParserMemoizeLeftRecursiveMacroImplementation(
                 of: node,
@@ -31,7 +30,6 @@ class ParserMemoizeLeftRecursiveMacroImplementation: ParserMemoizeMacroImplement
         invocation: ExprSyntax,
         typeToCache: TypeSyntax
     ) -> CodeBlockItemListSyntax {
-
         return """
         // Perform left-recursion by priming the parser cache with a failure on the
         // first attempt, with successes being fed back into the cache until the next

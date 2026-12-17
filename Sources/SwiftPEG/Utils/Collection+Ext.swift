@@ -167,7 +167,6 @@ extension Collection where Element: Equatable {
         _ element: T,
         comparator: (T, T) -> Bool = (==)
     ) -> Bool where Element: Collection<T> {
-
         allSatisfy { $0.contains(where: { comparator(element, $0) }) }
     }
 
@@ -181,7 +180,6 @@ extension Collection where Element: Equatable {
         of elements: some Collection<Element>,
         comparator: (Element, Element) -> Bool = (==)
     ) -> [Index?] where Index: Hashable {
-
         var used: Set<Index> = []
 
         var result: [Index?] = []
@@ -243,7 +241,6 @@ extension Collection where Element: Equatable {
     func greatestCommonIndices<T: Equatable>(
         comparator: (T, T) -> Bool = (==)
     ) -> [[Int]]? where Element == [T] {
-
         guard
             let leastArrayIndex = self.indices.min(by: { self[$0].count < self[$1].count }),
             !self[leastArrayIndex].isEmpty

@@ -257,7 +257,6 @@ private func parseAlt(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> InternalGrammar.Alt {
-
     let tokenizer = GrammarRawTokenizer(source: alt)
     let parser = GrammarParser(raw: tokenizer)
 

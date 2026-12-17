@@ -379,7 +379,6 @@ extension SwiftCodeGen {
         _ token: InternalGrammar.TokenDefinition,
         emittedTokenNames: inout Set<String>
     ) throws -> Statement {
-
         func returnExpForToken(_ token: InternalGrammar.TokenDefinition) -> Expression {
             let tokenName = caseName(for: token)
 
@@ -603,7 +602,6 @@ extension SwiftCodeGen {
         settings: TokenTypeGenSettings,
         sortedTokens: [InternalGrammar.TokenDefinition]
     ) -> VariableMemberDecl {
-
         let attributes = generateInlinableAttribute(settings: settings)
         let accessLevel = generateAccessLevel(settings: settings)
 
@@ -650,7 +648,6 @@ extension SwiftCodeGen {
         settings: TokenTypeGenSettings,
         sortedTokens: [InternalGrammar.TokenDefinition]
     ) -> VariableMemberDecl {
-
         let toEmit = sortedTokens.filter(shouldEmitInTokenType(_:))
         let skipChannelTokens = processedGrammar.skipChannelTokens
         let attributes = generateInlinableAttribute(settings: settings)
@@ -709,7 +706,6 @@ extension SwiftCodeGen {
         settings: TokenTypeGenSettings,
         sortedTokens: [InternalGrammar.TokenDefinition]
     ) throws -> [FunctionMemberDecl] {
-
         return try sortedTokens.compactMap {
             try generateTokenParser($0, settings: settings, modifiers: [.static])
         }
@@ -922,7 +918,6 @@ extension SwiftCodeGen {
         _ item: CommonAbstract.TokenItem,
         bailStatement: BailStatementMonitor
     ) throws -> [Statement] {
-
         var result: [Statement] = []
 
         switch item {
@@ -982,7 +977,6 @@ extension SwiftCodeGen {
         _ atom: CommonAbstract.TokenAtom,
         bailStatement: BailStatementMonitor
     ) throws -> GuardStatement {
-
         let clauses = try tok_conditional(for: atom)
         let body = bailStatement.emit()
 
@@ -997,7 +991,6 @@ extension SwiftCodeGen {
         _ atom: CommonAbstract.TokenAtom,
         bailStatement: BailStatementMonitor
     ) throws -> IfExpression {
-
         let clauses = try tok_conditional(for: atom)
         let body = bailStatement.emit()
 
@@ -1115,7 +1108,6 @@ extension SwiftCodeGen {
         _ alts: [CommonAbstract.TokenAtom],
         bailStatement: BailStatementMonitor
     ) throws -> SwitchExpression? {
-
         guard canSimplifyAsSwitch(alts) else {
             return nil
         }

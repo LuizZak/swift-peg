@@ -11,7 +11,6 @@ public struct EnumAsGetterGenerator: MemberMacro, PeerMacro {
         conformingTo protocols: [TypeSyntax],
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-
         let impl = EnumAsGetterMemberImplementation(
             node: node,
             declaration: declaration,
@@ -27,7 +26,6 @@ public struct EnumAsGetterGenerator: MemberMacro, PeerMacro {
         providingPeersOf declaration: some DeclSyntaxProtocol,
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-
         let impl = EnumAsGetterPeerImplementation(
             node: node,
             declaration: declaration,
@@ -40,7 +38,6 @@ public struct EnumAsGetterGenerator: MemberMacro, PeerMacro {
     private static func runImplementation(
         _ impl: EnumAsGetterGeneratorImplementationBase
     ) throws -> [DeclSyntax] {
-
         do {
             return try impl.expand()
         } catch MacroError.diagnostic(let diag) {

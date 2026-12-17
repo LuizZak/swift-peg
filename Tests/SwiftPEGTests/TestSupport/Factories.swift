@@ -7,7 +7,6 @@ func parseGrammar(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> SwiftPEGGrammar.Grammar {
-
     let rawTokenizer = GrammarRawTokenizer(source: grammar)
     let tokenizer = Tokenizer(rawTokenizer: rawTokenizer)
     let parser = GrammarParser(tokenizer: tokenizer)

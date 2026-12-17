@@ -185,7 +185,6 @@ class NodeTypeMacroImplementation {
         evaluatedType: EvaluatedType,
         accessLevel: TokenSyntax?
     ) -> DeclSyntax {
-
         var block: CodeBlockItemListSyntax = []
 
         for property in evaluatedType.properties {
@@ -221,7 +220,6 @@ class NodeTypeMacroImplementation {
         evaluatedType: EvaluatedType,
         accessLevel: TokenSyntax?
     ) -> DeclSyntax? {
-
         let properties = evaluatedType.properties
         let required = evaluatedType.required
 
@@ -283,7 +281,6 @@ class NodeTypeMacroImplementation {
         evaluatedType: EvaluatedType,
         accessLevel: TokenSyntax?
     ) -> DeclSyntax {
-
         let methodName: TokenSyntax = "deepCopy"
 
         let args = evaluatedType.synthesizeDeepCopyArguments()
@@ -320,7 +317,6 @@ class NodeTypeMacroImplementation {
         named name: String,
         from member: VariableDeclSyntax
     ) -> (AttributeSyntax, TypeSyntax?)? {
-
         for attribute in member.attributes {
             if let result = _nodeAttribute(
                 named: name,
@@ -516,7 +512,6 @@ class NodeTypeMacroImplementation {
             accessLevel: TokenSyntax? = nil,
             in context: MacroExpansionContext
         ) -> [Self] {
-
             let members = declaration.memberBlock.members
             guard !members.isEmpty else {
                 return []
@@ -536,7 +531,6 @@ class NodeTypeMacroImplementation {
             accessLevel: TokenSyntax? = nil,
             in context: MacroExpansionContext
         ) -> [Self] {
-
             guard let property = member.decl.as(VariableDeclSyntax.self) else {
                 return []
             }
@@ -624,7 +618,6 @@ class NodeTypeMacroImplementation {
             accessLevel: TokenSyntax? = nil,
             in context: MacroExpansionContext
         ) -> [Self] {
-
             let members = declaration.memberBlock.members
             guard !members.isEmpty else {
                 return []
@@ -644,7 +637,6 @@ class NodeTypeMacroImplementation {
             accessLevel: TokenSyntax? = nil,
             in context: MacroExpansionContext
         ) -> [Self] {
-
             guard let property = member.decl.as(VariableDeclSyntax.self) else {
                 return []
             }
@@ -768,7 +760,6 @@ class NodeTypeMacroImplementation {
                 member: DeclReferenceExprSyntax,
                 _ expr: ExprSyntax
             ) -> ExprSyntax {
-
                 switch self {
                 case .simple:
                     return "\(symbol).\(member) = \(expr)"

@@ -13,14 +13,12 @@ public protocol DiffTestCaseFailureReporter {
 }
 
 public extension DiffTestCaseFailureReporter {
-
     func diffTest(
         expected input: String,
         highlightLineInEditor: Bool = true,
         diffOnly: Bool = false,
         sourceLocation: SourceLocation = #_sourceLocation
     ) -> DiffingTest {
-
         let location = DiffLocation(sourceLocation: sourceLocation)
         let diffable = DiffableString(string: input, location: location)
 
@@ -68,7 +66,6 @@ public class DiffingTest {
         highlightLineInEditor: Bool,
         diffOnly: Bool
     ) {
-
         self.expectedDiff = expected
         self.testCase = testCase
         self.highlightLineInEditor = highlightLineInEditor
@@ -80,7 +77,6 @@ public class DiffingTest {
         file: String = #filePath,
         line: Int = #line
     ) {
-
         if expectedDiff.string == actual {
             return
         }
@@ -255,7 +251,6 @@ public class DiffingTest {
         contextLinesBefore: Int = 3,
         contextLinesAfter: Int = 3
     ) -> (result: String, linesBefore: Int, linesAfter: Int) {
-
         let lines = string.split(separator: "\n", omittingEmptySubsequences: false)
         let minLine = max(0, line - contextLinesBefore)
         let maxLine = min(lines.count, line + contextLinesAfter)
@@ -293,7 +288,6 @@ extension XCTestCase: DiffTestCaseFailureReporter {
         atLine lineNumber: UInt,
         expected: Bool
     ) {
-
         #if os(macOS)
 
         let location = XCTSourceCodeLocation(
@@ -349,7 +343,6 @@ struct SwiftTestingDiffTestCaseFailureReporter: DiffTestCaseFailureReporter {
 }
 
 struct StandardOutputDiffTestCaseFailureReporter: DiffTestCaseFailureReporter {
-
     func _recordFailure(
         withDescription description: String,
         inFile filePath: String,
@@ -367,7 +360,6 @@ func diffTest(
     diffOnly: Bool = false,
     sourceLocation: SourceLocation = #_sourceLocation
 ) -> DiffingTest {
-
     let location = DiffLocation(sourceLocation: sourceLocation)
     let diffable = DiffableString(string: input, location: location)
 

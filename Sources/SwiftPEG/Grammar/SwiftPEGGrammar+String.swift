@@ -47,7 +47,6 @@ extension SwiftPEGGrammar {
             _ token: SwiftPEGGrammar.Token,
             _ location: any (Hashable & Comparable & Sendable)
         ) throws -> Self {
-
             guard token.kind == .string else {
                 throw Error.unrecognizedStringToken
             }
@@ -163,7 +162,6 @@ extension SwiftPEGGrammar {
         public static func fromStringToken<Raw>(
             _ token: Tokenizer<Raw>.Token
         ) throws -> Self where Raw.RawToken == SwiftPEGGrammar.Token {
-
             try .fromStringToken(token.rawToken, token.location)
         }
 

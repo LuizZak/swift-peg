@@ -2533,7 +2533,6 @@ private func makeSut(
     tokenChannels: [InternalGrammar.TokenChannel] = [],
     tokenOcclusionGraph: TokenOcclusionGraph = .init(nodes: [], edges: [])
 ) -> SwiftCodeGen {
-
     SwiftCodeGen(
         grammar: grammar,
         tokenDefinitions: tokens,
@@ -2547,7 +2546,6 @@ private func parseTokenDefinitions(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> [InternalGrammar.TokenDefinition] {
-
     let tokenizer = GrammarRawTokenizer(source: grammar)
     let parser = GrammarParser(raw: tokenizer)
 

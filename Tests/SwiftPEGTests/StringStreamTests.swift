@@ -370,7 +370,6 @@ private func makeIndex<StringType>(
     _ sut: StringStream<StringType>,
     _ index: Int
 ) -> StringType.Index {
-
     sut.source.index(sut.source.startIndex, offsetBy: index)
 }
 
@@ -379,7 +378,6 @@ private func makeRange<StringType>(
     start: Int,
     end: Int
 ) -> Range<StringType.Index> {
-
     let startIndex = makeIndex(sut, start)
     let endIndex = makeIndex(sut, end)
 

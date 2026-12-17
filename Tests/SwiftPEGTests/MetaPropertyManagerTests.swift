@@ -211,7 +211,6 @@ private func makeKnown(
     acceptedValues: [MetaPropertyManager.KnownProperty.AcceptedValue] = MetaPropertyManager.KnownProperty.AcceptedValue.any,
     repeatMode: MetaPropertyManager.KnownProperty.RepeatMode = .always
 ) -> MetaPropertyManager.KnownProperty {
-
     .init(
         name: name,
         propertyDescription: description,
@@ -226,7 +225,6 @@ private func makeKnown(
     acceptedValue: MetaPropertyManager.KnownProperty.AcceptedValues,
     repeatMode: MetaPropertyManager.KnownProperty.RepeatMode = .always
 ) -> MetaPropertyManager.KnownProperty {
-
     .init(
         name: name,
         propertyDescription: description,
@@ -240,7 +238,6 @@ private func parseMetaProperties(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> [SwiftPEGGrammar.Meta] {
-
     let tokenizer = GrammarRawTokenizer(source: grammar)
     let parser = GrammarParser(raw: tokenizer)
 
@@ -255,7 +252,6 @@ private func assertNoDiagnostics(
     _ sut: MetaPropertyManager,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     assertEmpty(
         sut.diagnostics,
         message: "Unexpected diagnostics",
@@ -269,7 +265,6 @@ private func assertDiagnosticCount(
     matching predicate: (MetaPropertyManager.Diagnostic) -> Bool,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     let diagnostics = sut.diagnostics.filter(predicate)
     let count = diagnostics.count
 
@@ -286,7 +281,6 @@ private func assertDidNotDiagnoseMeta(
     meta: SwiftPEGGrammar.Meta,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     let diagnostics = sut.diagnostics.filter({ diag in
         switch diag {
         case .repeatedDefinitions(let metaProp1, _, let metaProp2):
@@ -311,7 +305,6 @@ private func assertDiagnosedMeta(
     count: Int? = nil,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     let diagnostics = sut.diagnostics.filter({ diag in
         switch diag {
         case .repeatedDefinitions(let metaProp1, _, let metaProp2):

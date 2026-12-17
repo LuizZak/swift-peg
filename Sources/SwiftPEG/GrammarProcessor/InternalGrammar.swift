@@ -1073,7 +1073,6 @@ public enum InternalGrammar {
         public static func from(
             _ node: SwiftPEGGrammar.AtomParameter
         ) -> Self {
-
             .init(
                 label: String(node.label.string),
                 action: .from(node.action)

@@ -62,7 +62,6 @@ extension FixtureTestRunner {
         file: URL,
         testBlock: (FixtureTestContext) throws -> Void
     ) -> [FixtureTestFailure] {
-
         let context = makeTestContext(for: test)
 
         logger.logMessage(runStartMessage, terminator: "")

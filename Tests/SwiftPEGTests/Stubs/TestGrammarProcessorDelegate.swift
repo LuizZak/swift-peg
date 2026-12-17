@@ -9,7 +9,6 @@ class TestGrammarProcessorDelegate: GrammarProcessor.Delegate {
         loadTokensFileNamed name: String,
         ofGrammar grammar: SwiftPEGGrammar.Grammar
     ) throws -> String {
-
         grammarProcessor_loadTokensFileNamed_calls.append((name, grammar))
         grammarProcessor_loadTokensFileNamed_callCount += 1
 
@@ -28,7 +27,6 @@ class TestGrammarProcessorDelegate: GrammarProcessor.Delegate {
         importFileNamed name: String,
         ofGrammar grammar: SwiftPEGGrammar.Grammar
     ) throws -> String {
-
         grammarProcessor_importFileNamed_calls.append((name, grammar))
         grammarProcessor_importFileNamed_callCount += 1
 

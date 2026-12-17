@@ -14,7 +14,6 @@ class MetaPropertyManager {
         acceptedValues: KnownProperty.AcceptedValues,
         repeatMode: KnownProperty.RepeatMode = .always
     ) -> KnownProperty {
-
         let prop = KnownProperty(
             name: name,
             propertyDescription: description,

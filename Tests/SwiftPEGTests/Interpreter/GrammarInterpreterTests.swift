@@ -278,7 +278,6 @@ private func makeSut(
     _ delegate: TestInterpreterDelegate,
     source: String
 ) -> GrammarInterpreter {
-
     return GrammarInterpreter(
         grammar: grammar,
         source: source,
@@ -296,7 +295,6 @@ private func parseInternalGrammar(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> InternalGrammar.Grammar {
-
     let tokenizer = GrammarRawTokenizer(source: grammar)
     let parser = GrammarParser(raw: tokenizer)
 

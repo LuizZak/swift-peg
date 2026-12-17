@@ -518,7 +518,6 @@ private func processGrammar(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> ProcessedGrammar {
-
     let delegate = stubDelegate(tokensFile: tokens)
     let rawGrammar = try parseGrammar(grammar)
 

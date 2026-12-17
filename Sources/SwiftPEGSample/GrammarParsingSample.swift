@@ -53,7 +53,6 @@ class GrammarParsingSample: ParsableCommand {
     }
 
     required init() {
-
     }
 
     func run() throws {
@@ -215,13 +214,11 @@ class GrammarParsingSample: ParsableCommand {
 }
 
 extension GrammarParsingSample: GrammarProcessor.Delegate {
-
     func grammarProcessor(
         _ processor: GrammarProcessor,
         loadTokensFileNamed name: String,
         ofGrammar grammar: SwiftPEGGrammar.Grammar
     ) throws -> String {
-
         let url = resolveRelativeFileName(name)
 
         return try String(contentsOf: url, encoding: .utf8)
@@ -232,7 +229,6 @@ extension GrammarParsingSample: GrammarProcessor.Delegate {
         importFileNamed name: String,
         ofGrammar grammar: SwiftPEGGrammar.Grammar
     ) throws -> String {
-
         let url = resolveRelativeFileName(name)
 
         return try String(contentsOf: url, encoding: .utf8)

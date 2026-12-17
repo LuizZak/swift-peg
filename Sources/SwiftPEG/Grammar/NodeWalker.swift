@@ -13,7 +13,6 @@ public final class NodeWalker<Visitor: NodeVisitorType> {
         _ node: Node,
         accumulating accumulator: (Visitor.VisitResult, Visitor.VisitResult) -> Visitor.VisitResult
     ) throws(Visitor.VisitError) -> Visitor.VisitResult {
-
         visitor.willVisit(node)
         var result = try node.accept(visitor)
 

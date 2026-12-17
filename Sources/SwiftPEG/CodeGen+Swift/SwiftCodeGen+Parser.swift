@@ -2,12 +2,10 @@ import SwiftAST
 
 // MARK: Generation
 extension SwiftCodeGen {
-
     /// Generates Swift parser code structures.
     public func generateParserStructures(
         settings: ParserGenSettings = .default
     ) throws -> [TopLevelDecl] {
-
         var result: [TopLevelDecl] = []
         buffer.resetState()
 
@@ -314,7 +312,6 @@ extension SwiftCodeGen {
         for production: RemainingProduction,
         settings: ParserGenSettings
     ) throws -> FunctionMemberDecl {
-
         // Production
 
         let ruleName = info.name
@@ -688,7 +685,6 @@ extension SwiftCodeGen {
         in production: RemainingProduction,
         settings: ParserGenSettings
     ) throws -> (ConditionalClauses, [[String]]) {
-
         var resultClauses: [ConditionalClauseElement] = []
         var resultBindings: [[String]] = []
         let nonStandardIndex = Self.nonStandardRepetitionIndex(in: namedItems)
@@ -739,7 +735,6 @@ extension SwiftCodeGen {
         in production: RemainingProduction,
         settings: ParserGenSettings
     ) throws -> (ConditionalClauseElement, [String]) {
-
         switch namedItem {
         case .item(_, let item, let type):
             var bindings = bindingEngine.bindings(for: namedItem)
@@ -776,7 +771,6 @@ extension SwiftCodeGen {
         in production: RemainingProduction,
         settings: ParserGenSettings
     ) throws -> (ConditionalClauseElement, [String]) {
-
         // Emit bindings
         let isOptionalItem = item.isOptional || item.isOptionalItems
         let (clause, bindingNames) = try generatePatternBinds(
@@ -960,7 +954,6 @@ extension SwiftCodeGen {
         in production: RemainingProduction,
         settings: ParserGenSettings
     ) throws -> (ConditionalClauseElement, [String]) {
-
         let clause = ConditionalClauseElement(
             isCaseClause: false,
             pattern: nil,
@@ -1125,7 +1118,6 @@ extension SwiftCodeGen {
     func defaultReturnAction(
         for elements: [AuxiliaryRuleInformation.ReturnElement]
     ) -> InternalGrammar.Action {
-
         return defaultReturnAction(for: elements.map { element in
             (label: element.label ?? "_", identifier: element.label ?? "_")
         })
@@ -1136,7 +1128,6 @@ extension SwiftCodeGen {
     func defaultReturnAction(
         for labeledExpressions: [(label: String, identifier: String)]
     ) -> InternalGrammar.Action {
-
         return .init(
             attributes: [],
             string: " \(defaultReturnExpression(for: labeledExpressions)) "
@@ -1148,7 +1139,6 @@ extension SwiftCodeGen {
     func defaultReturnExpression(
         for labeledExpressions: [(label: String?, identifier: String)]
     ) -> Expression {
-
         // Avoid emitting single-tuple constructions
         if labeledExpressions.count == 1 {
             return .identifier(escapeIdentifier(labeledExpressions[0].identifier))

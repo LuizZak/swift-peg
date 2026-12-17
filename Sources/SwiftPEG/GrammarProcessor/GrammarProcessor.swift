@@ -103,7 +103,6 @@ public class GrammarProcessor {
         _ grammar: SwiftPEGGrammar.Grammar,
         entryRuleName: String = "start"
     ) throws -> ProcessedGrammar {
-
         metaPropertyManager.clearAdded()
         metaPropertyManager.add(from: grammar)
         metaPropertyManager.validateAll()
@@ -282,7 +281,6 @@ public class GrammarProcessor {
         tokens: Set<String>,
         fragments: Set<String>
     ) throws {
-
         // Populate references
         var knownNames: [(ReferenceResolutionVisitor.KnownReference, SwiftPEGGrammar.IdentAtom.Identity)]
         knownNames = tokens.map {

@@ -38,7 +38,6 @@ private func runTest(
     file: StaticString = #file,
     line: UInt = #line
 ) throws {
-
     let testSource = makeTestSource(rules: rules)
     let rawTokenizer = makeRawTokenizer(testSource)
     let parser = makeSut(rawTokenizer)

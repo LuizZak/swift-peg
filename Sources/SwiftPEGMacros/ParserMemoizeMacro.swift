@@ -8,7 +8,6 @@ public struct ParserMemoizeMacro: PeerMacro {
         providingPeersOf declaration: some DeclSyntaxProtocol,
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-
         do {
             let impl = ParserMemoizeMacroImplementation(
                 of: node,

@@ -1103,7 +1103,6 @@ extension SwiftPEGGrammar {
     /// ```
     @GeneratedNodeType<Node>
     public class TokenFileDeclaration: GrammarNode {
-
     }
 
     /// Represents a token definition collected from a tokens file.

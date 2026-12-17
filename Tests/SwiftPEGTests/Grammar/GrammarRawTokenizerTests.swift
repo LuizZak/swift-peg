@@ -120,7 +120,6 @@ private func assertTokens(
     _ tokens: [SwiftPEGGrammar.Token],
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     for (i, expected) in tokens.enumerated() {
         guard let next = try sut.next() else {
             fail(
@@ -148,7 +147,6 @@ private func assertTokensAndLocations(
     _ values: [(SwiftPEGGrammar.Token, FileSourceLocation)],
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
-
     for (i, expected) in values.enumerated() {
         guard let next = try sut.next() else {
             fail(

@@ -668,7 +668,6 @@ private func parseInternalGrammar(
     file: StaticString = #file,
     line: UInt = #line
 ) throws -> InternalGrammar.Grammar {
-
     let grammar = try parseGrammar(grammar, file: file, line: line)
 
     let processor = GrammarProcessor(delegate: nil)

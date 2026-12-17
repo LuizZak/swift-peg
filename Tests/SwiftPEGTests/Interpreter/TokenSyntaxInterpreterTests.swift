@@ -418,7 +418,6 @@ private typealias Sut = TokenSyntaxInterpreter
 private func makeSut(
     _ tokens: [InternalGrammar.TokenDefinition]
 ) -> Sut {
-
     Sut(tokenDefinitions: tokens)
 }
 

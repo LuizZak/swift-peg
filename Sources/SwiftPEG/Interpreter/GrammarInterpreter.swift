@@ -277,7 +277,6 @@ public class GrammarInterpreter {
         repetition: InternalGrammar.NamedItem,
         remaining: [InternalGrammar.NamedItem]
     ) throws -> AltContext? {
-
         var ctx = ctx
         let alias = alias(repetition)
 

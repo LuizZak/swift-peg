@@ -50,7 +50,6 @@ public class TokenSyntaxInterpreter {
     public func parseToken<StringType: StringProtocol>(
         from stream: inout StringStream<StringType>
     ) throws -> (tokenName: String, substring: StringType.SubSequence)? where StringType.SubSequence == Substring {
-
         let initialState = stream.save()
 
         var longest: (
@@ -116,7 +115,6 @@ public class TokenSyntaxInterpreter {
         _ token: InternalGrammar.TokenDefinition,
         from stream: inout StringStream<StringType>
     ) throws -> Bool where StringType.SubSequence == Substring {
-
         if let regex = self.regexConversion(for: token) {
             return stream.advanceIfNext(matches: regex)
         }
@@ -135,7 +133,6 @@ public class TokenSyntaxInterpreter {
         _ syntax: CommonAbstract.TokenSyntax,
         from stream: inout StringStream<StringType>
     ) throws -> Bool where StringType.SubSequence == Substring {
-
         let parser = InternalParser(interpreter: self, stream: stream)
 
         if try parser.parse(syntax) {

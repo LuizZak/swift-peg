@@ -614,7 +614,6 @@ extension StringDiffTestingTests {
         diffOnly: Bool = false,
         sourceLocation: SourceLocation = #_sourceLocation
     ) -> DiffingTest {
-
         let location = DiffLocation(sourceLocation: sourceLocation)
         let diffable = DiffableString(string: input, location: location)
 
@@ -637,7 +636,6 @@ class TestDiffReporter: DiffTestCaseFailureReporter {
         atLine lineNumber: Int,
         expected: Bool
     ) {
-
         messages.append("\(filePath):\(lineNumber): " + description)
     }
 }

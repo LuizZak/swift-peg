@@ -245,7 +245,6 @@ public class CodeStringBuffer {
         _ items: some Sequence<some StringProtocol>,
         separator: some StringProtocol
     ) {
-
         var iterator = items.makeIterator()
 
         // Emit first item as-is
@@ -272,7 +271,6 @@ public class CodeStringBuffer {
         separator: some StringProtocol,
         _ producer: (S.Element) throws -> Void
     ) rethrows {
-
         var iterator = items.makeIterator()
 
         // Emit first item as-is

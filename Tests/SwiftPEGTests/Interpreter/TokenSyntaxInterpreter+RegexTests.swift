@@ -407,7 +407,6 @@ private func assertWholeMatches(
     input: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     let result = input.wholeMatch(of: regex)
 
     assertNotNil(
@@ -421,7 +420,6 @@ private func assertPrefixMatches(
     input: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     let result = input.prefixMatch(of: regex)
 
     assertNotNil(
@@ -435,7 +433,6 @@ private func assertNoMatch(
     input: String,
     sourceLocation: SourceLocation = #_sourceLocation
 ) {
-
     let result = input.firstMatch(of: regex)
 
     assertNil(

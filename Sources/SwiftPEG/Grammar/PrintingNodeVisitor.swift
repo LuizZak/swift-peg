@@ -4,7 +4,6 @@ public final class PrintingNodeVisitor: NodeVisitorType {
     var nodeStack: [Node] = []
 
     public init() {
-
     }
 
     public func willVisit(_ node: Node) {

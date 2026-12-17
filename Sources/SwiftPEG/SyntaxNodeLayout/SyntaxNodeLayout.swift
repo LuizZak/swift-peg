@@ -427,7 +427,6 @@ public indirect enum SyntaxNodeLayout: Equatable, Sendable {
             identifier: String,
             currentIdentifiers: Set<String>
         ) -> String {
-
             var counter = 1
             var current: String {
                 "\(identifier)\(counter)"

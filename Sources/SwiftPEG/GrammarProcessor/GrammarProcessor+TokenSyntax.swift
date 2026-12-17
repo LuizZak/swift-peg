@@ -11,7 +11,6 @@ extension GrammarProcessor {
     func validateTokenSyntaxes(
         _ declarations: [SwiftPEGGrammar.TokenFileDeclaration]
     ) throws -> ([InternalGrammar.TokenDefinition], [InternalGrammar.TokenChannel], TokenOcclusionGraph) {
-
         let channelLookup = TokenChannelLookup(decls: declarations)
         let tokens = declarations.compactMap { decl in
             decl as? SwiftPEGGrammar.TokenDefinition
@@ -211,10 +210,8 @@ extension GrammarProcessor {
     fileprivate func diagnoseAltOrder(_ tokens: [SwiftPEGGrammar.TokenDefinition]) {
 #if false
         func inspect(token: SwiftPEGGrammar.TokenDefinition, _ alts: [CommonAbstract.TokenAlt]) {
-
         }
         func inspect(token: SwiftPEGGrammar.TokenDefinition, _ atoms: [CommonAbstract.TokenAtom]) {
-
         }
 
         for token in tokens {
@@ -240,7 +237,6 @@ extension GrammarProcessor {
         byName: [String: SwiftPEGGrammar.TokenDefinition],
         fragmentReferenceCount: inout [String: Int]
     ) throws -> [SwiftPEGGrammar.TokenDefinition] {
-
         var graph = StringDirectedGraph()
 
         for token in tokens {
@@ -308,7 +304,6 @@ extension GrammarProcessor {
         _ tokenDefinitions: [SwiftPEGGrammar.TokenDefinition],
         fragmentReferenceCount: [String: Int]
     ) throws -> [TokenDefinition] {
-
         var tokens = tokenDefinitions.map(TokenDefinition.from)
 
         let fragmentLookup: (String) -> TokenDefinition? = { name in

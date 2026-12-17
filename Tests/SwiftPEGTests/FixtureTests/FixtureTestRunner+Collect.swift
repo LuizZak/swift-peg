@@ -50,7 +50,6 @@ extension FixtureTestRunner {
         grammarToTest: SwiftPEGGrammar.Grammar,
         diagnosticTarget: any LineDiagnosticTarget
     ) -> FixtureTest? {
-
         guard let expectedParserProp = file.test_metaProperty(named: Self.expectedParserProp) else {
             return nil
         }
@@ -92,7 +91,6 @@ extension FixtureTestRunner {
         grammarToTest: SwiftPEGGrammar.Grammar,
         diagnosticTarget: any LineDiagnosticTarget
     ) -> FixtureTest? {
-
         guard let expectedTokenTypeProp = file.test_metaProperty(named: Self.expectedTokenTypeProp) else {
             return nil
         }

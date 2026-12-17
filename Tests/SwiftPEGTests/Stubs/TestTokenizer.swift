@@ -1,7 +1,6 @@
 @testable import SwiftPEG
 
 class TestTokenizer<Raw: RawTokenizerType>: Tokenizer<Raw> {
-
     var next_callCount: Int = 0
     var next_calls: [Token?] = []
     override func next() throws(TokenizerError) -> Token? {
