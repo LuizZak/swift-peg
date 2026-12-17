@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftPEGMacros
 
-class EnumIsCaseGeneratorTests: XCTestCase {
+struct EnumIsCaseGeneratorTests {
     let testMacros: [String: Macro.Type] = [
         "GenerateIsCase": EnumIsCaseGenerator.self,
     ]
 
-    func testMacro_emptyEnum() {
+    @Test
+    func macro_emptyEnum() {
         assertMacroExpansion("""
             @GenerateIsCase
             enum AnEnum {
@@ -22,7 +23,8 @@ class EnumIsCaseGeneratorTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_member() {
+    @Test
+    func macro_member() {
         assertMacroExpansion("""
             @GenerateIsCase
             enum AnEnum {
@@ -79,7 +81,8 @@ class EnumIsCaseGeneratorTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_peer() {
+    @Test
+    func macro_peer() {
         assertMacroExpansion("""
             enum AnEnum {
                 case foo(Int)
@@ -119,7 +122,8 @@ class EnumIsCaseGeneratorTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_respectsAccessLevelParameter() {
+    @Test
+    func macro_respectsAccessLevelParameter() {
         assertMacroExpansion("""
             @GenerateIsCase(accessLevel: "private")
             enum AnEnum {

@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftPEGMacros
 
-class ParserMemoizeLeftRecursiveMacroTests: XCTestCase {
+struct ParserMemoizeLeftRecursiveMacroTests {
     let testMacros: [String: Macro.Type] = [
         "memoizedLeftRecursive": ParserMemoizeLeftRecursiveMacro.self,
     ]
 
-    func testMemoizeLeftRecursiveMacro() {
+    @Test
+    func memoizeLeftRecursiveMacro() {
         assertMacroExpansion("""
             @memoizedLeftRecursive("method")
             func __method__() -> Any {

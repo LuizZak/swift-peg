@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftPEGMacros
 
-class ParserMemoizeMacroTests: XCTestCase {
+struct ParserMemoizeMacroTests {
     let testMacros: [String: Macro.Type] = [
         "memoized": ParserMemoizeMacro.self,
     ]
 
-    func testMemoizeMacro_copiesAccessLevel() {
+    @Test
+    func memoizeMacro_copiesAccessLevel() {
         assertMacroExpansion("""
             @memoized("method")
             public func __method__() -> Any {
@@ -41,7 +42,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_copiesGenericParametersAndWhere() {
+    @Test
+    func memoizeMacro_copiesGenericParametersAndWhere() {
         assertMacroExpansion("""
             @memoized("method")
             public func __method__<T>() -> T? where T: U {
@@ -73,7 +75,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_customCacheTarget() {
+    @Test
+    func memoizeMacro_customCacheTarget() {
         assertMacroExpansion("""
             @memoized("method", "other.cache[0]")
             func __method__() -> Any {
@@ -105,7 +108,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_asyncMethod() {
+    @Test
+    func memoizeMacro_asyncMethod() {
         assertMacroExpansion("""
             @memoized("method")
             func m() async -> Any {
@@ -137,7 +141,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_asyncThrowingMethod_tryPrecedesAwait() {
+    @Test
+    func memoizeMacro_asyncThrowingMethod_tryPrecedesAwait() {
         assertMacroExpansion("""
             @memoized("method")
             func m() async throws -> Any {
@@ -169,7 +174,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_nonThrowing() {
+    @Test
+    func memoizeMacro_nonThrowing() {
         assertMacroExpansion("""
             @memoized("method")
             func __method__() -> Any {
@@ -201,7 +207,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_noArguments() {
+    @Test
+    func memoizeMacro_noArguments() {
         assertMacroExpansion("""
             @memoized("method")
             func __method__() throws -> Any {
@@ -233,7 +240,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_withArguments() {
+    @Test
+    func memoizeMacro_withArguments() {
         assertMacroExpansion("""
             @memoized("method")
             func __method__(a: Int, _ b: Float, c _c: Bool) throws -> Any {
@@ -265,7 +273,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_optionalReturn() {
+    @Test
+    func memoizeMacro_optionalReturn() {
         assertMacroExpansion("""
             @memoized("method")
             func __method__() throws -> Int? {
@@ -297,7 +306,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_copiesDocumentation() {
+    @Test
+    func memoizeMacro_copiesDocumentation() {
         assertMacroExpansion("""
             /// A doc comment
             @memoized("method")
@@ -332,7 +342,8 @@ class ParserMemoizeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMemoizeMacro_copiesAttributes() {
+    @Test
+    func memoizeMacro_copiesAttributes() {
         assertMacroExpansion("""
             @memoized("method")
             @inlinable
@@ -373,7 +384,8 @@ class ParserMemoizeMacroTests: XCTestCase {
     // MARK: Diagnostics test
 
     /// Declaration must be a function.
-    func testMemoizeMacro_diagnostic_notAttachedToFunction() {
+    @Test
+    func memoizeMacro_diagnostic_notAttachedToFunction() {
         assertDiagnostics("""
             @memoized("method")
             var a: Int = 0
@@ -390,7 +402,8 @@ class ParserMemoizeMacroTests: XCTestCase {
     }
 
     /// Declaration must have a non-Void return type.
-    func testMemoizeMacro_diagnostic_voidReturnType() {
+    @Test
+    func memoizeMacro_diagnostic_voidReturnType() {
         assertDiagnostics("""
             @memoized("method1")
             func m1() {
@@ -431,7 +444,8 @@ class ParserMemoizeMacroTests: XCTestCase {
     }
 
     /// Target memoized method name cannot be empty.
-    func testMemoizeMacro_diagnostic_emptyMemoizedTarget() {
+    @Test
+    func memoizeMacro_diagnostic_emptyMemoizedTarget() {
         assertDiagnostics("""
             @memoized("")
             func m() -> Int {
@@ -454,7 +468,8 @@ class ParserMemoizeMacroTests: XCTestCase {
 
     /// Target memoized method name cannot be the same name as the method the
     /// macro is attached to.
-    func testMemoizeMacro_diagnostic_memoizedNamedHasSameName() {
+    @Test
+    func memoizeMacro_diagnostic_memoizedNamedHasSameName() {
         assertDiagnostics("""
             @memoized("m")
             func m() -> Int {
@@ -476,7 +491,8 @@ class ParserMemoizeMacroTests: XCTestCase {
     }
 
     /// Memoization cache target cannot be empty string.
-    func testMemoizeMacro_diagnostic_emptyCacheTarget() {
+    @Test
+    func memoizeMacro_diagnostic_emptyCacheTarget() {
         assertDiagnostics("""
             @memoized("method1", "")
             func m1() -> Any {
@@ -508,7 +524,8 @@ class ParserMemoizeMacroTests: XCTestCase {
     }
 
     /// Macro requires arguments.
-    func testMemoizeMacro_diagnostic_noArguments() {
+    @Test
+    func memoizeMacro_diagnostic_noArguments() {
         assertDiagnostics("""
             @memoized
             func m1() -> Any {
@@ -538,7 +555,8 @@ class ParserMemoizeMacroTests: XCTestCase {
     }
 
     /// Report extraneous arguments as errors.
-    func testMemoizeMacro_diagnostic_extraArguments() {
+    @Test
+    func memoizeMacro_diagnostic_extraArguments() {
         assertDiagnostics("""
             @memoized("method1", "self.cache", "")
             func m1() -> Any {

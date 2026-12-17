@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftPEGMacros
 
-class EnumAsGetterGeneratorTests: XCTestCase {
+struct EnumAsGetterGeneratorTests {
     let testMacros: [String: Macro.Type] = [
         "GenerateAsGetter": EnumAsGetterGenerator.self,
     ]
 
-    func testMacro_enum() {
+    @Test
+    func macro_enum() {
         assertMacroExpansion("""
             @GenerateAsGetter
             enum AnEnum {
@@ -46,7 +47,8 @@ class EnumAsGetterGeneratorTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_enumCase() {
+    @Test
+    func macro_enumCase() {
         assertMacroExpansion("""
             enum AnEnum {
                 case a(Int)
@@ -72,7 +74,8 @@ class EnumAsGetterGeneratorTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_respectsAccessLevelParameter() {
+    @Test
+    func macro_respectsAccessLevelParameter() {
         assertMacroExpansion("""
             enum AnEnum {
                 case a(Int)
@@ -98,7 +101,8 @@ class EnumAsGetterGeneratorTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testMacro_diagnostics_enumCase_noAssociatedValue() {
+    @Test
+    func macro_diagnostics_enumCase_noAssociatedValue() {
         assertDiagnostics("""
             enum AnEnum {
                 @GenerateAsGetter
@@ -119,7 +123,8 @@ class EnumAsGetterGeneratorTests: XCTestCase {
             ])
     }
 
-    func testMacro_diagnostics_enum_noGeneratedMembers() {
+    @Test
+    func macro_diagnostics_enum_noGeneratedMembers() {
         assertDiagnostics("""
             @GenerateAsGetter
             enum AnEnum {

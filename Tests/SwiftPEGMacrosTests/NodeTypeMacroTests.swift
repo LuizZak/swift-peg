@@ -1,15 +1,16 @@
-import XCTest
+import Testing
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 
 @testable import SwiftPEGMacros
 
-class NodeTypeMacroTests: XCTestCase {
+struct NodeTypeMacroTests {
     let testMacros: [String: Macro.Type] = [
         "NodeType": NodeTypeMacro.self,
     ]
 
-    func testNodeTypeMacro_noNodeMembers() {
+    @Test
+    func nodeTypeMacro_noNodeMembers() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -34,7 +35,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_simpleType() {
+    @Test
+    func nodeTypeMacro_simpleType() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -105,7 +107,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_arrayType() {
+    @Test
+    func nodeTypeMacro_arrayType() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -161,7 +164,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_optionalType() {
+    @Test
+    func nodeTypeMacro_optionalType() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -209,7 +213,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_mixed_simpleType_arrayType() {
+    @Test
+    func nodeTypeMacro_mixed_simpleType_arrayType() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -284,7 +289,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_copiesComments() {
+    @Test
+    func nodeTypeMacro_copiesComments() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -361,7 +367,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_copiesInitializer() {
+    @Test
+    func nodeTypeMacro_copiesInitializer() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -412,7 +419,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_inheritsAccessLevelFromClass() {
+    @Test
+    func nodeTypeMacro_inheritsAccessLevelFromClass() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             open class Node: BaseNode {
@@ -489,7 +497,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_nodeRequiredAttribute_noNodeProperties() {
+    @Test
+    func nodeTypeMacro_nodeRequiredAttribute_noNodeProperties() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -523,7 +532,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_nodeRequiredAttribute_withNodeProperties() {
+    @Test
+    func nodeTypeMacro_nodeRequiredAttribute_withNodeProperties() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -578,7 +588,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_nodeRequiredAttribute_withNodeProperties_respectsDeclarationOrderOnInitializer() {
+    @Test
+    func nodeTypeMacro_nodeRequiredAttribute_withNodeProperties_respectsDeclarationOrderOnInitializer() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
@@ -654,7 +665,8 @@ class NodeTypeMacroTests: XCTestCase {
             macros: testMacros)
     }
 
-    func testNodeTypeMacro_nodeRequiredAttribute_usesInitialValueInInitializerArgument() {
+    @Test
+    func nodeTypeMacro_nodeRequiredAttribute_usesInitialValueInInitializerArgument() {
         assertMacroExpansion("""
             @NodeType<BaseNode>
             class Node: BaseNode {
