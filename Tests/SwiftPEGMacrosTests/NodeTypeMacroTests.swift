@@ -244,8 +244,8 @@ struct NodeTypeMacroTests {
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
-                init(maybeArrayNode: SubNode?) {
-                    self._maybeArrayNode = maybeNode
+                init(maybeArrayNode: [SubNode]?) {
+                    self._maybeArrayNode = maybeArrayNode
 
                     super.init()
 
@@ -256,7 +256,7 @@ struct NodeTypeMacroTests {
 
                 /// Synthesized with `NodeTypeMacro`.
                 override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
-                    try maybeArrayNode?.forEachNode(closure)
+                    try maybeArrayNode.forEachNode(closure)
                 }
 
                 /// Synthesized with `NodeTypeMacro`.
