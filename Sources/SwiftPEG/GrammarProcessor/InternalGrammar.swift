@@ -98,10 +98,11 @@ public enum InternalGrammar {
 
     /// ```
     /// rule:
-    ///     | ruleName ruleParameters? ":" action? failAction? '|'? alts ';'
+    ///     | ruleAttributes? ruleName ruleParameters? ":" action? failAction? '|'? alts ';'
     ///     ;
     /// ```
     public struct Rule: Hashable, Sendable {
+        public var attributes: [RuleAttribute] = []
         public var name: String
         public var ruleParameters: [RuleParameter]?
         public var type: CommonAbstract.SwiftType?
@@ -133,6 +134,10 @@ public enum InternalGrammar {
         public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
             try visitor.willVisit(self)
             try visitor.visit(self)
+
+            for attribute in attributes {
+                try attribute.accept(visitor)
+            }
 
             if let ruleParameters {
                 for ruleParameter in ruleParameters {
@@ -170,6 +175,7 @@ public enum InternalGrammar {
             _ node: SwiftPEGGrammar.Rule
         ) -> Self {
             return .init(
+                attributes: node.attributes.map({ $0.attributes.map(RuleAttribute.from) }) ?? [],
                 name: String(node.ruleName),
                 ruleParameters: node.parameters.map({ $0.parameters.map(RuleParameter.from) }),
                 type: node.name.type,
@@ -185,7 +191,7 @@ public enum InternalGrammar {
 
     /// ```
     /// ruleParameter:
-    ///     | IDENTIFIER ':' swiftType
+    ///     | identifier ':' swiftType
     ///     ;
     /// ```
     public struct RuleParameter: Hashable, CustomStringConvertible, Sendable {
@@ -211,6 +217,147 @@ public enum InternalGrammar {
             try visitor.willVisit(self)
             try visitor.visit(self)
             try visitor.didVisit(self)
+        }
+    }
+
+    /// `'@' identifier ('(' ','.ruleAttributeArguments+ ')")?`
+    public struct RuleAttribute: Hashable, CustomStringConvertible, Sendable {
+        public var name: String
+        public var arguments: [RuleAttributeArgument]?
+
+        public var description: String {
+            if let arguments {
+                return "@\(name)(\(arguments.map(\.description).joined(separator: ", ")))"
+            } else {
+                return "@\(name)"
+            }
+        }
+
+        /// Accepts a given visitor, and recursively passes the visitor to nested
+        /// property types within this object that can be visited, if present.
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
+            try visitor.willVisit(self)
+            try visitor.visit(self)
+
+            if let arguments {
+                for argument in arguments {
+                    try argument.accept(visitor)
+                }
+            }
+
+            try visitor.didVisit(self)
+        }
+
+        public static func from(
+            _ node: SwiftPEGGrammar.RuleAttribute
+        ) -> Self {
+            if let arguments = node.arguments?.arguments {
+                return .init(
+                    name: node.name.description,
+                    arguments: arguments.map(RuleAttributeArgument.from)
+                )
+            } else {
+                return .init(name: node.name.description)
+            }
+        }
+    }
+
+    /// `(identifier ':')? ruleAttributeValue`
+    public enum RuleAttributeArgument: Hashable, CustomStringConvertible, Sendable {
+        case labeled(String, RuleAttributeValue)
+        case unlabeled(RuleAttributeValue)
+
+        public var value: RuleAttributeValue {
+            switch self {
+            case .labeled(_, let value):
+                return value
+
+            case .unlabeled(let value):
+                return value
+            }
+        }
+
+        public var description: String {
+            switch self {
+            case .labeled(let label, let value):
+                return "\(label): \(value)"
+
+            case .unlabeled(let value):
+                return value.description
+            }
+        }
+
+        /// Accepts a given visitor, and recursively passes the visitor to nested
+        /// property types within this object that can be visited, if present.
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
+            try visitor.willVisit(self)
+            try visitor.visit(self)
+
+            try value.accept(visitor)
+
+            try visitor.didVisit(self)
+        }
+
+        public static func from(
+            _ node: SwiftPEGGrammar.RuleAttributeArgument
+        ) -> Self {
+            if let label = node.label {
+                return .labeled(label.description, .from(node.attributeValue))
+            } else {
+                return .unlabeled(.from(node.attributeValue))
+            }
+        }
+    }
+
+    /// ```
+    /// ruleAttributeValue:
+    ///     | string
+    ///     | identifier
+    ///     | integer
+    ///     ;
+    /// ```
+    public enum RuleAttributeValue: Hashable, CustomStringConvertible, Sendable {
+        /// `string`
+        case string(String)
+        /// `identifier`
+        case identifier(String)
+        /// `integer`
+        case integer(Int)
+
+        public var description: String {
+            switch self {
+            case .string(let value):
+                return value.debugDescription
+
+            case .identifier(let value):
+                return value
+
+            case .integer(let value):
+                return value.description
+            }
+        }
+
+        /// Accepts a given visitor, and recursively passes the visitor to nested
+        /// property types within this object that can be visited, if present.
+        public func accept<V: Visitor>(_ visitor: V) throws(V.VisitError) {
+            try visitor.willVisit(self)
+            try visitor.visit(self)
+            try visitor.didVisit(self)
+        }
+
+        public static func from(
+            _ node: SwiftPEGGrammar.RuleAttributeValue
+        ) -> Self {
+            switch node.value {
+            case .identifier(let ident):
+                return .identifier(ident.description)
+
+            case .string(let string):
+                return .string(string.rawContents())
+
+            case .integer(let value):
+                return .integer(value)
+            }
         }
     }
 
@@ -414,6 +561,12 @@ public enum InternalGrammar {
         }
     }
 
+    /// ```
+    /// namedItem:
+    ///     | name=IDENT? item ('[' swiftType ']')?
+    ///     | lookahead
+    ///     ;
+    /// ```
     @GenerateCaseChecks
     public enum NamedItem: Hashable, CustomStringConvertible, Sendable {
         /// `name=IDENT? item ('[' swiftType ']')?`
@@ -546,6 +699,16 @@ public enum InternalGrammar {
         }
     }
 
+    /// ```
+    /// item:
+    ///     | '[' alts ']'
+    ///     | atom '?'
+    ///     | atom '*'
+    ///     | atom '+'
+    ///     | sep=atom '.' node=atom '+'
+    ///     | atom
+    ///     ;
+    /// ```
     @GenerateCaseChecks
     public enum Item: Hashable, CustomStringConvertible, Sendable {
         /// `'[' alts ']'`
@@ -565,14 +728,19 @@ public enum InternalGrammar {
             switch self {
             case .atom(let atom):
                 return atom.description
+
             case .gather(let sep, let node, let repetitionMode):
                 return "\(sep).\(node)+\(repetitionMode._suffixString)"
+
             case .zeroOrMore(let atom, let repetitionMode):
                 return "\(atom)*\(repetitionMode._suffixString)"
+
             case .oneOrMore(let atom, let repetitionMode):
                 return "\(atom)+\(repetitionMode._suffixString)"
+
             case .optional(let atom):
                 return "\(atom)?"
+
             case .optionalItems(let alts):
                 return "[\(alts.map(\.description).joined(separator: " | "))]"
             }
@@ -587,14 +755,19 @@ public enum InternalGrammar {
             switch self {
             case .atom(let atom):
                 return atom
+
             case .gather(_, let node, _):
                 return node
+
             case .zeroOrMore(let atom, _):
                 return atom
+
             case .oneOrMore(let atom, _):
                 return atom
+
             case .optional(let atom):
                 return atom
+
             case .optionalItems:
                 return nil
             }
@@ -819,10 +992,13 @@ public enum InternalGrammar {
             switch self {
             case .negative(let atom):
                 return "!\(atom)"
+
             case .positive(let atom):
                 return "&\(atom)"
+
             case .forced(let atom):
                 return "&&\(atom)"
+
             case .cut:
                 return "~"
             }
@@ -834,10 +1010,13 @@ public enum InternalGrammar {
             switch self {
             case .negative(let atom):
                 return atom.removingCuts.map(Self.negative)
+
             case .positive(let atom):
                 return atom.removingCuts.map(Self.positive)
+
             case .forced(let atom):
                 return atom.removingCuts.map(Self.forced)
+
             case .cut:
                 return nil
             }
@@ -849,10 +1028,13 @@ public enum InternalGrammar {
             switch self {
             case .negative(let atom):
                 return atom.reduced.map(Self.negative)
+
             case .positive(let atom):
                 return atom.reduced.map(Self.positive)
+
             case .forced(let atom):
                 return atom.reduced.map(Self.forced)
+
             case .cut:
                 return nil
             }
@@ -866,10 +1048,13 @@ public enum InternalGrammar {
             switch self {
             case .negative(let atom):
                 return atom.flattened().map(Self.negative)
+
             case .positive(let atom):
                 return atom.flattened().map(Self.positive)
+
             case .forced(let atom):
                 return atom.flattened().map(Self.forced)
+
             case .cut:
                 return self
             }
@@ -884,10 +1069,13 @@ public enum InternalGrammar {
             switch self {
             case .forced(let atom):
                 try atom.accept(visitor)
+
             case .positive(let atom):
                 try atom.accept(visitor)
+
             case .negative(let atom):
                 try atom.accept(visitor)
+
             default:
                 break
             }
@@ -901,12 +1089,16 @@ public enum InternalGrammar {
             switch node {
             case let forced as SwiftPEGGrammar.Forced:
                 return .forced(Atom.from(forced.atom))
+
             case let positive as SwiftPEGGrammar.PositiveLookahead:
                 return .positive(Atom.from(positive.atom))
+
             case let negative as SwiftPEGGrammar.NegativeLookahead:
                 return .negative(Atom.from(negative.atom))
+
             case is SwiftPEGGrammar.Cut:
                 return .cut
+
             default:
                 fatalError("Unknown lookahead type \(type(of: node))")
             }
@@ -916,7 +1108,7 @@ public enum InternalGrammar {
     /// ```
     /// atom:
     ///     | '(' alts ')'
-    ///     | IDENTIFIER atomParameters?
+    ///     | identifier atomParameters?
     ///     | string
     ///     ;
     /// ```
@@ -1059,7 +1251,7 @@ public enum InternalGrammar {
 
     /// ```
     /// atomParameter:
-    ///     | IDENTIFIER ':' action
+    ///     | identifier ':' action
     ///     ;
     /// ```
     public struct AtomParameter: Hashable, CustomStringConvertible, Sendable {
@@ -1090,10 +1282,10 @@ public enum InternalGrammar {
 
     /// ```
     /// tokenDefinition:
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=STRING ']' ':' ~ tokenSyntax ';'
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=STRING ']' ';'
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER ':' ~ tokenSyntax ';'
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER ';'
+    ///     | tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=STRING ']' ':' ~ tokenSyntax ';'
+    ///     | tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=STRING ']' ';'
+    ///     | tokenOrFragmentSpecifier name=identifier ':' ~ tokenSyntax ';'
+    ///     | tokenOrFragmentSpecifier name=identifier ';'
     ///     ;
     ///
     /// tokenOrFragmentSpecifier:
@@ -1162,10 +1354,13 @@ public enum InternalGrammar {
             switch (tokenCodeReference, tokenSyntax) {
             case (let tokenCodeReference?, let tokenSyntax?):
                 return #"\#(prefix)\#(name)[\#(tokenCodeReference.debugDescription)]: \#(tokenSyntax) ;"#
+
             case (let tokenCodeReference?, nil):
                 return #"\#(prefix)\#(name)[\#(tokenCodeReference.debugDescription)] ;"#
+
             case (nil, let tokenSyntax?):
                 return #"\#(prefix)\#(name) : \#(tokenSyntax) ;"#
+
             case (nil, nil):
                 return #"\#(prefix)\#(name) ;"#
             }
@@ -1193,8 +1388,8 @@ public enum InternalGrammar {
 
     /// ```
     /// tokenChannelDeclaration:
-    ///     | '@' IDENTIFIER name=IDENTIFIER '~>' tokenChannelTarget ';'
-    ///     | '@' IDENTIFIER name=IDENTIFIER? ';'
+    ///     | '@' identifier name=identifier '~>' tokenChannelTarget ';'
+    ///     | '@' identifier name=identifier? ';'
     ///     ;
     /// ```
     public struct TokenChannel: Equatable, CustomStringConvertible, Sendable {
@@ -1282,6 +1477,18 @@ public enum InternalGrammar {
         func visit(_ node: RuleParameter) throws(VisitError)
         func didVisit(_ node: RuleParameter) throws(VisitError)
 
+        func willVisit(_ node: RuleAttribute) throws(VisitError)
+        func visit(_ node: RuleAttribute) throws(VisitError)
+        func didVisit(_ node: RuleAttribute) throws(VisitError)
+
+        func willVisit(_ node: RuleAttributeArgument) throws(VisitError)
+        func visit(_ node: RuleAttributeArgument) throws(VisitError)
+        func didVisit(_ node: RuleAttributeArgument) throws(VisitError)
+
+        func willVisit(_ node: RuleAttributeValue) throws(VisitError)
+        func visit(_ node: RuleAttributeValue) throws(VisitError)
+        func didVisit(_ node: RuleAttributeValue) throws(VisitError)
+
         func willVisit(_ node: Alt) throws(VisitError)
         func visit(_ node: Alt) throws(VisitError)
         func didVisit(_ node: Alt) throws(VisitError)
@@ -1328,6 +1535,18 @@ public extension InternalGrammar.Visitor {
     func willVisit(_ node: InternalGrammar.RuleParameter) throws(VisitError) { }
     func visit(_ node: InternalGrammar.RuleParameter) throws(VisitError) { }
     func didVisit(_ node: InternalGrammar.RuleParameter) throws(VisitError) { }
+
+    func willVisit(_ node: InternalGrammar.RuleAttribute) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.RuleAttribute) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.RuleAttribute) throws(VisitError) { }
+
+    func willVisit(_ node: InternalGrammar.RuleAttributeArgument) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.RuleAttributeArgument) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.RuleAttributeArgument) throws(VisitError) { }
+
+    func willVisit(_ node: InternalGrammar.RuleAttributeValue) throws(VisitError) { }
+    func visit(_ node: InternalGrammar.RuleAttributeValue) throws(VisitError) { }
+    func didVisit(_ node: InternalGrammar.RuleAttributeValue) throws(VisitError) { }
 
     func willVisit(_ node: InternalGrammar.Alt) throws(VisitError) { }
     func visit(_ node: InternalGrammar.Alt) throws(VisitError) { }

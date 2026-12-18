@@ -328,7 +328,7 @@ extension SwiftPEGGrammar {
     @GeneratedNodeType<Node>
     public final class RuleAttributeArguments: GrammarNode {
         @NodeProperty
-        public var _arguments: [RuleAttributeArgument]?
+        public var _arguments: [RuleAttributeArgument]
     }
 
     /// A grammar rule's rule attribute argument.
