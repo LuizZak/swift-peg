@@ -492,9 +492,8 @@ struct SwiftCodeGenTests_TestGrammarParser {
                 ///     | expr _=NEWLINE? { expr }
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> TestGrammarAST.Expr? {
+                public func start() throws -> TestGrammarAST.Expr? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -597,9 +596,8 @@ struct SwiftCodeGenTests_TestGrammarParser {
                 ///     | atom { .atom(atom) }
                 ///     ;
                 /// ```
-                @memoized("factor")
                 @inlinable
-                public func __factor() throws -> TestGrammarAST.Factor? {
+                public func factor() throws -> TestGrammarAST.Factor? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -627,9 +625,8 @@ struct SwiftCodeGenTests_TestGrammarParser {
                 ///     | NUMBER { .number(number) }
                 ///     ;
                 /// ```
-                @memoized("atom")
                 @inlinable
-                public func __atom() throws -> TestGrammarAST.Atom? {
+                public func atom() throws -> TestGrammarAST.Atom? {
                     let _mark: Mark = self.mark()
 
                     if let name = try self.NAME() {

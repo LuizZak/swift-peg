@@ -107,6 +107,7 @@ lookahead[SwiftPEGGrammar.LookaheadOrCut]:
     | '~'             { self.setLocation(SwiftPEGGrammar.Cut(), at: _mark) }
     ;
 
+[@memoized]
 item[SwiftPEGGrammar.Item]:
     | '[' ~ alts ']'                                { self.setLocation(SwiftPEGGrammar.OptionalItems(alts: alts), at: _mark) }
     | atom '?'                                      { self.setLocation(SwiftPEGGrammar.OptionalItem(atom: atom), at: _mark) }
@@ -120,6 +121,7 @@ repetitionMode[CommonAbstract.RepetitionMode]:
     | '>'                                           { .maximal }
     ;
 
+[@memoized]
 atom[SwiftPEGGrammar.Atom]:
     | '(' ~ alts ')'                { self.setLocation(SwiftPEGGrammar.GroupAtom(alts: alts), at: _mark) }
     | identifier atomParameters?    { self.setLocation(SwiftPEGGrammar.IdentAtom(identifier: identifier.rawToken, parameters: atomParameters, identity: .unresolved), at: _mark) }
@@ -262,6 +264,7 @@ tokenSyntaxItem[CommonAbstract.TokenItem]:
     | tokenSyntaxAtom                                   { .atom(tokenSyntaxAtom) }
     ;
 
+[@memoized]
 tokenSyntaxAtom[CommonAbstract.TokenAtom]:
     | tokenSyntaxExclusion* tokenSyntaxTerminal     { .init(excluded: tokenSyntaxExclusion, terminal: tokenSyntaxTerminal) }
     ;

@@ -13,9 +13,8 @@ extension Parser {
     ///     | a
     ///     ;
     /// ```
-    @memoized("start")
     @inlinable
-    public func __start() throws -> Node? {
+    public func start() throws -> Node? {
         if let a = try self.a() {
             return a
         }
@@ -29,9 +28,8 @@ extension Parser {
     ///     | c
     ///     ;
     /// ```
-    @memoized("a")
     @inlinable
-    public func __a() throws -> Node? {
+    public func a() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if
@@ -55,9 +53,8 @@ extension Parser {
     ///     | 'b' c 'd'
     ///     ;
     /// ```
-    @memoized("b")
     @inlinable
-    public func __b() throws -> Node? {
+    public func b() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if
@@ -80,9 +77,8 @@ extension Parser {
     ///     | !'c' ~ 'c'
     ///     ;
     /// ```
-    @memoized("c")
     @inlinable
-    public func __c() throws -> Node? {
+    public func c() throws -> Node? {
         var _cut: CutFlag = CutFlag()
 
         if let _ = try self.expect("c") {

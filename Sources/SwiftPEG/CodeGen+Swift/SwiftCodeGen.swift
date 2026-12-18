@@ -178,23 +178,27 @@ public class SwiftCodeGen {
         return emitter.finishBuffer(addTrailingNewline: true)
     }
 
-    private func memoizationMode(for rule: InternalGrammar.Rule) -> MemoizationMode {
-        return
-            if rule.isLeftRecursiveLeader {
-                .memoizedLeftRecursive
-            } else if !rule.isLeftRecursive {
-                .memoized
-            } else {
-                .none
-            }
-    }
-
-    private func memoizationMode(for production: RemainingProduction) -> MemoizationMode {
+    func memoizationMode(for production: RemainingProduction) -> MemoizationMode {
         switch production {
         case .rule(let rule):
             return memoizationMode(for: rule)
+
         case .auxiliary(_, let info), .nonStandardRepetition(let info, _):
             return info.memoizationMode
+        }
+    }
+
+    func memoizationMode(for rule: InternalGrammar.Rule) -> MemoizationMode {
+        if rule.isLeftRecursiveLeader {
+            return .memoizedLeftRecursive
+        } else if rule.isLeftRecursive {
+            return .none
+        } else {
+            if rule.hasAttribute(named: "memoized") {
+                return .memoized
+            } else {
+                return .none
+            }
         }
     }
 
@@ -987,6 +991,11 @@ extension InternalGrammar.Rule {
     /// attached to is not the last item of an alternative.
     var hasNonStandardRepetition: Bool {
         alts.contains(where: \.hasNonStandardRepetition)
+    }
+
+    /// Returns `true` if this rule contains an attribute with a given name.
+    func hasAttribute(named name: String) -> Bool {
+        return attributes.contains(where: { $0.name == name })
     }
 }
 

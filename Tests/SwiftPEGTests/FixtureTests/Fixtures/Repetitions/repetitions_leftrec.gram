@@ -10,9 +10,8 @@ extension Parser {
     ///     | a
     ///     ;
     /// ```
-    @memoized("start")
     @inlinable
-    public func __start() throws -> Node? {
+    public func start() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if let a = try self.a() {

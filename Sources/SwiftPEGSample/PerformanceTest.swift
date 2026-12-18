@@ -13,10 +13,10 @@ struct PerformanceTest: ParsableCommand {
 
         let tokensToCopy: [String] = [
             "ruleA", "[", "Some", ".", "SwiftType", "<", "Int", ">", "]", ":",
-                "|", "'a'",
+                "|", "'a'", "{", " ", "someAction", ".", "abc", "(", ")", " ","}",
                 "|", "'b'",
                 "|", "'c'", "'d'", "'e'",
-                "|", "'f'", "'g'", "'h'",
+                "|", "'f'", "'g'", "'h'", "{", " ", "someAction", ".", "abc", "(", #""aStringValue""#, ")", " ","}",
                 ";",
         ]
         let copies = 10_000

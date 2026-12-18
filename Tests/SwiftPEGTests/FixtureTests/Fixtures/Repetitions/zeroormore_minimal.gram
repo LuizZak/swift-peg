@@ -14,9 +14,8 @@ extension Parser {
     ///     | a b*< c
     ///     ;
     /// ```
-    @memoized("start")
     @inlinable
-    public func __start() throws -> Node? {
+    public func start() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if
@@ -36,9 +35,8 @@ extension Parser {
     ///     | 'a'
     ///     ;
     /// ```
-    @memoized("a")
     @inlinable
-    public func __a() throws -> A? {
+    public func a() throws -> A? {
         let _mark: Mark = self.mark()
 
         if let _: Token = try self.expect("a") {
@@ -55,9 +53,8 @@ extension Parser {
     ///     | 'b'
     ///     ;
     /// ```
-    @memoized("b")
     @inlinable
-    public func __b() throws -> B? {
+    public func b() throws -> B? {
         let _mark: Mark = self.mark()
 
         if let _: Token = try self.expect("b") {
@@ -74,9 +71,8 @@ extension Parser {
     ///     | 'c'? 'e'
     ///     ;
     /// ```
-    @memoized("c")
     @inlinable
-    public func __c() throws -> C? {
+    public func c() throws -> C? {
         let _mark: Mark = self.mark()
 
         if
@@ -96,9 +92,8 @@ extension Parser {
     ///     | b*< c
     ///     ;
     /// ```
-    @memoized("_start_nsr")
     @inlinable
-    public func ___start_nsr() throws -> ([B], C)? {
+    public func _start_nsr() throws -> ([B], C)? {
         let _mark: Mark = self.mark()
 
         var _current: [B] = []
