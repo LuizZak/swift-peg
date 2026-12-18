@@ -445,7 +445,6 @@ class BindingEngine {
         _ alts: [InternalGrammar.Alt]
     ) -> [Binding] {
         // Fill bindings
-
         var firstBindingNames: [String] = [] // For ordering later
         var bindingsPerAlt: [[String: CommonAbstract.SwiftType]] = []
         for alt in alts {

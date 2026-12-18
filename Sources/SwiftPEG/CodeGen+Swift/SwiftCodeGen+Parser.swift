@@ -1152,7 +1152,7 @@ fileprivate extension SwiftCodeGen {
 
 fileprivate extension SwiftCodeGen {
     /// Returns the appropriate handling of an identifier that may be a token
-    /// identifier
+    /// identifier.
     ///
     /// If the identifier matches a known token definition with explicit
     /// 'tokenCodeReference', returns `self.expect(<tokenCodeReference>)`, otherwise returns

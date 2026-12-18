@@ -128,7 +128,7 @@ public enum CommonAbstract {
     /// ```
     @GenerateCaseChecks
     public indirect enum SwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
-        /// A Swift tuple type
+        /// A Swift tuple type.
         ///
         /// `'(' swiftTypeList? ')'`
         case tuple([TupleTypeElement])
@@ -282,7 +282,7 @@ public enum CommonAbstract {
             }
         }
 
-        /// Convenience initializer for creating labeled/unlabeled tuple elements
+        /// Convenience initializer for creating labeled/unlabeled tuple elements.
         public init(label: String?, _ type: SwiftType) {
             if let label {
                 self = .labeled(label: label, type)
@@ -1039,7 +1039,7 @@ extension CommonAbstract {
         @generateGetter(accessLevel: "public")
         case literal(DualString)
 
-        /// identifier
+        /// `identifier`
         case identifier(String)
 
         /// `'.'`
