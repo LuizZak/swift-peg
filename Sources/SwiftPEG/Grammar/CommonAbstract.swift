@@ -327,7 +327,7 @@ public enum CommonAbstract {
     /// ```
     /// genericSwiftArgumentType:
     ///     | swiftType
-    ///     | MINUS? DIGITS
+    ///     | integer
     ///     ;
     /// ```
     public enum GenericArgumentSwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
@@ -338,7 +338,7 @@ public enum CommonAbstract {
 
         /// An integer expression generic argument type.
         ///
-        /// `MINUS? DIGITS`
+        /// `integer`
         case integer(Int)
 
         public var description: String {
@@ -368,7 +368,7 @@ public enum CommonAbstract {
 
 extension CommonAbstract {
     /// Specifies the mode for a repetition ('*'/'+') that is present in the middle
-    /// of an alternative..
+    /// of an alternative.
     public enum RepetitionMode: Sendable, BitwiseCopyable {
         /// Repeats as long as the production succeeds, without giving up on tokens.
         case standard

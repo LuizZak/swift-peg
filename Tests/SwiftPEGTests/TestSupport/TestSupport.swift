@@ -10,7 +10,7 @@ private func _formatMessage(_ msg: String) -> String {
 // MARK: -
 
 /// Used as a stub for code paths that indicate success.
-func success() {}
+func success() { }
 
 /// Fails a test with a given message.
 func fail(
@@ -184,6 +184,7 @@ func assertThrows<T>(
 ) {
     do {
         _=try block()
+
         fail(
             "Expected error to be thrown \(_formatMessage(message()))",
             sourceLocation: sourceLocation
@@ -204,6 +205,7 @@ func assertThrows<T, E: Error>(
 ) -> E? {
     do {
         _=try block()
+
         fail(
             "Expected error to be thrown \(_formatMessage(message()))",
             sourceLocation: sourceLocation
@@ -229,6 +231,7 @@ func assertFailure<T>(
     switch value {
     case .success(let value):
         fail("Expected .failure() case, got: .success(\(value))", sourceLocation: sourceLocation)
+
     case .failure:
         success()
     }

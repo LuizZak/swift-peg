@@ -379,7 +379,7 @@ extension SwiftPEGGrammar {
         }
 
         /// Represents an accepted value for a rule attribute value.
-        public enum Value {
+        public enum Value: Hashable, Sendable {
             case string(GrammarString)
             case identifier(Token)
             case integer(Int)
