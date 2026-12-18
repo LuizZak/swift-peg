@@ -6,7 +6,7 @@ extension Collection where Element == LabeledExprSyntax {
     func ext_commaSeparated(comma: TokenSyntax) -> [LabeledExprSyntax] {
         let total = self.count
 
-        return self.lazy.enumerated().map { (i, param) in
+        return self.enumerated().map { (i, param) in
             if i == total - 1 {
                 return param
             } else {

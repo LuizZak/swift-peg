@@ -2,7 +2,7 @@
 
 /// A parser for SwiftPEG grammar files.
 
-public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == GrammarParserToken, RawTokenizer.Location == FileSourceLocation {
+public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokenizer> where RawTokenizer.RawToken == GrammarParserToken {
     /// ```
     /// start[SwiftPEGGrammar.Grammar]:
     ///     | grammar { grammar }
@@ -106,7 +106,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
     /// ```
     /// rule[SwiftPEGGrammar.Rule]:
-    ///     | ruleName ruleParameters? ":" action? failAction? '|'? alts ';' { self.setLocation(.init(name: ruleName, parameters: ruleParameters, action: action, failAction: failAction, alts: alts), at: _mark) }
+    ///     | ruleAttributes? ruleName ruleParameters? ":" action? failAction? '|'? alts ';' { self.setLocation(.init(attributes: ruleAttributes, name: ruleName, parameters: ruleParameters, action: action, failAction: failAction, alts: alts), at: _mark) }
     ///     ;
     /// ```
     @memoized("rule")
@@ -116,6 +116,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
         let _mark: Mark = self.mark()
 
         if
+            case let ruleAttributes = try self.ruleAttributes(),
             let ruleName = try self.ruleName(),
             case let ruleParameters = try self.ruleParameters(),
             let _ = try self.expect(kind: .colon),
@@ -125,7 +126,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
             let alts = try self.alts(),
             let _ = try self.expect(kind: .semicolon)
         {
-            return self.setLocation(.init(name: ruleName, parameters: ruleParameters, action: action, failAction: failAction, alts: alts), at: _mark)
+            return self.setLocation(.init(attributes: ruleAttributes, name: ruleName, parameters: ruleParameters, action: action, failAction: failAction, alts: alts), at: _mark)
         }
 
         self.restore(_mark)
@@ -217,6 +218,168 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
             let swiftType = try self.swiftType()
         {
             return self.setLocation(.init(name: identifier.rawToken, type: swiftType), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
+    /// ruleAttributes[SwiftPEGGrammar.RuleAttributes]:
+    ///     | '[' ','.ruleAttribute+ ']' { self.setLocation(.init(attributes: ruleAttribute), at: _mark) }
+    ///     ;
+    /// ```
+    @memoized("ruleAttributes")
+    @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
+    public func __ruleAttributes() throws -> SwiftPEGGrammar.RuleAttributes? {
+        let _mark: Mark = self.mark()
+
+        if
+            let _ = try self.expect(kind: .leftSquare),
+            let ruleAttribute = try self.gather(separator: {
+                try self.expect(kind: .comma)
+            }, item: {
+                try self.ruleAttribute()
+            }),
+            let _ = try self.expect(kind: .rightSquare)
+        {
+            return self.setLocation(.init(attributes: ruleAttribute), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
+    /// ruleAttribute[SwiftPEGGrammar.RuleAttribute]:
+    ///     | '@' identifier ruleAttributeArguments? { self.setLocation(.init(name: identifier.rawToken, arguments: ruleAttributeArguments), at: _mark) }
+    ///     ;
+    /// ```
+    @memoized("ruleAttribute")
+    @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
+    public func __ruleAttribute() throws -> SwiftPEGGrammar.RuleAttribute? {
+        let _mark: Mark = self.mark()
+
+        if
+            let _ = try self.expect(kind: .at),
+            let identifier = try self.identifier(),
+            case let ruleAttributeArguments = try self.ruleAttributeArguments()
+        {
+            return self.setLocation(.init(name: identifier.rawToken, arguments: ruleAttributeArguments), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
+    /// ruleAttributeArguments[SwiftPEGGrammar.RuleAttributeArguments]:
+    ///     | '(' ','.ruleAttributeArgument+ ')' { self.setLocation(.init(arguments: ruleAttributeArgument), at: _mark) }
+    ///     | '(' ')' { self.setLocation(.init(arguments: []), at: _mark) }
+    ///     ;
+    /// ```
+    @memoized("ruleAttributeArguments")
+    @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
+    public func __ruleAttributeArguments() throws -> SwiftPEGGrammar.RuleAttributeArguments? {
+        let _mark: Mark = self.mark()
+
+        if
+            let _ = try self.expect(kind: .leftParen),
+            let ruleAttributeArgument = try self.gather(separator: {
+                try self.expect(kind: .comma)
+            }, item: {
+                try self.ruleAttributeArgument()
+            }),
+            let _ = try self.expect(kind: .rightParen)
+        {
+            return self.setLocation(.init(arguments: ruleAttributeArgument), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        if
+            let _ = try self.expect(kind: .leftParen),
+            let _ = try self.expect(kind: .rightParen)
+        {
+            return self.setLocation(.init(arguments: []), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
+    /// ruleAttributeArgument[SwiftPEGGrammar.RuleAttributeArgument]:
+    ///     | label=identifier ':' ~ ruleAttributeValue { self.setLocation(.init(label: label.rawToken, attributeValue: ruleAttributeValue), at: _mark) }
+    ///     | ruleAttributeValue { self.setLocation(.init(label: nil, attributeValue: ruleAttributeValue), at: _mark) }
+    ///     ;
+    /// ```
+    @memoized("ruleAttributeArgument")
+    @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
+    public func __ruleAttributeArgument() throws -> SwiftPEGGrammar.RuleAttributeArgument? {
+        let _mark: Mark = self.mark()
+
+        var _cut: CutFlag = CutFlag()
+
+        if
+            let label = try self.identifier(),
+            let _ = try self.expect(kind: .colon),
+            _cut.toggleOn(),
+            let ruleAttributeValue = try self.ruleAttributeValue()
+        {
+            return self.setLocation(.init(label: label.rawToken, attributeValue: ruleAttributeValue), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        if _cut.isOn {
+            return nil
+        }
+
+        if let ruleAttributeValue = try self.ruleAttributeValue() {
+            return self.setLocation(.init(label: nil, attributeValue: ruleAttributeValue), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
+    /// ruleAttributeValue[SwiftPEGGrammar.RuleAttributeValue]:
+    ///     | string { self.setLocation(.init(string: string), at: _mark) }
+    ///     | identifier { self.setLocation(.init(identifier: identifier.rawToken), at: _mark) }
+    ///     | integer { self.setLocation(.init(integer: integer), at: _mark) }
+    ///     ;
+    /// ```
+    @memoized("ruleAttributeValue")
+    @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
+    public func __ruleAttributeValue() throws -> SwiftPEGGrammar.RuleAttributeValue? {
+        let _mark: Mark = self.mark()
+
+        if let string = try self.string() {
+            return self.setLocation(.init(string: string), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        if let identifier = try self.identifier() {
+            return self.setLocation(.init(identifier: identifier.rawToken), at: _mark)
+        }
+
+        self.restore(_mark)
+
+        if let integer = try self.integer() {
+            return self.setLocation(.init(integer: integer), at: _mark)
         }
 
         self.restore(_mark)
@@ -825,7 +988,7 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
     /// ```
     /// genericArgumentSwiftType[CommonAbstract.GenericArgumentSwiftType]:
     ///     | swiftType { .type(swiftType) }
-    ///     | MINUS? DIGITS { .integer(Int("\(minus?.description ?? "")\(digits)")!) }
+    ///     | integer { .integer(integer) }
     ///     ;
     /// ```
     @memoized("genericArgumentSwiftType")
@@ -840,11 +1003,8 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         self.restore(_mark)
 
-        if
-            case let minus = try self.expect(kind: .minus),
-            let digits = try self.expect(kind: .digits)
-        {
-            return .integer(Int("\(minus?.description ?? "")\(digits)")!)
+        if let integer = try self.integer() {
+            return .integer(integer)
         }
 
         self.restore(_mark)
@@ -1106,6 +1266,36 @@ public class GrammarParser<RawTokenizer: RawTokenizerType>: PEGParser<RawTokeniz
 
         if let token = try self.expect(kind: .string) {
             return try .fromStringToken(token)
+        }
+
+        self.restore(_mark)
+
+        return nil
+    }
+
+    /// ```
+    /// integer[Int]:
+    ///     | '-' DIGITS { try Int("-\(digits)") ?? throwSyntaxError("Found invalid integer conversion: -\(digits) is not Int-convertible") }
+    ///     | DIGITS { try Int("\(digits)") ?? throwSyntaxError("Found invalid integer conversion: \(digits) is not Int-convertible") }
+    ///     ;
+    /// ```
+    @memoized("integer")
+    @inlinable
+    @specialized(where RawTokenizer == GrammarRawTokenizer)
+    public func __integer() throws -> Int? {
+        let _mark: Mark = self.mark()
+
+        if
+            let _ = try self.expect(kind: .minus),
+            let digits = try self.expect(kind: .digits)
+        {
+            return try Int("-\(digits)") ?? throwSyntaxError("Found invalid integer conversion: -\(digits) is not Int-convertible")
+        }
+
+        self.restore(_mark)
+
+        if let digits = try self.expect(kind: .digits) {
+            return try Int("\(digits)") ?? throwSyntaxError("Found invalid integer conversion: \(digits) is not Int-convertible")
         }
 
         self.restore(_mark)

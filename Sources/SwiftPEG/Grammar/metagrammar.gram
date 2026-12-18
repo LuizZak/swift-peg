@@ -37,20 +37,44 @@ metaValue[SwiftPEGGrammar.MetaValue]:
     ;
 
 rule[SwiftPEGGrammar.Rule]:
-    | ruleName ruleParameters? ":" action? failAction? '|'? alts ';'    { self.setLocation(.init(name: ruleName, parameters: ruleParameters, action: action, failAction: failAction, alts: alts), at: _mark) }
+    | ruleAttributes? ruleName ruleParameters? ":" action? failAction? '|'? alts ';'    { self.setLocation(.init(attributes: ruleAttributes, name: ruleName, parameters: ruleParameters, action: action, failAction: failAction, alts: alts), at: _mark) }
     ;
 
 ruleName[SwiftPEGGrammar.RuleName]:
-    | name=identifier '[' ~ type=swiftType ']'  { self.setLocation(.init(name: name.rawToken, type: type), at: _mark) }
-    | name=identifier                           { self.setLocation(.init(name: name.rawToken, type: nil), at: _mark) }
+    | name=identifier '[' ~ type=swiftType ']'      { self.setLocation(.init(name: name.rawToken, type: type), at: _mark) }
+    | name=identifier                               { self.setLocation(.init(name: name.rawToken, type: nil), at: _mark) }
     ;
 
 ruleParameters[SwiftPEGGrammar.RuleParameters]:
-    | '(' ','.ruleParameter+ ')'                { self.setLocation(.init(parameters: ruleParameter), at: _mark) }
+    | '(' ','.ruleParameter+ ')'                    { self.setLocation(.init(parameters: ruleParameter), at: _mark) }
     ;
 
 ruleParameter[SwiftPEGGrammar.RuleParameter]:
-    | identifier ':' swiftType                  { self.setLocation(.init(name: identifier.rawToken, type: swiftType), at: _mark) }
+    | identifier ':' swiftType                      { self.setLocation(.init(name: identifier.rawToken, type: swiftType), at: _mark) }
+    ;
+
+ruleAttributes[SwiftPEGGrammar.RuleAttributes]:
+    | '[' ','.ruleAttribute+ ']'                    { self.setLocation(.init(attributes: ruleAttribute), at: _mark) }
+    ;
+
+ruleAttribute[SwiftPEGGrammar.RuleAttribute]:
+    | '@' identifier ruleAttributeArguments?        { self.setLocation(.init(name: identifier.rawToken, arguments: ruleAttributeArguments), at: _mark) }
+    ;
+
+ruleAttributeArguments[SwiftPEGGrammar.RuleAttributeArguments]:
+    | '(' ','.ruleAttributeArgument+ ')'            { self.setLocation(.init(arguments: ruleAttributeArgument), at: _mark) }
+    | '(' ')'                                       { self.setLocation(.init(arguments: []), at: _mark) }
+    ;
+
+ruleAttributeArgument[SwiftPEGGrammar.RuleAttributeArgument]:
+    | label=identifier ':' ~ ruleAttributeValue     { self.setLocation(.init(label: label.rawToken, attributeValue: ruleAttributeValue), at: _mark) }
+    | ruleAttributeValue                            { self.setLocation(.init(label: nil, attributeValue: ruleAttributeValue), at: _mark) }
+    ;
+
+ruleAttributeValue[SwiftPEGGrammar.RuleAttributeValue]:
+    | string                                        { self.setLocation(.init(string: string), at: _mark) }
+    | identifier                                    { self.setLocation(.init(identifier: identifier.rawToken), at: _mark) }
+    | integer                                       { self.setLocation(.init(integer: integer), at: _mark) }
     ;
 
 alts[[SwiftPEGGrammar.Alt]]:
@@ -128,7 +152,7 @@ swiftTypeList[[CommonAbstract.GenericArgumentSwiftType]]:
 
 genericArgumentSwiftType[CommonAbstract.GenericArgumentSwiftType]:
     | swiftType         { .type(swiftType) }
-    | MINUS? DIGITS     { .integer(Int("\(minus?.description ?? "")\(digits)")!) }
+    | integer           { .integer(integer) }
     ;
 
 swiftTupleTypeList[[CommonAbstract.TupleTypeElement]]:
@@ -174,9 +198,15 @@ balancedTokenAtom[SwiftPEGGrammar.TokenSequence]:
 # Strings
 
 string[SwiftPEGGrammar.GrammarString]:
-    | token=STRING                     { try .fromStringToken(token) }
+    | token=STRING                      { try .fromStringToken(token) }
     ;
 
+# Integers
+
+integer[Int]:
+    | '-' DIGITS                        { try Int("-\(digits)") ?? throwSyntaxError("Found invalid integer conversion: -\(digits) is not Int-convertible") }
+    | DIGITS                            { try Int("\(digits)") ?? throwSyntaxError("Found invalid integer conversion: \(digits) is not Int-convertible") }
+    ;
 
 # Tokens file grammar
 

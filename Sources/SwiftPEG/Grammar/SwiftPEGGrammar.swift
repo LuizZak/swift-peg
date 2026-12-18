@@ -136,11 +136,15 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// rule:
-    ///     | ruleName ruleParameters? ":" action? failAction? '|'? alts ';'
+    ///     | ruleAttributes? ruleName ruleParameters? ":" action? failAction? '|'? alts ';'
     ///     ;
     /// ```
     @GeneratedNodeType<Node>
     public final class Rule: GrammarNode, CustomStringConvertible {
+        /// An optional list of associated rule attributes.
+        @NodeProperty
+        var _attributes: RuleAttributes? = nil
+
         /// The name of this rule.
         @NodeProperty
         var _name: RuleName
@@ -280,6 +284,105 @@ extension SwiftPEGGrammar {
         /// Accepts a given grammar-node visitor into this node.
         public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
             try visitor.visit(self)
+        }
+    }
+
+    /// A grammar rule's rule attribute list.
+    ///
+    /// Represents the construct:
+    /// ```
+    /// ruleAttributes: '[' ','.ruleAttribute+ ']'
+    /// ```
+    @GeneratedNodeType<Node>
+    public final class RuleAttributes: GrammarNode {
+        @NodeProperty
+        public var _attributes: [RuleAttribute]
+    }
+
+    /// A grammar rule's rule attribute.
+    ///
+    /// Represents the construct:
+    /// ```
+    /// ruleAttribute: '@' identifier ruleAttributeArguments?
+    /// ```
+    @GeneratedNodeType<Node>
+    public final class RuleAttribute: GrammarNode {
+        /// The name of this attribute.
+        @NodeRequired
+        public var name: Token
+
+        /// A list of associated attribute arguments.
+        @NodeProperty
+        public var _arguments: RuleAttributeArguments?
+    }
+
+    /// A grammar rule's rule attribute argument list.
+    ///
+    /// Represents the construct:
+    /// ```
+    /// ruleAttributeArguments:
+    ///     | '(' ','.ruleAttributeArguments+ ')'
+    ///     | '(' ')'
+    ///     ;
+    /// ```
+    @GeneratedNodeType<Node>
+    public final class RuleAttributeArguments: GrammarNode {
+        @NodeProperty
+        public var _arguments: [RuleAttributeArgument]?
+    }
+
+    /// A grammar rule's rule attribute argument.
+    ///
+    /// Represents the construct:
+    /// ```
+    /// ruleAttributeArgument:
+    ///     | identifier ':' ruleAttributeValue
+    ///     | ruleAttributeValue
+    ///     ;
+    /// ```
+    @GeneratedNodeType<Node>
+    public final class RuleAttributeArgument: GrammarNode {
+        /// An optional label associated with this argument.
+        @NodeRequired
+        public var label: Token?
+
+        /// The value associated with this argument.
+        @NodeProperty
+        public var _attributeValue: RuleAttributeValue
+    }
+
+    /// A grammar rule's rule attribute parameter value.
+    ///
+    /// Represents the construct:
+    /// ```
+    /// ruleAttributeValue:
+    ///     | string
+    ///     | identifier
+    ///     | integer
+    ///     ;
+    /// ```
+    @GeneratedNodeType<Node>
+    public final class RuleAttributeValue: GrammarNode {
+        @NodeRequired
+        public var value: Value
+
+        public convenience init(string: GrammarString) {
+            self.init(value: .string(string))
+        }
+
+        public convenience init(identifier: Token) {
+            self.init(value: .identifier(identifier))
+        }
+
+        public convenience init(integer: Int) {
+            self.init(value: .integer(integer))
+        }
+
+        /// Represents an accepted value for a rule attribute value.
+        public enum Value {
+            case string(GrammarString)
+            case identifier(Token)
+            case integer(Int)
         }
     }
 
@@ -1199,6 +1302,21 @@ extension SwiftPEGGrammar {
         /// Visits an Rule Parameter node.
         func visit(_ node: RuleParameter) throws(VisitError) -> VisitResult
 
+        /// Visits a Rule Attributes node.
+        func visit(_ node: RuleAttributes) throws(VisitError) -> VisitResult
+
+        /// Visits a Rule Attribute node.
+        func visit(_ node: RuleAttribute) throws(VisitError) -> VisitResult
+
+        /// Visits a Rule Attribute Arguments node.
+        func visit(_ node: RuleAttributeArguments) throws(VisitError) -> VisitResult
+
+        /// Visits a Rule Attribute Argument node.
+        func visit(_ node: RuleAttributeArgument) throws(VisitError) -> VisitResult
+
+        /// Visits a Rule Attribute Value node.
+        func visit(_ node: RuleAttributeValue) throws(VisitError) -> VisitResult
+
         /// Visits an Alt node.
         func visit(_ node: Alt) throws(VisitError) -> VisitResult
 
@@ -1292,6 +1410,21 @@ public extension SwiftPEGGrammar.GrammarNodeVisitorType {
         case let node as SwiftPEGGrammar.RuleParameter:
             return try visit(node)
 
+        case let node as SwiftPEGGrammar.RuleAttributes:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.RuleAttribute:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.RuleAttributeArguments:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.RuleAttributeArgument:
+            return try visit(node)
+
+        case let node as SwiftPEGGrammar.RuleAttributeValue:
+            return try visit(node)
+
         case let node as SwiftPEGGrammar.Alt:
             return try visit(node)
 
@@ -1370,6 +1503,11 @@ public extension SwiftPEGGrammar.GrammarNodeVisitorType where VisitResult == Nod
     func visit(_ node: SwiftPEGGrammar.RuleName) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
     func visit(_ node: SwiftPEGGrammar.RuleParameters) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
     func visit(_ node: SwiftPEGGrammar.RuleParameter) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributes) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleAttribute) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributeArguments) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributeArgument) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributeValue) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
     func visit(_ node: SwiftPEGGrammar.Alt) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
     func visit(_ node: SwiftPEGGrammar.AltLabel) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
     func visit(_ node: SwiftPEGGrammar.NamedItem) throws(VisitError) -> NodeVisitChildrenResult { .visitChildren }
@@ -1401,6 +1539,11 @@ public extension SwiftPEGGrammar.GrammarNodeVisitorType where VisitResult == Voi
     func visit(_ node: SwiftPEGGrammar.RuleName) throws(VisitError) -> Void { }
     func visit(_ node: SwiftPEGGrammar.RuleParameters) throws(VisitError) -> Void { }
     func visit(_ node: SwiftPEGGrammar.RuleParameter) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributes) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleAttribute) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributeArguments) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributeArgument) throws(VisitError) -> Void { }
+    func visit(_ node: SwiftPEGGrammar.RuleAttributeValue) throws(VisitError) -> Void { }
     func visit(_ node: SwiftPEGGrammar.Alt) throws(VisitError) -> Void { }
     func visit(_ node: SwiftPEGGrammar.AltLabel) throws(VisitError) -> Void { }
     func visit(_ node: SwiftPEGGrammar.NamedItem) throws(VisitError) -> Void { }
