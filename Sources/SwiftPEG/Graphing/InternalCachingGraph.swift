@@ -1,10 +1,10 @@
 import MiniDigraph
 
-public struct InternalCachingDirectedGraph<Node: Hashable> {
-    public typealias Graph = AbstractDirectedGraph<Node, DirectedGraph<Node>.Edge>
+struct InternalCachingDirectedGraph<Node: Hashable> {
+    typealias Graph = AbstractDirectedGraph<Node, DirectedGraph<Node>.Edge>
 
-    public typealias NodeCollection = Graph.NodeCollection
-    public typealias EdgeCollection = Graph.EdgeCollection
+    typealias NodeCollection = Graph.NodeCollection
+    typealias EdgeCollection = Graph.EdgeCollection
 
     @usableFromInline
     var cache: Cache
@@ -15,12 +15,12 @@ public struct InternalCachingDirectedGraph<Node: Hashable> {
     }
 
     /// Initializes this caching graph with a given input graph type.
-    public init(graph: Graph) {
+    init(graph: Graph) {
         self.cache = .init(graph: graph)
     }
 
     /// Initializes this caching graph with a given input graph type.
-    public init(graph: InternalCachingDirectedGraph<Node>) {
+    init(graph: InternalCachingDirectedGraph<Node>) {
         self.cache = graph.cache.copy()
     }
 
@@ -167,66 +167,66 @@ extension InternalCachingDirectedGraph.Cache {
 }
 
 extension InternalCachingDirectedGraph: DirectedGraphType {
-    public var nodes: NodeCollection {
+    var nodes: NodeCollection {
         graph.nodes
     }
-    public var edges: EdgeCollection {
+    var edges: EdgeCollection {
         graph.edges
     }
 
-    public func startNode(for edge: Edge) -> Node {
+    func startNode(for edge: Edge) -> Node {
         edge.start
     }
 
-    public func endNode(for edge: Edge) -> Node {
+    func endNode(for edge: Edge) -> Node {
         edge.end
     }
 
-    public func edges(from node: Node) -> [Edge] {
+    func edges(from node: Node) -> [Edge] {
         Array(cache.edgesFromNode[node, default: []])
     }
 
-    public func edges(towards node: Node) -> [Edge] {
+    func edges(towards node: Node) -> [Edge] {
         Array(cache.edgesTowardsNode[node, default: []])
     }
 
-    public func edges(from start: Node, to end: Node) -> [Edge] {
+    func edges(from start: Node, to end: Node) -> [Edge] {
         cache.edgesFromNode[start]?.filter({ $0.end == end }) ?? []
     }
 }
 
 extension InternalCachingDirectedGraph: MutableDirectedGraphType where Graph: MutableDirectedGraphType {
-    public init() {
+    init() {
         self.cache = .init(graph: Graph())
     }
 
-    public mutating func addNode(_ node: Node) {
+    mutating func addNode(_ node: Node) {
         ensureUnique()
         self.cache._addNode(node)
     }
 
-    public mutating func removeNode(_ node: Node) {
+    mutating func removeNode(_ node: Node) {
         ensureUnique()
         self.cache._removeNode(node)
     }
 
-    public mutating func removeNodes(_ nodesToRemove: some Sequence<Node>) {
+    mutating func removeNodes(_ nodesToRemove: some Sequence<Node>) {
         ensureUnique()
         self.cache._removeNodes(Array(nodesToRemove))
     }
 
     @discardableResult
-    public mutating func addEdge(_ edge: Edge) -> Edge {
+    mutating func addEdge(_ edge: Edge) -> Edge {
         ensureUnique()
         return self.cache._addEdge(edge)
     }
 
-    public mutating func removeEdge(_ edge: Edge) {
+    mutating func removeEdge(_ edge: Edge) {
         ensureUnique()
         self.cache._removeEdge(edge)
     }
 
-    public mutating func removeEdges(_ edgesToRemove: some Sequence<Edge>) {
+    mutating func removeEdges(_ edgesToRemove: some Sequence<Edge>) {
         ensureUnique()
         self.cache._removeEdges(edgesToRemove)
     }
