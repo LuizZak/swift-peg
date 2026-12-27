@@ -66,39 +66,42 @@ extension GrammarProcessor {
     /// Computes the relationship between static tokens and dynamic tokens that
     /// parse on the same input.
     fileprivate func computeTokenOcclusions(_ tokens: [TokenDefinition]) -> TokenOcclusionGraph {
+        var graph = DirectedGraph<String>()
+
         let nonFragmentTokens = tokens.filter { !$0.isFragment }
 
-        var graph = DirectedGraph<String>()
-        let staticTokens: [(TokenDefinition, String)] = nonFragmentTokens.compactMap { token in
-            if let staticToken = token.tokenSyntax?.staticTerminal() {
-                return (token, staticToken.contents)
+        var staticTokensMap: [String: [String]] = [:]
+        var dynamicTokens: [TokenDefinition] = []
+
+        for token in nonFragmentTokens {
+            if let staticTerminals = token.tokenSyntax?.staticTerminals() {
+                for staticTerminal in staticTerminals {
+                    staticTokensMap[token.name, default: []].append(staticTerminal.contents)
+                }
             } else {
-                return nil
+                dynamicTokens.append(token)
             }
         }
-        let staticTokensByLiteral =
-            Dictionary(grouping: staticTokens, by: \.1)
-            .mapValues({ $0.map(\.0) })
-        let dynamicTokens = nonFragmentTokens.filter({ $0.tokenSyntax?.isStatic() == false })
 
         let interpreter = TokenSyntaxInterpreter(tokenDefinitions: tokens)
 
         for dynamicToken in dynamicTokens {
-            for (literal, staticTokens) in staticTokensByLiteral {
-                guard interpreter.tokenFullyParses(dynamicToken, input: literal) else {
-                    continue
+            outerLoop:
+            for (tokenName, staticTerminals) in staticTokensMap {
+                for staticTerminal in staticTerminals {
+                    guard interpreter.tokenFullyParses(dynamicToken, input: staticTerminal) else {
+                        continue outerLoop
+                    }
                 }
 
                 if !graph.containsNode(dynamicToken.name) {
                     graph.addNode(dynamicToken.name)
                 }
-                for staticToken in staticTokens {
-                    if !graph.containsNode(staticToken.name) {
-                        graph.addNode(staticToken.name)
-                    }
-
-                    graph.addEdge(from: dynamicToken.name, to: staticToken.name)
+                if !graph.containsNode(tokenName) {
+                    graph.addNode(tokenName)
                 }
+
+                graph.addEdge(from: dynamicToken.name, to: tokenName)
             }
         }
 
