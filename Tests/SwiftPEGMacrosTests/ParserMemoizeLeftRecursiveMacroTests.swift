@@ -42,7 +42,7 @@ struct ParserMemoizeLeftRecursiveMacroTests {
                     self.restore(mark)
                     let priorReach = self.resetReach(mark)
 
-                    let result = __method__()
+                    let result: Any = __method__()
 
                     let endMark = self.mark()
                     let reach = self.resetReach(priorReach)
@@ -63,7 +63,7 @@ struct ParserMemoizeLeftRecursiveMacroTests {
                 self.restore(lastMark)
                 self.updateReach(reach)
 
-                let result = lastResult
+                let result: Any = lastResult
                 let endMark: Mark
                 if result != nil {
                     endMark = self.mark()

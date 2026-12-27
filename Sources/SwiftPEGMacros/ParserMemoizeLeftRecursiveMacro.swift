@@ -44,7 +44,7 @@ class ParserMemoizeLeftRecursiveMacroImplementation: ParserMemoizeMacroImplement
             self.restore(mark)
             let priorReach = self.resetReach(mark)
 
-            let result = \(invocation)
+            let result: \(typeToCache) = \(invocation)
 
             let endMark = self.mark()
             let reach = self.resetReach(priorReach)
@@ -65,7 +65,7 @@ class ParserMemoizeLeftRecursiveMacroImplementation: ParserMemoizeMacroImplement
         self.restore(lastMark)
         self.updateReach(reach)
 
-        let result = lastResult
+        let result: \(typeToCache) = lastResult
         let endMark: Mark
         if result != nil {
             endMark = self.mark()

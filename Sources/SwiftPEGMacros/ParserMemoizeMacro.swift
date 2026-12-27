@@ -163,7 +163,7 @@ class ParserMemoizeMacroImplementation {
         typeToCache: TypeSyntax
     ) -> CodeBlockItemListSyntax {
         return """
-        let result = \(invocation)
+        let result: \(typeToCache) = \(invocation)
         let mark = self.mark()
         let priorReach = self.resetReach(mark)
         \(cache)[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
