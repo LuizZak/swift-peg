@@ -29,7 +29,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = __method__()
+                let result: Any = __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -62,7 +62,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = __method__()
+                let result: T? = __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -95,7 +95,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = __method__()
+                let result: Any = __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 other.cache[0] [key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -128,7 +128,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = await m()
+                let result: Any = await m()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -161,7 +161,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = try await m()
+                let result: Any = try await m()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -194,7 +194,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = __method__()
+                let result: Any = __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -227,7 +227,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = try __method__()
+                let result: Any = try __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -260,7 +260,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = try __method__(a: a, b, c: _c)
+                let result: Any = try __method__(a: a, b, c: _c)
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -293,7 +293,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = try __method__()
+                let result: Int? = try __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -329,7 +329,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = try __method__()
+                let result: Int? = try __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
@@ -368,7 +368,7 @@ struct ParserMemoizeMacroTests {
                     self.restore(cached.mark)
                     return cached.realize()
                 }
-                let result = try __method__()
+                let result: Int? = try __method__()
                 let mark = self.mark()
                 let priorReach = self.resetReach(mark)
                 self.cache[key] = CacheEntry(mark: mark, reach: self.reach, result: result)
