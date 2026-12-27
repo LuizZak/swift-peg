@@ -436,23 +436,31 @@ extension CommonAbstract {
             guard let alt = self.alts.first, self.alts.count == 1 else {
                 return nil
             }
-            guard alt.trailExclusions.isEmpty else {
-                return nil
-            }
-            guard let item = alt.items.first, alt.items.count == 1 else {
-                return nil
-            }
-            guard case .atom(let atom) = item else {
-                return nil
-            }
-            guard atom.excluded.isEmpty else {
-                return nil
-            }
-            guard case .literal(let literal) = atom.terminal else {
+
+            return alt.staticTerminal()
+        }
+
+        /// If this token syntax represents a series of alts with static tokens,
+        /// returns the terminals associated with those static tokens from within
+        /// the syntax.
+        ///
+        /// If any of the alts include non-static constructs, such as loops,
+        /// references to other tokens, or exclusions, `nil` is returned, instead.
+        public func staticTerminals() -> [DualString]? {
+            if alts.isEmpty {
                 return nil
             }
 
-            return literal
+            var result: [DualString] = []
+            for alt in alts {
+                if let staticTerminal = alt.staticTerminal() {
+                    result.append(staticTerminal)
+                } else {
+                    return nil
+                }
+            }
+
+            return result
         }
 
         /// Returns `true` if this token syntax represents a terminal, i.e.
@@ -551,6 +559,37 @@ extension CommonAbstract {
         public init(items: [TokenItem], trailExclusions: [TokenExclusion]) {
             self.items = items
             self.trailExclusions = trailExclusions
+        }
+
+        /// Returns `true` if this token alt represents a static token, i.e.
+        /// a token alt that matches against a single literal terminal with
+        /// no repetitions or exclusions.
+        public func isStatic() -> Bool {
+            staticTerminal() != nil
+        }
+
+        /// If this token alt represents a static token, returns the terminal
+        /// associated with that static token from within the alt.
+        ///
+        /// - seealso: ``TokenAlt.isStatic()``
+        public func staticTerminal() -> DualString? {
+            guard self.trailExclusions.isEmpty else {
+                return nil
+            }
+            guard let item = self.items.first, self.items.count == 1 else {
+                return nil
+            }
+            guard case .atom(let atom) = item else {
+                return nil
+            }
+            guard atom.excluded.isEmpty else {
+                return nil
+            }
+            guard case .literal(let literal) = atom.terminal else {
+                return nil
+            }
+
+            return literal
         }
 
         /// Returns `true` if this alt can be considered a prefix of another,

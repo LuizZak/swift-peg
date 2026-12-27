@@ -572,11 +572,47 @@ struct GrammarProcessor_TokenSyntaxTests {
     }
 
     @Test
-    func tokenOcclusionGraph_occlusion_doesNotCheckAlts() throws {
+    func tokenOcclusionGraph_occlusion_checksStaticTerminalAlts() throws {
         let delegate = stubDelegate(tokensFile: #"""
-        $a: 'a' | 'aa' | 'aaa';
+        $a: 'aaa' | 'aa' | 'aa' ;
         $b: 'a'+ ;
         $c ;
+        """#)
+        let grammar = makeGrammar()
+        let sut = makeSut(delegate)
+
+        let processed = try sut.process(grammar)
+
+        assertEqual(processed.tokenOcclusionGraph.nodes, [
+            "a", "b",
+        ])
+        assertEqual(processed.tokenOcclusionGraph.edges, [
+            .init(start: "b", end: "a"),
+        ])
+    }
+
+    @Test
+    func tokenOcclusionGraph_occlusion_ignoresAltsWithNonStaticConstructs() throws {
+        let delegate = stubDelegate(tokensFile: #"""
+        $a: 'a'+ ;
+        $b: 'aaa' | 'aa' !'b' ;
+        $c: 'a'* | 'aa' ;
+        $d: 'aa' | !a 'aa' ;
+        """#)
+        let grammar = makeGrammar()
+        let sut = makeSut(delegate)
+
+        let processed = try sut.process(grammar)
+
+        assertEmpty(processed.tokenOcclusionGraph.nodes)
+        assertEmpty(processed.tokenOcclusionGraph.edges)
+    }
+
+    @Test
+    func tokenOcclusionGraph_occlusion_ignoresIfOneAltFailsParsing() throws {
+        let delegate = stubDelegate(tokensFile: #"""
+        $a: 'a'+ ;
+        $b: 'aaa' | 'aa' | 'b' ;
         """#)
         let grammar = makeGrammar()
         let sut = makeSut(delegate)

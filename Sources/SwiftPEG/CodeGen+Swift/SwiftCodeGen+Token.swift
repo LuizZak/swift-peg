@@ -388,22 +388,32 @@ extension SwiftCodeGen {
             ])
         }
 
-        func emitDependantCases(_ dependants: [InternalGrammar.TokenDefinition]) throws -> [SwitchCase] {
+        func emitDependantCases(_ dependants: [InternalGrammar.TokenDefinition], targetLength: Int?) throws -> [SwitchCase] {
             var result: [SwitchCase] = []
 
             for dependant in dependants {
-                guard let staticTerminal = dependant.tokenSyntax?.staticTerminal() else {
+                var casePatterns: [SwitchCase.CasePattern] = []
+
+                guard let staticTerminals = dependant.tokenSyntax?.staticTerminals() else {
                     throw Error.tokenDependantIsNotStatic(token, dependant: dependant)
                 }
 
-                let pattern = SwitchCase.CasePattern(pattern: .expression(tok_escapeLiteralExpression(staticTerminal)))
-                let body: [Statement] = [
-                    .return(returnExpForToken(dependant))
-                ]
+                for staticTerminal in staticTerminals {
+                    if targetLength == nil || staticTerminal.contents.count == targetLength {
+                        let pattern = SwitchCase.CasePattern(pattern: .expression(tok_escapeLiteralExpression(staticTerminal)))
+                        casePatterns.append(pattern)
+                    }
+                }
 
-                result.append(
-                    .init(casePatterns: [pattern], body: .init(statements: body))
-                )
+                if !casePatterns.isEmpty {
+                    let body: [Statement] = [
+                        .return(returnExpForToken(dependant))
+                    ]
+
+                    result.append(
+                        .init(casePatterns: casePatterns, body: .init(statements: body))
+                    )
+                }
             }
 
             return result
@@ -411,10 +421,14 @@ extension SwiftCodeGen {
 
         func emitDependantsSwitch(
             defaultReturnStmt: ReturnStatement,
-            _ dependants: [InternalGrammar.TokenDefinition]
+            _ dependants: [InternalGrammar.TokenDefinition],
+            targetLength: Int?
         ) throws -> SwitchExpression {
             let exp = Expression.identifier("stream").dot("substring")
-            let switchCases = try emitDependantCases(dependants.sorted(by: { $0.name < $1.name }))
+            let switchCases = try emitDependantCases(
+                dependants.sorted(by: { $0.name < $1.name }),
+                targetLength: targetLength
+            )
             let defaultCase = SwitchDefaultCase(statements: [
                 defaultReturnStmt.copy()
             ])
@@ -449,7 +463,7 @@ extension SwiftCodeGen {
             }
 
             guard settings.emitLengthSwitchPhaseInTokenOcclusionSwitch else {
-                let switchExpr = try emitDependantsSwitch(defaultReturnStmt: returnStmt, dependants)
+                let switchExpr = try emitDependantsSwitch(defaultReturnStmt: returnStmt, dependants, targetLength: nil)
                 ifStatements.append(.expression(switchExpr))
                 break ifBody
             }
@@ -461,18 +475,20 @@ extension SwiftCodeGen {
             // more granular.
             var byLength: [Int: [InternalGrammar.TokenDefinition]] = [:]
             for dependant in dependants {
-                guard let staticTerminal = dependant.tokenSyntax?.staticTerminal() else {
+                guard let staticTerminals = dependant.tokenSyntax?.staticTerminals() else {
                     throw Error.tokenDependantIsNotStatic(token, dependant: dependant)
                 }
 
-                byLength[staticTerminal.contents.count, default: []].append(dependant)
+                for staticTerminal in staticTerminals {
+                    byLength[staticTerminal.contents.count, default: []].append(dependant)
+                }
             }
 
             guard
                 byLength.count >= 3,
                 byLength.contains(where: { $0.value.count > 1 })
             else {
-                let switchExpr = try emitDependantsSwitch(defaultReturnStmt: returnStmt, dependants)
+                let switchExpr = try emitDependantsSwitch(defaultReturnStmt: returnStmt, dependants, targetLength: nil)
                 ifStatements.append(.expression(switchExpr))
                 break ifBody
             }
@@ -485,7 +501,8 @@ extension SwiftCodeGen {
                         .expression(
                         try emitDependantsSwitch(
                             defaultReturnStmt: returnStmt,
-                            dependants
+                            dependants,
+                            targetLength: length
                         ))
                     ])
                 )
