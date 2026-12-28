@@ -65,9 +65,9 @@ struct PerformanceTest: ParsableCommand {
     func runParse(_ source: String) throws {
         let stopwatch = Stopwatch.start()
 
-        let parser = GrammarParser.makeParser(source: source)
+        let (result, parser) = try GrammarParser.parseGrammar(source: source)
 
-        guard let result = try parser.start(), try parser.isEOF() else {
+        guard let result = result, try parser.isEOF() else {
             throw parser.makeSyntaxError()
         }
 
