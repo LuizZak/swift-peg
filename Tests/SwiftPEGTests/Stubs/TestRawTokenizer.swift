@@ -18,7 +18,7 @@ class TestRawTokenizer<T: RawTokenType> {
     var next_calls: [Result<T?, Error>] = []
     var next_callCount: Int = 0
 
-    func next() throws -> (rawToken: T, location: Int)? {
+    func next() throws -> (rawToken: T, location: Location)? {
         next_callCount += 1
 
         guard !isEOF else {
@@ -34,7 +34,7 @@ class TestRawTokenizer<T: RawTokenType> {
         defer { index += 1 }
 
         next_calls.append(.success(tokens[index]))
-        return (tokens[index], index)
+        return (tokens[index], FileSourceLocation(index))
     }
 
     struct GenericError: Error { }
@@ -42,7 +42,7 @@ class TestRawTokenizer<T: RawTokenType> {
 
 extension TestRawTokenizer: RawTokenizerType {
     typealias Token = T
-    typealias Location = Int
+    typealias Location = FileSourceLocation
 
     var isEOF: Bool { index >= tokens.count }
 }
@@ -66,4 +66,10 @@ extension Int: RawTokenType {
 extension Int: TokenKindType {
     public static var whitespace: Int { -999 }
     public var isSkipChannel: Bool { self == -999 }
+}
+
+extension FileSourceLocation {
+    init(_ line: Int) {
+        self.init(line: line, column: 1)
+    }
 }

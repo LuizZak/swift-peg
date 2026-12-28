@@ -51,7 +51,7 @@ struct SwiftPEGGrammar_StringTests {
 private func makeSut(
     fromStringToken token: SwiftPEGGrammar.Token
 ) throws -> SwiftPEGGrammar.GrammarString {
-    try .fromStringToken(token, 0)
+    try .fromStringToken(token, .invalid)
 }
 
 private func makeStringToken(

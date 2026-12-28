@@ -15,7 +15,7 @@ public enum CommonAbstract {
         case fromSource(
             contents: String,
             original: String,
-            location: any (Hashable & Comparable & Sendable)
+            location: FileSourceLocation
         )
 
         /// A dual string that contains only a raw representation, and was generated

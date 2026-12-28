@@ -74,7 +74,7 @@ struct GrammarProcessorTests {
 
         assertCount(sut.errors, 1)
         assertEqual(sut.test_errorMessages(), """
-            Named item '_a' @ 0 is not valid: Names cannot start with '_'
+            Named item '_a' @ <unknown location> is not valid: Names cannot start with '_'
             """)
     }
 
@@ -93,7 +93,7 @@ struct GrammarProcessorTests {
 
         assertCount(sut.errors, 1)
         assertEqual(sut.test_errorMessages(), """
-            Reference to unknown identifier 'a' @ 0 in rule 'start'. \
+            Reference to unknown identifier 'a' @ <unknown location> in rule 'start'. \
             Did you forget to forward-declare a token with '@token a;' or define \
             it in '@tokensFile "<file.tokens>"'?
             """)
@@ -119,7 +119,7 @@ struct GrammarProcessorTests {
 
         assertCount(sut.errors, 1)
         assertEqual(sut.test_errorMessages(), """
-            Invalid parameter reference: expected 0, found 1 parameter(s). @ 'a' @ 0 in rule 'start'.
+            Invalid parameter reference: expected 0, found 1 parameter(s). @ 'a' @ <unknown location> in rule 'start'.
             """)
     }
 
@@ -143,7 +143,7 @@ struct GrammarProcessorTests {
 
         assertCount(sut.errors, 1)
         assertEqual(sut.test_errorMessages(), """
-            Invalid parameter reference: expected 1, found none. @ 'a' @ 0 in rule 'start'.
+            Invalid parameter reference: expected 1, found none. @ 'a' @ <unknown location> in rule 'start'.
             """)
     }
 
@@ -164,7 +164,7 @@ struct GrammarProcessorTests {
 
         assertCount(sut.errors, 1)
         assertEqual(sut.test_errorMessages(), """
-            Invalid parameter reference: tokens cannot be parameterized @ 'b' @ 0 in rule 'start'.
+            Invalid parameter reference: tokens cannot be parameterized @ 'b' @ <unknown location> in rule 'start'.
             """)
     }
 
@@ -188,7 +188,7 @@ struct GrammarProcessorTests {
 
         assertCount(sut.errors, 1)
         assertEqual(sut.test_errorMessages(), """
-            Invalid parameter reference: expected label 'a', found 'b'. @ 'a' @ 0 in rule 'start'.
+            Invalid parameter reference: expected label 'a', found 'b'. @ 'a' @ <unknown location> in rule 'start'.
             """)
     }
 
@@ -212,7 +212,7 @@ struct GrammarProcessorTests {
 
         assertCount(sut.errors, 1)
         assertEqual(sut.test_errorMessages(), """
-            Reference to token fragment 'a' @ 0 found in parser in rule 'start'. \
+            Reference to token fragment 'a' @ <unknown location> found in parser in rule 'start'. \
             Token fragments cannot be referred by the parser, and can only be used as part of definition of tokens.
             """)
     }
@@ -521,7 +521,7 @@ private func makeIdent(_ ident: String) -> SwiftPEGGrammar.Token {
 }
 
 private func makeString(_ string: String) -> SwiftPEGGrammar.GrammarString {
-    .init(pieces: [.literal(string)], quote: .doubleQuote, location: 0)
+    .init(pieces: [.literal(string)], quote: .doubleQuote, location: .invalid)
 }
 
 private func makeEdge(_ start: String, _ end: String) -> RuleDependencyGraph.Edge {

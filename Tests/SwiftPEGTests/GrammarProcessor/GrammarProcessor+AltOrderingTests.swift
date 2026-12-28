@@ -38,7 +38,7 @@ struct GrammarProcessor_AltOrderingTests {
         })
         assertEqual(diags, 1)
         assertEqual(sut.test_diagnosticMessages(), """
-            Alt 'a' @ 0 always succeeds before 'a b' @ 0 can be tried in rule rule1 @ 0.
+            Alt 'a' @ <unknown location> always succeeds before 'a b' @ <unknown location> can be tried in rule rule1 @ <unknown location>.
             """)
     }
 
@@ -78,7 +78,7 @@ struct GrammarProcessor_AltOrderingTests {
         })
         assertEqual(diags, 1)
         assertEqual(sut.test_diagnosticMessages(), """
-            Alt 'a' @ 0 always succeeds before 'a b' @ 0 can be tried in rule rule1 @ 0.
+            Alt 'a' @ <unknown location> always succeeds before 'a b' @ <unknown location> can be tried in rule rule1 @ <unknown location>.
             """)
     }
 

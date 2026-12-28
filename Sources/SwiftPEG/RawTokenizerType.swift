@@ -2,15 +2,15 @@
 /// source. This type must be wrapped by a `Tokenizer` class in order to be used
 /// by a parser.
 public protocol RawTokenizerType {
-    /// The token type that this tokenizer produces.
-    associatedtype RawToken: RawTokenType
-
-    /// An associated type that indicates locations of tokens that are produced
-    /// by this tokenizer.
+    /// A type that indicates locations of tokens that are produced by this
+    /// tokenizer.
     ///
     /// Normally used to diagnose parsing errors according to line/column or some
     /// other locatable, indexable value.
-    associatedtype Location: Hashable, Comparable, Sendable
+    typealias Location = FileSourceLocation
+
+    /// The token type that this tokenizer produces.
+    associatedtype RawToken: RawTokenType
 
     /// Error that can be raised by `next()`.
     associatedtype NextTokenError: Error = any Error

@@ -232,7 +232,7 @@ class FixtureTestRunner {
     }
 
     func _line(of node: Node) -> Int {
-        (node.location as! FileSourceLocation).line
+        node.location.line
     }
 
     /// Creates a test context for a given fixture test.
@@ -296,12 +296,7 @@ class FixtureTestRunner {
                 )
 
             case .grammarMetaProperty(let url, let meta):
-                let lineOffset =
-                    if let location = meta.location as? FileSourceLocation {
-                        location.line
-                    } else {
-                        1
-                    }
+                let lineOffset = meta.location.line
 
                 Issue.record(
                     Comment(stringLiteral: message),

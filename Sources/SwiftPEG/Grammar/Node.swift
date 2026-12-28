@@ -41,7 +41,7 @@ open class Node {
     /// A location associated with this node when it was parsed by a tokenizer.
     ///
     /// Initialized by default as `0`.
-    open var location: any (Hashable & Comparable) = 0
+    open var location: FileSourceLocation = FileSourceLocation.invalid
 
     public init() {
     }

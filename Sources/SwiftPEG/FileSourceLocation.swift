@@ -1,15 +1,27 @@
 /// A location for use in raw tokenizers that read contents from a file string
 /// buffer that can be located in terms of line/columns.
 public struct FileSourceLocation: Hashable, CustomStringConvertible, Sendable, BitwiseCopyable {
+    /// Represents an invalid/unknown file source location.
+    public static let invalid = FileSourceLocation(line: -1, column: -1)
+
     /// The 1-based line index for this location.
     public var line: Int
 
     /// The 1-based column index for this location.
     public var column: Int
 
+    /// Returns whether this file source location represents a valid source location.
+    public var isValid: Bool {
+        line >= 0 && column >= 0
+    }
+
     @inlinable
     public var description: String {
-        "line \(line) column \(column)"
+        if isValid {
+            "line \(line) column \(column)"
+        } else {
+            "<unknown location>"
+        }
     }
 
     @inlinable

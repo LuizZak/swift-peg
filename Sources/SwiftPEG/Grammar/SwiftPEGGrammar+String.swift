@@ -3,12 +3,12 @@ extension SwiftPEGGrammar {
     public struct GrammarString: Hashable, Sendable {
         internal var pieces: [Piece]
         internal var quote: Quote
-        internal var location: any (Hashable & Comparable & Sendable)
+        internal var location: FileSourceLocation
 
         public init(
             pieces: [Piece],
             quote: Self.Quote,
-            location: any (Hashable & Comparable & Sendable)
+            location: FileSourceLocation
         ) {
             self.pieces = pieces
             self.quote = quote
@@ -45,7 +45,7 @@ extension SwiftPEGGrammar {
         /// string contains unrecognized escape sequences.
         public static func fromStringToken(
             _ token: SwiftPEGGrammar.Token,
-            _ location: any (Hashable & Comparable & Sendable)
+            _ location: FileSourceLocation
         ) throws -> Self {
             guard token.kind == .string else {
                 throw Error.unrecognizedStringToken

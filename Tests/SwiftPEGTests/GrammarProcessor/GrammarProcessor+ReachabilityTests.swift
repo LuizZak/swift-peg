@@ -42,7 +42,7 @@ struct GrammarProcessor_ReachabilityTests {
         })
         assertEqual(diags, 1)
         assertEqual(sut.test_diagnosticMessages(), """
-            Rule 'rule3' @ 0 is not reachable from the set start rule 'start'.
+            Rule 'rule3' @ <unknown location> is not reachable from the set start rule 'start'.
             """)
 
         // Act 2
@@ -63,8 +63,8 @@ struct GrammarProcessor_ReachabilityTests {
         })
         assertEqual(diags, 2)
         assertEqual(sut.test_diagnosticMessages(), """
-            Rule 'rule3' @ 0 is not reachable from the set start rule 'start'.
-            Rule 'start' @ 0 is not reachable from the set start rule 'rule3'.
+            Rule 'rule3' @ <unknown location> is not reachable from the set start rule 'start'.
+            Rule 'start' @ <unknown location> is not reachable from the set start rule 'rule3'.
             """)
     }
 

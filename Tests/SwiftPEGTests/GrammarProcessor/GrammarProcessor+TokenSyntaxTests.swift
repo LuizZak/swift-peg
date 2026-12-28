@@ -785,7 +785,7 @@ private func makeIdent(_ ident: String) -> SwiftPEGGrammar.Token {
 }
 
 private func makeString(_ string: String) -> SwiftPEGGrammar.GrammarString {
-    .init(pieces: [.literal(string)], quote: .doubleQuote, location: 0)
+    .init(pieces: [.literal(string)], quote: .doubleQuote, location: .invalid)
 }
 
 private func parseTokens(
