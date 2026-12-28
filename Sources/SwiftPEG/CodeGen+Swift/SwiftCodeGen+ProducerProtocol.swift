@@ -139,7 +139,7 @@ extension SwiftCodeGen {
         )
     }
 
-    func generateDefaultProducerProtocol(
+    func generateProducerProtocolImplementation(
         _ protocolInfo: ProducerProtocolInfo,
         _ implementationInfo: ProducerProtocolImplementationInfo
     ) throws -> ClassDecl {
@@ -158,6 +158,17 @@ extension SwiftCodeGen {
                 protocolInfo,
                 implementationInfo
             ).map { .typealias($0) }
+        )
+        members.append(
+            .initializer(
+                .init(
+                    leadingComments: [],
+                    attributes: [],
+                    accessLevel: .public,
+                    parameters: [],
+                    body: []
+                )
+            )
         )
         members.append(
             contentsOf: try generateDefaultProducerMethods(
