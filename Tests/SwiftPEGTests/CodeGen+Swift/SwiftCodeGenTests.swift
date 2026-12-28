@@ -753,6 +753,9 @@ struct SwiftCodeGenTests {
                 public typealias BProduction = Node
                 public typealias AAndBProduction = Node
 
+                public init() {
+                }
+
                 @inlinable
                 public func produce_a_alt1(_mark: Mark) throws -> AProduction {
                     return Node()
@@ -902,6 +905,9 @@ struct SwiftCodeGenTests {
                 public typealias Token = Tokenizer<RawTokenizer>.Token
                 public typealias AProduction = Node
 
+                public init() {
+                }
+
                 @inlinable
                 public func produce_a_alt1(_mark: Mark, `inout`: Node) throws -> AProduction {
                     return `inout`
@@ -973,6 +979,9 @@ struct SwiftCodeGenTests {
                 public typealias Mark = Tokenizer<RawTokenizer>.Mark
                 public typealias Token = Tokenizer<RawTokenizer>.Token
                 public typealias AProduction = Node
+
+                public init() {
+                }
 
                 @inlinable
                 public func produce_a_alt1(_mark: Mark, add: [Token]?) throws -> AProduction {
@@ -1059,6 +1068,9 @@ struct SwiftCodeGenTests {
                 public typealias Token = Tokenizer<RawTokenizer>.Token
                 public typealias AProduction = Node
 
+                public init() {
+                }
+
                 @inlinable
                 public func produce_a_alt1(_mark: Mark, add: [Token]?) throws -> AProduction {
                     return add
@@ -1069,6 +1081,9 @@ struct SwiftCodeGenTests {
                 public typealias Mark = Tokenizer<RawTokenizer>.Mark
                 public typealias Token = Tokenizer<RawTokenizer>.Token
                 public typealias AProduction = Void
+
+                public init() {
+                }
 
                 @inlinable
                 public func produce_a_alt1(_mark: Mark, add: [Token]?) throws -> AProduction {

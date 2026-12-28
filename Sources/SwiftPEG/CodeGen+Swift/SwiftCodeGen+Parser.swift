@@ -74,11 +74,11 @@ extension SwiftCodeGen {
                 }
 
             let info = generateDefaultProducerImplementationInfo()
-            result.append(.class(try generateDefaultProducerProtocol(protocolInfo, info)))
+            result.append(.class(try generateProducerProtocolImplementation(protocolInfo, info)))
 
             if settings.emitVoidProducer {
                 let info = generateVoidProducerImplementationInfo()
-                result.append(.class(try generateDefaultProducerProtocol(protocolInfo, info)))
+                result.append(.class(try generateProducerProtocolImplementation(protocolInfo, info)))
             }
 
             self.producerProtocol = protocolInfo
