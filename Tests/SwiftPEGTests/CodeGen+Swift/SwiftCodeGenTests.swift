@@ -688,6 +688,7 @@ struct SwiftCodeGenTests {
     }
 
     @Test
+<<<<<<< Updated upstream
     func generateParser_emitProducerProtocol_true() throws {
         let grammar = makeGrammar([
             .init(name: "a", alts: [
@@ -1138,6 +1139,8 @@ struct SwiftCodeGenTests {
     }
 
     @Test
+=======
+>>>>>>> Stashed changes
     func generateParser_specializeRawTokenizer() throws {
         let grammar = try parseInternalGrammar("""
         start: 'a' ;
