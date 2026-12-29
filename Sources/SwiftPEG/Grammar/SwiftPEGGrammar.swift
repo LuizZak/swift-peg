@@ -41,7 +41,7 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// meta:
-    ///     | "@" name=IDENTIFIER values=metaValue* ';'
+    ///     | "@" name=identifier values=metaValue* ';'
     ///     ;
     /// ```
     @GeneratedNodeType<Node>
@@ -95,7 +95,7 @@ extension SwiftPEGGrammar {
     ///
     /// Represents the construct:
     /// ```
-    /// metaValueIdent: IDENTIFIER ;
+    /// metaValueIdent: identifier ;
     /// ```
     @GeneratedNodeType<Node>(overrideDeepCopyType: "MetaValue")
     public final class MetaIdentifierValue: MetaValue {
@@ -115,7 +115,7 @@ extension SwiftPEGGrammar {
     ///
     /// Represents the construct:
     /// ```
-    /// metaValueString: STRING ;
+    /// metaValueString: string ;
     /// ```
     @GeneratedNodeType<Node>(overrideDeepCopyType: "MetaValue")
     public final class MetaStringValue: MetaValue {
@@ -221,8 +221,8 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// ruleName:
-    ///     | name=IDENTIFIER '[' type=swiftType ']'
-    ///     | name=IDENTIFIER
+    ///     | name=identifier '[' type=swiftType ']'
+    ///     | name=identifier
     ///     ;
     /// ```
     @GeneratedNodeType<Node>
@@ -265,7 +265,7 @@ extension SwiftPEGGrammar {
     ///
     /// Represents the construct:
     /// ```
-    /// ruleParameter: IDENTIFIER ':' swiftType ;
+    /// ruleParameter: identifier ':' swiftType ;
     /// ```
     @GeneratedNodeType<Node>
     public final class RuleParameter: GrammarNode {
@@ -351,7 +351,7 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// altLabel:
-    ///     | name=IDENTIFIER ':'
+    ///     | name=identifier ':'
     ///     ;
     /// ```
     @GeneratedNodeType<Node>
@@ -366,8 +366,8 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// namedItem:
-    ///     | name=IDENTIFIER '[' type=swiftType ']' '=' item
-    ///     | name=IDENTIFIER '=' item
+    ///     | name=identifier '[' type=swiftType ']' '=' item
+    ///     | name=identifier '=' item
     ///     | item
     ///     | lookahead
     ///     ;
@@ -835,7 +835,7 @@ extension SwiftPEGGrammar {
     /// ```
     /// atom:
     ///     | '(' alts ')'
-    ///     | IDENTIFIER
+    ///     | identifier
     ///     | string
     ///     ;
     /// ```
@@ -932,7 +932,7 @@ extension SwiftPEGGrammar {
     ///
     /// Represents the construct:
     /// ```
-    /// atom: IDENTIFIER atomParameters? ;
+    /// atom: identifier atomParameters? ;
     /// ```
     @GeneratedNodeType<Node>(overrideDeepCopyType: "Atom")
     public final class IdentAtom: Atom {
@@ -1013,7 +1013,7 @@ extension SwiftPEGGrammar {
     ///
     /// Represents the construct:
     /// ```
-    /// atomParameter: IDENTIFIER ':' action ;
+    /// atomParameter: identifier ':' action ;
     /// ```
     @GeneratedNodeType<Node>
     public final class AtomParameter: GrammarNode {
@@ -1077,7 +1077,7 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// actionAttribute:
-    ///     | '@' IDENTIFIER
+    ///     | '@' identifier
     ///     ;
     /// ```
     @GeneratedNodeType<Node>
@@ -1110,10 +1110,10 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// tokenDefinition:
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=STRING ']' ':' tokenSyntax ';'
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER '[' tokenCodeReference=STRING ']' ';'
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER ':' tokenSyntax ';'
-    ///     | tokenOrFragmentSpecifier name=IDENTIFIER ';'
+    ///     | tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=string ']' ':' tokenSyntax ';'
+    ///     | tokenOrFragmentSpecifier name=identifier '[' tokenCodeReference=string ']' ';'
+    ///     | tokenOrFragmentSpecifier name=identifier ':' tokenSyntax ';'
+    ///     | tokenOrFragmentSpecifier name=identifier ';'
     ///     ;
     ///
     /// tokenOrFragmentSpecifier:
@@ -1146,8 +1146,8 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// tokenChannelDeclaration:
-    ///     | '@' IDENTIFIER IDENTIFIER '~>' tokenChannelTarget ';'
-    ///     | '@' IDENTIFIER IDENTIFIER? ';'
+    ///     | '@' identifier identifier '~>' tokenChannelTarget ';'
+    ///     | '@' identifier identifier? ';'
     ///     ;
     /// ```
     @GeneratedNodeType<Node>(overrideDeepCopyType: "TokenFileDeclaration")
@@ -1164,7 +1164,7 @@ extension SwiftPEGGrammar {
     /// Represents the construct:
     /// ```
     /// tokenChannelTarget:
-    ///     | IDENTIFIER
+    ///     | identifier
     ///     ;
     /// ```
     @GeneratedNodeType<Node>
