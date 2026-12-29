@@ -309,7 +309,7 @@ extension SwiftPEGGrammar {
     public final class RuleAttribute: GrammarNode {
         /// The name of this attribute.
         @NodeRequired
-        public var name: Token
+        public var name: RawToken
 
         /// A list of associated attribute arguments.
         @NodeProperty
@@ -344,7 +344,7 @@ extension SwiftPEGGrammar {
     public final class RuleAttributeArgument: GrammarNode {
         /// An optional label associated with this argument.
         @NodeRequired
-        public var label: Token?
+        public var label: RawToken?
 
         /// The value associated with this argument.
         @NodeProperty
@@ -370,7 +370,7 @@ extension SwiftPEGGrammar {
             self.init(value: .string(string))
         }
 
-        public convenience init(identifier: Token) {
+        public convenience init(identifier: RawToken) {
             self.init(value: .identifier(identifier))
         }
 
@@ -381,7 +381,7 @@ extension SwiftPEGGrammar {
         /// Represents an accepted value for a rule attribute value.
         public enum Value: Hashable, Sendable {
             case string(GrammarString)
-            case identifier(Token)
+            case identifier(RawToken)
             case integer(Int)
         }
     }

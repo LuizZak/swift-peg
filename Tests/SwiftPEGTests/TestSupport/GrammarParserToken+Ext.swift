@@ -135,10 +135,10 @@ extension GrammarParserToken {
     }
 
     static var forwardSlash: Self {
-        .init(kind: .forwardSlash, string: "")
+        .init(kind: .forwardSlash, string: Substring(Self.TokenKind.forwardSlash.description))
     }
 
     static var backslash: Self {
-        .init(kind: .backslash, string: "")
+        .init(kind: .backslash, string: Substring(Self.TokenKind.backslash.description))
     }
 }

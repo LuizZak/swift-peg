@@ -98,8 +98,8 @@ struct GrammarParserTests {
 
     @Test
     func grammar_largeGrammar_returnsGrammar() throws {
-        var tokens: [SwiftPEGGrammar.RawToken] = []
-        let tokensToCopy: [SwiftPEGGrammar.RawToken] = [
+        var tokens: [GrammarParserToken] = []
+        let tokensToCopy: [GrammarParserToken] = [
             "ruleA", ":",
                 "|", "'a'",
                 "|", "'b'",
@@ -407,15 +407,15 @@ private func makeSut<Raw: RawTokenizerType>(_ tokenizer: Raw) -> GrammarParser<R
     return GrammarParser(raw: tokenizer)
 }
 
-private func parseToken<StringType>(_ string: StringType, sourceLocation: SourceLocation = #_sourceLocation) throws -> SwiftPEGGrammar.Token where StringType: StringProtocol, StringType.SubSequence == Substring {
+private func parseToken<StringType>(_ string: StringType, sourceLocation: SourceLocation = #_sourceLocation) throws -> GrammarParserToken where StringType: StringProtocol, StringType.SubSequence == Substring {
     var stream = StringStream(source: string)
 
-    return try #require(SwiftPEGGrammar.Token.from(stream: &stream), sourceLocation: sourceLocation)
+    return try #require(GrammarParserToken.from(stream: &stream), sourceLocation: sourceLocation)
 }
 
 private func parseStringToken(_ string: String) throws -> SwiftPEGGrammar.GrammarString {
     let token = try parseToken(string)
-    return try SwiftPEGGrammar.GrammarString.fromStringToken(token, 0)
+    return try SwiftPEGGrammar.GrammarString.fromStringToken(token, .invalid)
 }
 
 private func stubTestTokenizer(_ tokens: [GrammarParserToken]) -> TestGrammarTokenizer {
