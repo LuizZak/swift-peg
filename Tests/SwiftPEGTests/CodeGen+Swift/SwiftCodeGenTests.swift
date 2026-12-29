@@ -37,9 +37,9 @@ struct SwiftCodeGenTests {
     }
 
     @Test
-    func generateParser_anyTokenAtom_returnsNextToken() throws {
+    func generateParser_memoizedRule() throws {
         let grammar = makeGrammar([
-            .init(name: "a", alts: [
+            .init(attributes: [.init(name: "memoized")], name: "a", alts: [
                 .init(namedItems: [
                     .item(.atom(.anyToken("ANY"))),
                 ]),
@@ -76,6 +76,44 @@ struct SwiftCodeGenTests {
     }
 
     @Test
+    func generateParser_anyTokenAtom_returnsNextToken() throws {
+        let grammar = makeGrammar([
+            .init(name: "a", alts: [
+                .init(namedItems: [
+                    .item(.atom(.anyToken("ANY"))),
+                ]),
+            ]),
+        ])
+        let sut = makeSut(grammar)
+
+        let result = try sut.generateParser()
+
+        diffTest(expected: """
+            // TestParser
+            extension TestParser {
+                /// ```
+                /// a:
+                ///     | ANY
+                ///     ;
+                /// ```
+                @inlinable
+                public func a() throws -> Node? {
+                    let _mark: Mark = self.mark()
+
+                    if let any = try self.nextToken() {
+                        return any
+                    }
+
+                    self.restore(_mark)
+
+                    return nil
+                }
+            }
+
+            """).diff(result)
+    }
+
+    @Test
     func generateParser_anyReturn_returnsNode() throws {
         let grammar = makeGrammar([
             .init(name: "a", type: "Any", alts: [
@@ -96,9 +134,8 @@ struct SwiftCodeGenTests {
                 ///     | '+'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Any? {
+                public func a() throws -> Any? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect("+") {
@@ -160,9 +197,8 @@ struct SwiftCodeGenTests {
                 ///     | b
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let b = try self.b() {
@@ -200,9 +236,8 @@ struct SwiftCodeGenTests {
                 ///     | a
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let a: Node = try self.a() {
@@ -220,9 +255,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b' c+
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("a") {
@@ -250,9 +284,8 @@ struct SwiftCodeGenTests {
                 ///     | 'aa'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> B? {
+                public func b() throws -> B? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("aa") {
@@ -269,9 +302,8 @@ struct SwiftCodeGenTests {
                 ///     | ','.d+
                 ///     ;
                 /// ```
-                @memoized("c")
                 @inlinable
-                public func __c() throws -> Node? {
+                public func c() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -294,9 +326,8 @@ struct SwiftCodeGenTests {
                 ///     | 'a'? b?
                 ///     ;
                 /// ```
-                @memoized("d")
                 @inlinable
-                public func __d() throws -> D? {
+                public func d() throws -> D? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -343,9 +374,8 @@ struct SwiftCodeGenTests {
                 ///     | b[CustomType]
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let _: CustomType = try self.expect("b") {
@@ -362,9 +392,8 @@ struct SwiftCodeGenTests {
                 ///     | a[CustomType]
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> Node? {
+                public func b() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let a: CustomType = try self.a() {
@@ -404,9 +433,8 @@ struct SwiftCodeGenTests {
                 ///     | a
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let _: Node = try self.a() {
@@ -424,9 +452,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b' c+
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let a: Token = try self.expect("a") {
@@ -454,9 +481,8 @@ struct SwiftCodeGenTests {
                 ///     | 'aa'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> B? {
+                public func b() throws -> B? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("aa") {
@@ -473,9 +499,8 @@ struct SwiftCodeGenTests {
                 ///     | d=','.d+
                 ///     ;
                 /// ```
-                @memoized("c")
                 @inlinable
-                public func __c() throws -> Node? {
+                public func c() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -498,9 +523,8 @@ struct SwiftCodeGenTests {
                 ///     | 'a'? b?
                 ///     ;
                 /// ```
-                @memoized("d")
                 @inlinable
-                public func __d() throws -> D? {
+                public func d() throws -> D? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -546,9 +570,8 @@ struct SwiftCodeGenTests {
                 ///     | '+'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let ADD = try self.expect(.ADD) {
@@ -591,9 +614,8 @@ struct SwiftCodeGenTests {
                 ///     | '+'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect(.ADD) {
@@ -646,9 +668,8 @@ struct SwiftCodeGenTests {
                 ///     | '+'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     if let _ = try self.expect(.ADD) {
                         return Node()
                     }
@@ -662,9 +683,8 @@ struct SwiftCodeGenTests {
                 ///     | '-'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> Node? {
+                public func b() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -706,10 +726,9 @@ struct SwiftCodeGenTests {
                 ///     | 'a'
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
                 @specialized(where RawTokenizer == SomeRawTokenizer)
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect("a") {
@@ -750,9 +769,8 @@ struct SwiftCodeGenTests {
                 ///     | b '+' c
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -795,9 +813,8 @@ struct SwiftCodeGenTests {
                 ///     | b '\' c
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -849,9 +866,8 @@ struct SwiftCodeGenTests {
                 ///     | default+< '\'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -884,9 +900,8 @@ struct SwiftCodeGenTests {
                 ///     | default+< '\'
                 ///     ;
                 /// ```
-                @memoized("_a_nsr")
                 @inlinable
-                public func ___a_nsr() throws -> [Node]? {
+                public func _a_nsr() throws -> [Node]? {
                     let _mark: Mark = self.mark()
 
                     var _current: [Node] = []
@@ -948,9 +963,8 @@ struct SwiftCodeGenTests {
                 ///     | b '+' c '\'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -972,9 +986,8 @@ struct SwiftCodeGenTests {
                 ///     | b ADD c '*'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> Node? {
+                public func b() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1033,9 +1046,8 @@ struct SwiftCodeGenTests {
                 ///     | b '+' c BACKSLASH
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1057,9 +1069,8 @@ struct SwiftCodeGenTests {
                 ///     | b ADD c '*'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> Node? {
+                public func b() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1103,9 +1114,8 @@ struct SwiftCodeGenTests {
                 ///     | '+' { anAction }
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Any? {
+                public func a() throws -> Any? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect("+") {
@@ -1144,9 +1154,8 @@ struct SwiftCodeGenTests {
                 ///     | '+' { anAction }
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Any? {
+                public func a() throws -> Any? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect("+") {
@@ -1185,9 +1194,8 @@ struct SwiftCodeGenTests {
                 ///     | b _=c b
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1236,9 +1244,8 @@ struct SwiftCodeGenTests {
                 ///     | b _=c b
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1291,9 +1298,8 @@ struct SwiftCodeGenTests {
                 ///     | b _=c _=d
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1339,9 +1345,8 @@ struct SwiftCodeGenTests {
                 ///     | ADD
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let add = try self.expect(kind: .add) {
@@ -1381,9 +1386,8 @@ struct SwiftCodeGenTests {
                 ///     | '+'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect(.ADD) {
@@ -1418,9 +1422,8 @@ struct SwiftCodeGenTests {
                 ///     | b
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> SomeType? {
+                public func a() throws -> SomeType? {
                     let _mark: Mark = self.mark()
 
                     if let b = try self.b() {
@@ -1455,9 +1458,8 @@ struct SwiftCodeGenTests {
                 ///     | b.c+
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1498,9 +1500,8 @@ struct SwiftCodeGenTests {
                 ///     | b { CustomAction() }
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let b = try self.b() {
@@ -1537,9 +1538,8 @@ struct SwiftCodeGenTests {
                 ///     | c { CustomActionC() }
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let b = try self.b() {
@@ -1582,9 +1582,8 @@ struct SwiftCodeGenTests {
                 ///     | c { CAction() } !!{ OtherCustomAction() }
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if let b = try self.b() {
@@ -1628,9 +1627,8 @@ struct SwiftCodeGenTests {
                 ///     | &&('a' | 'b')
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1652,9 +1650,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b' { () }
                 ///     ;
                 /// ```
-                @memoized("_start__group_")
                 @inlinable
-                public func ___start__group_() throws -> Void? {
+                public func _start__group_() throws -> Void? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect("a") {
@@ -1694,9 +1691,8 @@ struct SwiftCodeGenTests {
                 ///     | b c d?
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> ANode? {
+                public func a() throws -> ANode? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1735,9 +1731,8 @@ struct SwiftCodeGenTests {
                 ///     | b c (d e)
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> ANode? {
+                public func a() throws -> ANode? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1780,9 +1775,8 @@ struct SwiftCodeGenTests {
                 ///     | a (a: b+ cBind=c 'd')
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1802,9 +1796,8 @@ struct SwiftCodeGenTests {
                 ///     | 'a'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> A? {
+                public func a() throws -> A? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("a") {
@@ -1821,9 +1814,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> B? {
+                public func b() throws -> B? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("b") {
@@ -1840,9 +1832,8 @@ struct SwiftCodeGenTests {
                 ///     | 'c'? 'e'
                 ///     ;
                 /// ```
-                @memoized("c")
                 @inlinable
-                public func __c() throws -> C? {
+                public func c() throws -> C? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1862,9 +1853,8 @@ struct SwiftCodeGenTests {
                 ///     | a: b+ cBind=c 'd' { (b: b, cBind: cBind) }
                 ///     ;
                 /// ```
-                @memoized("_start__group_")
                 @inlinable
-                public func ___start__group_() throws -> ([B], C)? {
+                public func _start__group_() throws -> ([B], C)? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1908,9 +1898,8 @@ struct SwiftCodeGenTests {
                 ///     | a (b+ cBind=c 'd')?
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1930,9 +1919,8 @@ struct SwiftCodeGenTests {
                 ///     | 'a'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> A? {
+                public func a() throws -> A? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("a") {
@@ -1949,9 +1937,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> B? {
+                public func b() throws -> B? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("b") {
@@ -1968,9 +1955,8 @@ struct SwiftCodeGenTests {
                 ///     | 'c'? 'e'
                 ///     ;
                 /// ```
-                @memoized("c")
                 @inlinable
-                public func __c() throws -> C? {
+                public func c() throws -> C? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -1990,9 +1976,8 @@ struct SwiftCodeGenTests {
                 ///     | b+ cBind=c 'd' { (b: b, cBind: cBind) }
                 ///     ;
                 /// ```
-                @memoized("_start__group_")
                 @inlinable
-                public func ___start__group_() throws -> ([B], C)? {
+                public func _start__group_() throws -> ([B], C)? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2036,9 +2021,8 @@ struct SwiftCodeGenTests {
                 ///     | a (b+ cBind=c 'd' | b=e cBind=c)
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2058,9 +2042,8 @@ struct SwiftCodeGenTests {
                 ///     | 'a'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> A? {
+                public func a() throws -> A? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("a") {
@@ -2077,9 +2060,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> B? {
+                public func b() throws -> B? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("b") {
@@ -2096,9 +2078,8 @@ struct SwiftCodeGenTests {
                 ///     | 'c'? 'e'
                 ///     ;
                 /// ```
-                @memoized("c")
                 @inlinable
-                public func __c() throws -> C? {
+                public func c() throws -> C? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2119,9 +2100,8 @@ struct SwiftCodeGenTests {
                 ///     | b=e cBind=c { cBind }
                 ///     ;
                 /// ```
-                @memoized("_start__group_")
                 @inlinable
-                public func ___start__group_() throws -> C? {
+                public func _start__group_() throws -> C? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2174,9 +2154,8 @@ struct SwiftCodeGenTests {
                 ///     | a (b c)+
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2198,9 +2177,8 @@ struct SwiftCodeGenTests {
                 ///     | 'a'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> A? {
+                public func a() throws -> A? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("a") {
@@ -2217,9 +2195,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> B? {
+                public func b() throws -> B? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("b") {
@@ -2236,9 +2213,8 @@ struct SwiftCodeGenTests {
                 ///     | 'c'? 'e'
                 ///     ;
                 /// ```
-                @memoized("c")
                 @inlinable
-                public func __c() throws -> C? {
+                public func c() throws -> C? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2258,9 +2234,8 @@ struct SwiftCodeGenTests {
                 ///     | b c { (b: b, c: c) }
                 ///     ;
                 /// ```
-                @memoized("_start__group_")
                 @inlinable
-                public func ___start__group_() throws -> (B, C)? {
+                public func _start__group_() throws -> (B, C)? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2301,9 +2276,8 @@ struct SwiftCodeGenTests {
                 ///     | a (((b+ cBind=c 'd')?)?)?
                 ///     ;
                 /// ```
-                @memoized("start")
                 @inlinable
-                public func __start() throws -> Node? {
+                public func start() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2323,9 +2297,8 @@ struct SwiftCodeGenTests {
                 ///     | 'a'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> A? {
+                public func a() throws -> A? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("a") {
@@ -2342,9 +2315,8 @@ struct SwiftCodeGenTests {
                 ///     | 'b'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> B? {
+                public func b() throws -> B? {
                     let _mark: Mark = self.mark()
 
                     if let _: Token = try self.expect("b") {
@@ -2361,9 +2333,8 @@ struct SwiftCodeGenTests {
                 ///     | 'c'? 'e'
                 ///     ;
                 /// ```
-                @memoized("c")
                 @inlinable
-                public func __c() throws -> C? {
+                public func c() throws -> C? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2383,9 +2354,8 @@ struct SwiftCodeGenTests {
                 ///     | ((b+ cBind=c 'd')?)? { (b: b, cBind: cBind) }
                 ///     ;
                 /// ```
-                @memoized("_start__group_")
                 @inlinable
-                public func ___start__group_() throws -> ([B]??, C??)? {
+                public func _start__group_() throws -> ([B]??, C??)? {
                     let _mark: Mark = self.mark()
 
                     if case let (b, cBind) = self.shuffleTuple(try self.__start__group___group_()) {
@@ -2402,9 +2372,8 @@ struct SwiftCodeGenTests {
                 ///     | (b+ cBind=c 'd')? { (b: b, cBind: cBind) }
                 ///     ;
                 /// ```
-                @memoized("__start__group___group_")
                 @inlinable
-                public func ____start__group___group_() throws -> ([B]?, C?)? {
+                public func __start__group___group_() throws -> ([B]?, C?)? {
                     let _mark: Mark = self.mark()
 
                     if case let (b, cBind) = self.shuffleTuple(try self.___start__group___group___group_()) {
@@ -2421,9 +2390,8 @@ struct SwiftCodeGenTests {
                 ///     | b+ cBind=c 'd' { (b: b, cBind: cBind) }
                 ///     ;
                 /// ```
-                @memoized("___start__group___group___group_")
                 @inlinable
-                public func _____start__group___group___group_() throws -> ([B], C)? {
+                public func ___start__group___group___group_() throws -> ([B], C)? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2466,9 +2434,8 @@ struct SwiftCodeGenTests {
                 ///     | b d
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     var _cut: CutFlag = CutFlag()
@@ -2625,9 +2592,8 @@ struct SwiftCodeGenTests {
                 ///     | [b '\' c]
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if case let (b, c) = self.shuffleTuple(try self._a__group_()) {
@@ -2644,9 +2610,8 @@ struct SwiftCodeGenTests {
                 ///     | b '\' c { (b: b, c: c) }
                 ///     ;
                 /// ```
-                @memoized("_a__group_")
                 @inlinable
-                public func ___a__group_() throws -> (Node, Node)? {
+                public func _a__group_() throws -> (Node, Node)? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2693,9 +2658,8 @@ struct SwiftCodeGenTests {
                 ///     | name=['+' nameInner='\' '-' { nameInner }]
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if case let name = try self._a__group_() {
@@ -2712,9 +2676,8 @@ struct SwiftCodeGenTests {
                 ///     | '+' nameInner='\' '-' { nameInner }
                 ///     ;
                 /// ```
-                @memoized("_a__group_")
                 @inlinable
-                public func ___a__group_() throws -> Token? {
+                public func _a__group_() throws -> Token? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2761,9 +2724,8 @@ struct SwiftCodeGenTests {
                 ///     | [b '\' c][SomeType]
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if case let (b, c): SomeType = self.shuffleTuple(try self._a__group_()) {
@@ -2780,9 +2742,8 @@ struct SwiftCodeGenTests {
                 ///     | b '\' c { (b: b, c: c) }
                 ///     ;
                 /// ```
-                @memoized("_a__group_")
                 @inlinable
-                public func ___a__group_() throws -> (Node, Node)? {
+                public func _a__group_() throws -> (Node, Node)? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2837,9 +2798,8 @@ struct SwiftCodeGenTests {
                 ///     | ([b '\' c][SomeType])*[SomeOtherType]
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Node? {
+                public func a() throws -> Node? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -2860,9 +2820,8 @@ struct SwiftCodeGenTests {
                 ///     | (b '\' c)?[SomeType] { (b: b, c: c) }
                 ///     ;
                 /// ```
-                @memoized("_a__group_")
                 @inlinable
-                public func ___a__group_() throws -> (SomeType, SomeType)? {
+                public func _a__group_() throws -> (SomeType, SomeType)? {
                     let _mark: Mark = self.mark()
 
                     if case let (b, c): SomeType = self.shuffleTuple(try self.__a__group___group_()) {
@@ -2879,9 +2838,8 @@ struct SwiftCodeGenTests {
                 ///     | b '\' c { (b: b, c: c) }
                 ///     ;
                 /// ```
-                @memoized("__a__group___group_")
                 @inlinable
-                public func ____a__group___group_() throws -> (Node, Node)? {
+                public func __a__group___group_() throws -> (Node, Node)? {
                     let _mark: Mark = self.mark()
 
                     if

@@ -214,6 +214,63 @@ struct NodeTypeMacroTests {
     }
 
     @Test
+    func nodeTypeMacro_optionalArrayType() {
+        assertMacroExpansion("""
+            @NodeType<BaseNode>
+            class Node: BaseNode {
+                @NodeProperty
+                private var _maybeArrayNode: [SubNode]?
+            }
+            """,
+            expandedSource: #"""
+            class Node: BaseNode {
+                @NodeProperty
+                private var _maybeArrayNode: [SubNode]?
+
+                /// Synthesized with `NodeTypeMacro`.
+                var maybeArrayNode: [SubNode]? {
+                    get {
+                        _maybeArrayNode
+                    }
+                    set {
+                        _maybeArrayNode?.forEach({
+                            $0.parent = nil
+                        })
+                        _maybeArrayNode = newValue
+                        _maybeArrayNode?.forEach({
+                            $0.parent = self
+                        })
+                    }
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                init(maybeArrayNode: [SubNode]?) {
+                    self._maybeArrayNode = maybeArrayNode
+
+                    super.init()
+
+                    self._maybeArrayNode?.forEach({
+                        $0.parent = self
+                    })
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                override func forEachChild<E>(_ closure: (Node) throws(E) -> Void) throws(E) {
+                    try maybeArrayNode.forEachNode(closure)
+                }
+
+                /// Synthesized with `NodeTypeMacro`.
+                func deepCopy() -> Node {
+                    return Node(maybeArrayNode: maybeArrayNode?.map({
+                    $0.deepCopy()
+                            }))
+                }
+            }
+            """#,
+            macros: testMacros)
+    }
+
+    @Test
     func nodeTypeMacro_mixed_simpleType_arrayType() {
         assertMacroExpansion("""
             @NodeType<BaseNode>

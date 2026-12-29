@@ -14,9 +14,8 @@ extension Parser {
     ///     | a
     ///     ;
     /// ```
-    @memoized("start")
     @inlinable
-    public func __start() throws -> Node? {
+    public func start() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if let a = try self.a() {
@@ -33,9 +32,8 @@ extension Parser {
     ///     | (b d)*< c
     ///     ;
     /// ```
-    @memoized("a")
     @inlinable
-    public func __a() throws -> Node? {
+    public func a() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (_?, c?) = self.shuffleTuple(try self._a_nsr()) {
@@ -74,9 +72,8 @@ extension Parser {
     ///     | d='d'+
     ///     ;
     /// ```
-    @memoized("c")
     @inlinable
-    public func __c() throws -> [TokenType]? {
+    public func c() throws -> [TokenType]? {
         let _mark: Mark = self.mark()
 
         if
@@ -97,9 +94,8 @@ extension Parser {
     ///     | d='d'
     ///     ;
     /// ```
-    @memoized("d")
     @inlinable
-    public func __d() throws -> TokenType? {
+    public func d() throws -> TokenType? {
         let _mark: Mark = self.mark()
 
         if let d = try self.expect("d") {
@@ -116,9 +112,8 @@ extension Parser {
     ///     | (b d)*> c
     ///     ;
     /// ```
-    @memoized("e")
     @inlinable
-    public func __e() throws -> Node? {
+    public func e() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (_?, c?) = self.shuffleTuple(try self._e_nsr()) {
@@ -135,9 +130,8 @@ extension Parser {
     ///     | (b d)*< c
     ///     ;
     /// ```
-    @memoized("_a_nsr")
     @inlinable
-    public func ___a_nsr() throws -> ([(Node, TokenType)], [TokenType])? {
+    public func _a_nsr() throws -> ([(Node, TokenType)], [TokenType])? {
         let _mark: Mark = self.mark()
 
         var _current: [(b: Node, d: TokenType)] = []
@@ -169,9 +163,8 @@ extension Parser {
     ///     | (b d)*> c
     ///     ;
     /// ```
-    @memoized("_e_nsr")
     @inlinable
-    public func ___e_nsr() throws -> ([(Node, TokenType)], [TokenType])? {
+    public func _e_nsr() throws -> ([(Node, TokenType)], [TokenType])? {
         let _mark: Mark = self.mark()
 
         // Start by fetching as many productions as possible
@@ -212,9 +205,8 @@ extension Parser {
     ///     | b d { (b: b, d: d) }
     ///     ;
     /// ```
-    @memoized("__a_nsr__group_")
     @inlinable
-    public func ____a_nsr__group_() throws -> (Node, TokenType)? {
+    public func __a_nsr__group_() throws -> (Node, TokenType)? {
         let _mark: Mark = self.mark()
 
         if

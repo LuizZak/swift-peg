@@ -14,9 +14,8 @@ extension Parser {
     ///     | a
     ///     ;
     /// ```
-    @memoized("start")
     @inlinable
-    public func __start() throws -> Node? {
+    public func start() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if let a = try self.a() {
@@ -33,9 +32,8 @@ extension Parser {
     ///     | b+< c*> d
     ///     ;
     /// ```
-    @memoized("a")
     @inlinable
-    public func __a() throws -> Node? {
+    public func a() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (b?, c?, d?) = self.shuffleTuple(try self._a_nsr()) {
@@ -52,9 +50,8 @@ extension Parser {
     ///     | B
     ///     ;
     /// ```
-    @memoized("b")
     @inlinable
-    public func __b() throws -> TokenType? {
+    public func b() throws -> TokenType? {
         let _mark: Mark = self.mark()
 
         if let b = try self.B() {
@@ -71,9 +68,8 @@ extension Parser {
     ///     | C
     ///     ;
     /// ```
-    @memoized("c")
     @inlinable
-    public func __c() throws -> TokenType? {
+    public func c() throws -> TokenType? {
         let _mark: Mark = self.mark()
 
         if let c = try self.C() {
@@ -90,9 +86,8 @@ extension Parser {
     ///     | D
     ///     ;
     /// ```
-    @memoized("d")
     @inlinable
-    public func __d() throws -> TokenType? {
+    public func d() throws -> TokenType? {
         let _mark: Mark = self.mark()
 
         if let d = try self.D() {
@@ -109,9 +104,8 @@ extension Parser {
     ///     | b+< c*> d
     ///     ;
     /// ```
-    @memoized("_a_nsr")
     @inlinable
-    public func ___a_nsr() throws -> ([TokenType], [TokenType], TokenType)? {
+    public func _a_nsr() throws -> ([TokenType], [TokenType], TokenType)? {
         let _mark: Mark = self.mark()
 
         var _current: [TokenType] = []
@@ -138,9 +132,8 @@ extension Parser {
     ///     | c*> d
     ///     ;
     /// ```
-    @memoized("__a_nsr_nsr")
     @inlinable
-    public func ____a_nsr_nsr() throws -> ([TokenType], TokenType)? {
+    public func __a_nsr_nsr() throws -> ([TokenType], TokenType)? {
         let _mark: Mark = self.mark()
 
         // Start by fetching as many productions as possible

@@ -47,10 +47,10 @@ struct GrammarParserTests {
         assertEqual(
             error,
             Sut.SyntaxError.unexpectedEof(
-                #"Unexpected end-of-stream but expected: "@", "IDENTIFIER", or "of""#,
+                #"Unexpected end-of-stream but expected: "@", "IDENTIFIER", "[", or "of""#,
                 .init(index: 3),
                 location: "3",
-                expected: [.at, .identifier, .of]
+                expected: [.at, .identifier, .leftSquare, .of]
             )
         )
     }
@@ -140,6 +140,105 @@ struct GrammarParserTests {
         let result = try assertUnwrap(sut.rule())
 
         assertEqual(result.alts.count, 2)
+    }
+
+    @Test
+    func rule_attributes() throws {
+        let stubTokenizer = stubTestTokenizer([
+            "[", "@", "attribute", "]",
+            "ruleA", ":", "'a'", ";",
+        ])
+        let sut = makeSut(stubTokenizer)
+
+        let result = try assertUnwrap(sut.rule())
+        let attributes = try assertUnwrap(result.attributes)
+
+        assertEqual(attributes.attributes.count, 1)
+    }
+
+    @Test
+    func ruleAttribute_emptyArguments() throws {
+        let stubTokenizer = stubTestTokenizer([
+            "@", "attribute", "(", ")",
+        ])
+        let sut = makeSut(stubTokenizer)
+
+        let result = try assertUnwrap(sut.ruleAttribute())
+        let arguments = try assertUnwrap(result.arguments?.arguments)
+
+        assertEqual(arguments.count, 0)
+    }
+
+    @Test
+    func ruleAttribute_unlabeledArgument() throws {
+        let stubTokenizer = stubTestTokenizer([
+            "@", "attribute", "(", "arg", ")",
+        ])
+        let sut = makeSut(stubTokenizer)
+
+        let result = try assertUnwrap(sut.ruleAttribute())
+        let arguments = try assertUnwrap(result.arguments?.arguments)
+
+        assertEqual(arguments.count, 1)
+        try assertEqual(arguments.first?.attributeValue.value, .identifier(parseToken("arg")))
+        assertNil(arguments.first?.label)
+    }
+
+    @Test
+    func ruleAttribute_labeledArgument() throws {
+        let stubTokenizer = stubTestTokenizer([
+            "@", "attribute", "(", "label", ":", "arg", ")",
+        ])
+        let sut = makeSut(stubTokenizer)
+
+        let result = try assertUnwrap(sut.ruleAttribute())
+        let arguments = try assertUnwrap(result.arguments?.arguments)
+
+        assertEqual(arguments.count, 1)
+        try assertEqual(arguments.first?.label, parseToken("label"))
+        try assertEqual(arguments.first?.attributeValue.value, .identifier(parseToken("arg")))
+    }
+
+    @Test
+    func ruleAttribute_stringArgument() throws {
+        let stubTokenizer = stubTestTokenizer([
+            "@", "attribute", "(", #""arg""#, ")",
+        ])
+        let sut = makeSut(stubTokenizer)
+
+        let result = try assertUnwrap(sut.ruleAttribute())
+        let arguments = try assertUnwrap(result.arguments?.arguments)
+
+        assertEqual(arguments.count, 1)
+        try assertEqual(arguments.first?.attributeValue.value, .string(parseStringToken(#""arg""#)))
+    }
+
+    @Test
+    func ruleAttribute_integerArgument() throws {
+        let stubTokenizer = stubTestTokenizer([
+            "@", "attribute", "(", "12", ")",
+        ])
+        let sut = makeSut(stubTokenizer)
+
+        let result = try assertUnwrap(sut.ruleAttribute())
+        let arguments = try assertUnwrap(result.arguments?.arguments)
+
+        assertEqual(arguments.count, 1)
+        assertEqual(arguments.first?.attributeValue.value, .integer(12))
+    }
+
+    @Test
+    func ruleAttribute_negativeIntegerArgument() throws {
+        let stubTokenizer = stubTestTokenizer([
+            "@", "attribute", "(", "-", "12", ")",
+        ])
+        let sut = makeSut(stubTokenizer)
+
+        let result = try assertUnwrap(sut.ruleAttribute())
+        let arguments = try assertUnwrap(result.arguments?.arguments)
+
+        assertEqual(arguments.count, 1)
+        assertEqual(arguments.first?.attributeValue.value, .integer(-12))
     }
 
     @Test
@@ -306,6 +405,17 @@ struct GrammarParserTests {
 
 private func makeSut<Raw: RawTokenizerType>(_ tokenizer: Raw) -> GrammarParser<Raw> {
     return GrammarParser(raw: tokenizer)
+}
+
+private func parseToken<StringType>(_ string: StringType, sourceLocation: SourceLocation = #_sourceLocation) throws -> SwiftPEGGrammar.Token where StringType: StringProtocol, StringType.SubSequence == Substring {
+    var stream = StringStream(source: string)
+
+    return try #require(SwiftPEGGrammar.Token.from(stream: &stream), sourceLocation: sourceLocation)
+}
+
+private func parseStringToken(_ string: String) throws -> SwiftPEGGrammar.GrammarString {
+    let token = try parseToken(string)
+    return try SwiftPEGGrammar.GrammarString.fromStringToken(token, 0)
 }
 
 private func stubTestTokenizer(_ tokens: [GrammarParserToken]) -> TestGrammarTokenizer {

@@ -723,12 +723,14 @@ class NodeTypeMacroImplementation {
             case simple(TypeSyntax)
             case array(TypeSyntax, element: TypeSyntax)
             case optional(TypeSyntax, wrapped: TypeSyntax)
+            case optionalArray(TypeSyntax, wrapped: TypeSyntax, element: TypeSyntax)
 
             var isArray: Bool {
                 switch self {
                 case .array:
                     return true
-                case .simple, .optional:
+
+                case .simple, .optional, .optionalArray:
                     return false
                 }
             }
@@ -737,7 +739,8 @@ class NodeTypeMacroImplementation {
                 switch self {
                 case .optional:
                     return true
-                case .simple, .array:
+
+                case .simple, .array, .optionalArray:
                     return false
                 }
             }
@@ -746,9 +749,14 @@ class NodeTypeMacroImplementation {
                 switch self {
                 case .simple(let type):
                     return type
+
                 case .array(let type, _):
                     return type
+
                 case .optional(let type, _):
+                    return type
+
+                case .optionalArray(let type, _, _):
                     return type
                 }
             }
@@ -763,14 +771,23 @@ class NodeTypeMacroImplementation {
                 switch self {
                 case .simple:
                     return "\(symbol).\(member) = \(expr)"
+
                 case .array:
                     return """
                         \(symbol).forEach({
                             $0.\(member) = \(expr)
                         })
                         """
+
                 case .optional:
                     return "\(symbol)?.\(member) = \(expr)"
+
+                case .optionalArray:
+                    return """
+                        \(symbol)?.forEach({
+                            $0.\(member) = \(expr)
+                        })
+                        """
                 }
             }
 
@@ -784,38 +801,62 @@ class NodeTypeMacroImplementation {
                 switch self {
                 case .simple:
                     return "\(symbol).\(member)"
+
                 case .array:
                     return """
                         \(symbol).map({
                             $0.\(member)
                         })
                         """
+
                 case .optional:
                     return "\(symbol)?.\(member)"
+
+                case .optionalArray:
+                    return """
+                        \(symbol)?.map({
+                            $0.\(member)
+                        })
+                        """
                 }
             }
 
             static func fromType(_ type: TypeSyntax) -> Self {
-                // Array type
                 if let arraySugar = type.as(ArrayTypeSyntax.self) {
                     return .array(type, element: arraySugar.element)
                 } else if
                     let identifierType = type.as(IdentifierTypeSyntax.self),
                     let element = identifierType.ext_genericParameter1Exact(name: "Array")
                 {
+                    // Array type
                     return .array(type, element: element)
-                }
-                // Optional type
-                else if let optionalSugar = type.as(OptionalTypeSyntax.self) {
-                    return .optional(type, wrapped: optionalSugar.wrappedType)
+                } else if let optionalSugar = type.as(OptionalTypeSyntax.self) {
+                    // Optional type
+                    return _inspectOptional(type, optionalSugar.wrappedType)
                 } else if
                     let identifierType = type.as(IdentifierTypeSyntax.self),
                     let wrapped = identifierType.ext_genericParameter1Exact(name: "Optional")
                 {
-                    return .optional(type, wrapped: wrapped)
+                    // Optional type
+                    return _inspectOptional(type, wrapped)
                 } else {
+                    // Regular type
                     return .simple(type)
                 }
+            }
+
+            private static func _inspectOptional(_ type: TypeSyntax, _ wrapped: TypeSyntax) -> Self {
+                if let arraySugar = wrapped.as(ArrayTypeSyntax.self) {
+                    return .optionalArray(type, wrapped: wrapped, element: arraySugar.element)
+                }
+                if
+                    let identifierType = type.as(IdentifierTypeSyntax.self),
+                    let element = identifierType.ext_genericParameter1Exact(name: "Array")
+                {
+                    return .optionalArray(type, wrapped: wrapped, element: element)
+                }
+
+                return .optional(type, wrapped: wrapped)
             }
         }
     }

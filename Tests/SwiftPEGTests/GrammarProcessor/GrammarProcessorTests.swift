@@ -405,6 +405,43 @@ struct GrammarProcessorTests {
             Alternatives have repeated label c @ line 9 column 17 defined before @ line 9 column 8 in rule SwiftPEG.SwiftPEGGrammar.RuleName @ line 9 column 1
             """)
     }
+
+    @Test
+    func diagnoseMemoizedInLeftRecursiveLeadRule() throws {
+        let grammarString = """
+        @token A ; @token B ;
+        start: a ;
+        [@memoized]
+        a: a B | B ;
+        """
+        let grammar = try parseGrammar(grammarString)
+        let sut = makeSut()
+
+        _ = try sut.process(grammar)
+
+        assertEqual(sut.test_diagnosticMessages(), """
+            @memoized: Left-recursive lead rules are always memoized, attribute is redundant in rule 'a' @ line 3 column 1
+            """)
+    }
+
+    @Test
+    func diagnoseMemoizedInLeftRecursiveRule() throws {
+        let grammarString = """
+        @token A ; @token B ; @token C ;
+        start: a ;
+        a: c B | B ;
+        [@memoized]
+        c: a? C ;
+        """
+        let grammar = try parseGrammar(grammarString)
+        let sut = makeSut()
+
+        _ = try sut.process(grammar)
+
+        assertEqual(sut.test_diagnosticMessages(), """
+            @memoized: Rules that are part of left-recursive trees other than the lead recursive rule are never memoized, attribute will be ignored in rule 'c' @ line 4 column 1
+            """)
+    }
 }
 
 // MARK: - Test internals

@@ -129,6 +129,7 @@ public class GrammarProcessor {
 
         diagnoseRedundantCuts(in: grammar)
         diagnoseNonStandardRepetitions(in: grammar)
+        diagnoseMemoizedAttributes(in: grammar)
 
         let internalGrammar = InternalGrammar.Grammar.from(grammar)
 
@@ -444,6 +445,15 @@ public class GrammarProcessor {
         walker.walk(grammar)
     }
 
+    func diagnoseMemoizedAttributes(in grammar: SwiftPEGGrammar.Grammar) {
+        let visitor = MemoizedAttributeVisitor()
+
+        let walker = NodeWalker(visitor: visitor)
+        walker.walk(grammar)
+
+        diagnostics.append(contentsOf: visitor.diagnostics)
+    }
+
     /// Gets all @token meta-properties in the grammar.
     func tokenMetaProperties(in grammar: SwiftPEGGrammar.Grammar) -> [SwiftPEGGrammar.Meta] {
         metaPropertyManager.propertiesValidating(knownProperty: tokenProp).map(\.node)
@@ -649,6 +659,9 @@ public class GrammarProcessor {
         /// A cut was found in the last alt, which is redundant.
         case cutItemInLastAlt(SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.Cut)
 
+        /// A memoized attribute warning.
+        case memoizedAttribute(SwiftPEGGrammar.Rule, SwiftPEGGrammar.RuleAttribute, String)
+
         // MARK: - Tokens file diagnostics
 
         /// A token definition specifies a literal range that cannot be fulfilled.
@@ -736,6 +749,11 @@ public class GrammarProcessor {
             case .cutItemInLastAlt(let rule, _, _):
                 return """
                     Cut within last alt in rule '\(rule.ruleName)' is redundant: Cuts triggered here don't skip any alt.
+                    """
+
+            case .memoizedAttribute(let rule, _, let message):
+                return """
+                    @memoized: \(message) in rule '\(rule.ruleName)' @ \(rule.location)
                     """
 
             case .invalidLiteralRange(let token, let start, let end):
@@ -902,6 +920,43 @@ private extension GrammarProcessor {
         }
     }
 
+    /// Visitor used to diagnose repeated alternative labels in grammars.
+    final class AltLabelVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.AltLabel) -> Void
+        typealias VisitError = Never
+
+        var currentRule: SwiftPEGGrammar.Rule?
+        var callback: Callback
+
+        init(_ callback: @escaping Callback) {
+            self.callback = callback
+        }
+
+        func willVisit(_ node: Node) {
+            if let rule = node as? SwiftPEGGrammar.Rule {
+                currentRule = rule
+            }
+        }
+
+        func visit(_ node: SwiftPEGGrammar.Alt) -> NodeVisitChildrenResult {
+            guard let currentRule else {
+                return .visitChildren
+            }
+
+            if let altLabel = node.altLabel {
+                callback(currentRule, node, altLabel)
+            }
+
+            return .visitChildren
+        }
+
+        func didVisit(_ node: Node) {
+            if node === currentRule {
+                currentRule = nil
+            }
+        }
+    }
+
     /// Visitor used to diagnose cuts in last alt of rules.
     final class RedundantCutVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
         typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.Cut) -> Void
@@ -975,38 +1030,45 @@ private extension GrammarProcessor {
         }
     }
 
-    /// Visitor used to diagnose repeated alternative labels in grammars.
-    final class AltLabelVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
-        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.AltLabel) -> Void
+    final class MemoizedAttributeVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
         typealias VisitError = Never
 
         var currentRule: SwiftPEGGrammar.Rule?
-        var callback: Callback
-
-        init(_ callback: @escaping Callback) {
-            self.callback = callback
-        }
+        var diagnostics: [GrammarProcessorDiagnostic] = []
 
         func willVisit(_ node: Node) {
-            if let rule = node as? SwiftPEGGrammar.Rule {
-                currentRule = rule
+            if let node = node as? SwiftPEGGrammar.Rule {
+                currentRule = node
             }
         }
 
-        func visit(_ node: SwiftPEGGrammar.Alt) -> NodeVisitChildrenResult {
+        func visit(_ node: SwiftPEGGrammar.RuleAttribute) -> NodeVisitChildrenResult {
             guard let currentRule else {
-                return .visitChildren
+                return .skipChildren
+            }
+            guard node.name.description == "memoized" else {
+                return .skipChildren
             }
 
-            if let altLabel = node.altLabel {
-                callback(currentRule, node, altLabel)
+            if currentRule.isLeftRecursiveLead {
+                diagnostics.append(
+                    .memoizedAttribute(currentRule, node, """
+                    Left-recursive lead rules are always memoized, attribute is redundant
+                    """)
+                )
+            } else if currentRule.isLeftRecursive {
+                diagnostics.append(
+                    .memoizedAttribute(currentRule, node, """
+                    Rules that are part of left-recursive trees other than the lead recursive rule are never memoized, attribute will be ignored
+                    """)
+                )
             }
 
-            return .visitChildren
+            return .skipChildren
         }
 
         func didVisit(_ node: Node) {
-            if node === currentRule {
+            if currentRule === node {
                 currentRule = nil
             }
         }

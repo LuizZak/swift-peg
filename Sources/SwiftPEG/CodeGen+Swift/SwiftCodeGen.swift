@@ -178,23 +178,27 @@ public class SwiftCodeGen {
         return emitter.finishBuffer(addTrailingNewline: true)
     }
 
-    private func memoizationMode(for rule: InternalGrammar.Rule) -> MemoizationMode {
-        return
-            if rule.isLeftRecursiveLeader {
-                .memoizedLeftRecursive
-            } else if !rule.isLeftRecursive {
-                .memoized
-            } else {
-                .none
-            }
-    }
-
-    private func memoizationMode(for production: RemainingProduction) -> MemoizationMode {
+    func memoizationMode(for production: RemainingProduction) -> MemoizationMode {
         switch production {
         case .rule(let rule):
             return memoizationMode(for: rule)
+
         case .auxiliary(_, let info), .nonStandardRepetition(let info, _):
             return info.memoizationMode
+        }
+    }
+
+    func memoizationMode(for rule: InternalGrammar.Rule) -> MemoizationMode {
+        if rule.isLeftRecursiveLeader {
+            return .memoizedLeftRecursive
+        } else if rule.isLeftRecursive {
+            return .none
+        } else {
+            if rule.hasAttribute(named: "memoized") {
+                return .memoized
+            } else {
+                return .none
+            }
         }
     }
 
@@ -388,6 +392,9 @@ public class SwiftCodeGen {
     struct AuxiliaryRuleInformation: Sendable {
         typealias ReturnElement = (label: String?, type: CommonAbstract.SwiftType)
 
+        /// List of associated attributes.
+        var attributes: [InternalGrammar.RuleAttribute] = []
+
         /// The auxiliary rule's name.
         var name: String
 
@@ -400,12 +407,12 @@ public class SwiftCodeGen {
 
         /// Returns `true` if `self` and `other` are equal except for their names.
         func isEquivalent(to other: Self) -> Bool {
-            self.bindings.elementsEqual(other.bindings, by: ==) && self.memoizationMode == other.memoizationMode
+            attributes == other.attributes && self.bindings.elementsEqual(other.bindings, by: ==) && self.memoizationMode == other.memoizationMode
         }
     }
 
     /// The mode of memoization for a generated method.
-    enum MemoizationMode: Equatable, Sendable, BitwiseCopyable {
+    enum MemoizationMode: Equatable, Sendable {
         /// No memoization.
         case none
 
@@ -441,6 +448,20 @@ public class SwiftCodeGen {
             RepetitionInfo
         )
 
+        /// List of associated attributes to this production.
+        var attributes: [InternalGrammar.RuleAttribute] {
+            switch self {
+            case .rule(let rule):
+                return rule.attributes
+
+            case .auxiliary(let rule, _):
+                return rule.attributes
+
+            case .nonStandardRepetition(let info, _):
+                return info.attributes
+            }
+        }
+
         /// Returns a non-deduplicated identifier that can be used to refer to
         /// this production's method.
         ///
@@ -454,6 +475,7 @@ public class SwiftCodeGen {
                 switch self {
                 case .rule(let rule), .auxiliary(let rule, _):
                     return rule.name
+
                 case .nonStandardRepetition(let ruleInfo, _):
                     return ruleInfo.name
                 }
@@ -463,10 +485,12 @@ public class SwiftCodeGen {
                 case .rule(var rule):
                     rule.name = newValue
                     self = .rule(rule)
+
                 case .auxiliary(var rule, var info):
                     rule.name = newValue
                     info.name = newValue
                     self = .auxiliary(rule, info)
+
                 case .nonStandardRepetition(var ruleInfo, let repInfo):
                     ruleInfo.name = newValue
                     self = .nonStandardRepetition(ruleInfo, repInfo)
@@ -483,6 +507,7 @@ public class SwiftCodeGen {
             switch self {
             case .rule(let rule), .auxiliary(let rule, _):
                 return rule.type
+
             case .nonStandardRepetition(let ruleInfo, _):
                 return ruleInfo.bindings.be_asTupleType()
             }
@@ -615,7 +640,7 @@ extension SwiftCodeGen {
         )
 
         let ruleName = enqueueAuxiliaryRule(
-            .init(name: name, type: type, alts: alts),
+            .init(attributes: production.attributes, name: name, type: type, alts: alts),
             info
         )
 
@@ -660,6 +685,7 @@ extension SwiftCodeGen {
 
         let memoization = memoizationMode(for: production)
         var information = AuxiliaryRuleInformation(
+            attributes: production.attributes,
             name: name,
             bindings: bindings,
             memoizationMode: memoization == .memoizedLeftRecursive ? .none : memoization
@@ -965,6 +991,11 @@ extension InternalGrammar.Rule {
     /// attached to is not the last item of an alternative.
     var hasNonStandardRepetition: Bool {
         alts.contains(where: \.hasNonStandardRepetition)
+    }
+
+    /// Returns `true` if this rule contains an attribute with a given name.
+    func hasAttribute(named name: String) -> Bool {
+        return attributes.contains(where: { $0.name == name })
     }
 }
 

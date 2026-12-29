@@ -69,6 +69,17 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
         )
     }
 
+    /// Unconditionally throws a syntax error with a given description.
+    ///
+    /// Can be used in parsers to throw errors during parsing when invalid data
+    /// is detected.
+    ///
+    /// Optionally skips skippable tokens before pinning the syntax error to the
+    /// next non-skippable available token.
+    open func throwSyntaxError<T>(_ description: String, skipSkippable: Bool = true) throws(SyntaxError) -> T {
+        throw syntaxError(description, skipSkippable: skipSkippable)
+    }
+
     /// Creates a syntax error that can be thrown during parsing by code actions.
     ///
     /// Optionally skips skippable tokens before pinning the syntax error to the

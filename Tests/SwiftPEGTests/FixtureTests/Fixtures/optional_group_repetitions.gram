@@ -24,9 +24,8 @@ extension Parser {
     ///     | f
     ///     ;
     /// ```
-    @memoized("start")
     @inlinable
-    public func __start() throws -> Node? {
+    public func start() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if let a = try self.a() {
@@ -73,9 +72,8 @@ extension Parser {
     ///     | (A? AA)+
     ///     ;
     /// ```
-    @memoized("a")
     @inlinable
-    public func __a() throws -> Node? {
+    public func a() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if
@@ -96,9 +94,8 @@ extension Parser {
     ///     | (B? BB)*
     ///     ;
     /// ```
-    @memoized("b")
     @inlinable
-    public func __b() throws -> Node? {
+    public func b() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if
@@ -119,9 +116,8 @@ extension Parser {
     ///     | (C? CC)+> CCC
     ///     ;
     /// ```
-    @memoized("c")
     @inlinable
-    public func __c() throws -> Node? {
+    public func c() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (_?, ccc?) = self.shuffleTuple(try self._c_nsr()) {
@@ -138,9 +134,8 @@ extension Parser {
     ///     | (D? DD)+< DDD
     ///     ;
     /// ```
-    @memoized("d")
     @inlinable
-    public func __d() throws -> Node? {
+    public func d() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (_?, ddd?) = self.shuffleTuple(try self._d_nsr()) {
@@ -157,9 +152,8 @@ extension Parser {
     ///     | (E? EE)*> EEE
     ///     ;
     /// ```
-    @memoized("e")
     @inlinable
-    public func __e() throws -> Node? {
+    public func e() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (_?, eee?) = self.shuffleTuple(try self._e_nsr()) {
@@ -176,9 +170,8 @@ extension Parser {
     ///     | (F? FF)*< FFF
     ///     ;
     /// ```
-    @memoized("f")
     @inlinable
-    public func __f() throws -> Node? {
+    public func f() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (_?, fff?) = self.shuffleTuple(try self._f_nsr()) {
@@ -195,9 +188,8 @@ extension Parser {
     ///     | A? AA { (a: a, aa: aa) }
     ///     ;
     /// ```
-    @memoized("_a__group_")
     @inlinable
-    public func ___a__group_() throws -> (Token?, Token)? {
+    public func _a__group_() throws -> (Token?, Token)? {
         let _mark: Mark = self.mark()
 
         if
@@ -217,9 +209,8 @@ extension Parser {
     ///     | B? BB { (b: b, bb: bb) }
     ///     ;
     /// ```
-    @memoized("_b__group_")
     @inlinable
-    public func ___b__group_() throws -> (Token?, Token)? {
+    public func _b__group_() throws -> (Token?, Token)? {
         let _mark: Mark = self.mark()
 
         if
@@ -239,9 +230,8 @@ extension Parser {
     ///     | (C? CC)+> CCC
     ///     ;
     /// ```
-    @memoized("_c_nsr")
     @inlinable
-    public func ___c_nsr() throws -> ([(Token?, Token)], Token)? {
+    public func _c_nsr() throws -> ([(Token?, Token)], Token)? {
         let _mark: Mark = self.mark()
 
         // Start by fetching as many productions as possible
@@ -280,9 +270,8 @@ extension Parser {
     ///     | (D? DD)+< DDD
     ///     ;
     /// ```
-    @memoized("_d_nsr")
     @inlinable
-    public func ___d_nsr() throws -> ([(Token?, Token)], Token)? {
+    public func _d_nsr() throws -> ([(Token?, Token)], Token)? {
         let _mark: Mark = self.mark()
 
         var _current: [(d: Token?, dd: Token)] = []
@@ -309,9 +298,8 @@ extension Parser {
     ///     | (E? EE)*> EEE
     ///     ;
     /// ```
-    @memoized("_e_nsr")
     @inlinable
-    public func ___e_nsr() throws -> ([(Token?, Token)], Token)? {
+    public func _e_nsr() throws -> ([(Token?, Token)], Token)? {
         let _mark: Mark = self.mark()
 
         // Start by fetching as many productions as possible
@@ -352,9 +340,8 @@ extension Parser {
     ///     | (F? FF)*< FFF
     ///     ;
     /// ```
-    @memoized("_f_nsr")
     @inlinable
-    public func ___f_nsr() throws -> ([(Token?, Token)], Token)? {
+    public func _f_nsr() throws -> ([(Token?, Token)], Token)? {
         let _mark: Mark = self.mark()
 
         var _current: [(f: Token?, ff: Token)] = []
@@ -386,9 +373,8 @@ extension Parser {
     ///     | C? CC { (c: c, cc: cc) }
     ///     ;
     /// ```
-    @memoized("__c_nsr__group_")
     @inlinable
-    public func ____c_nsr__group_() throws -> (Token?, Token)? {
+    public func __c_nsr__group_() throws -> (Token?, Token)? {
         let _mark: Mark = self.mark()
 
         if
@@ -408,9 +394,8 @@ extension Parser {
     ///     | D? DD { (d: d, dd: dd) }
     ///     ;
     /// ```
-    @memoized("__d_nsr__group_")
     @inlinable
-    public func ____d_nsr__group_() throws -> (Token?, Token)? {
+    public func __d_nsr__group_() throws -> (Token?, Token)? {
         let _mark: Mark = self.mark()
 
         if
@@ -430,9 +415,8 @@ extension Parser {
     ///     | E? EE { (e: e, ee: ee) }
     ///     ;
     /// ```
-    @memoized("__e_nsr__group_")
     @inlinable
-    public func ____e_nsr__group_() throws -> (Token?, Token)? {
+    public func __e_nsr__group_() throws -> (Token?, Token)? {
         let _mark: Mark = self.mark()
 
         if
@@ -452,9 +436,8 @@ extension Parser {
     ///     | F? FF { (f: f, ff: ff) }
     ///     ;
     /// ```
-    @memoized("__f_nsr__group_")
     @inlinable
-    public func ____f_nsr__group_() throws -> (Token?, Token)? {
+    public func __f_nsr__group_() throws -> (Token?, Token)? {
         let _mark: Mark = self.mark()
 
         if

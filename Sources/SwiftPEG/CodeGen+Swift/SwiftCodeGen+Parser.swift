@@ -208,6 +208,7 @@ extension SwiftCodeGen {
         let memoizationMode = memoizationMode(for: production)
 
         let attributes = generateRuleMethodAttributes(
+            attributes: rule.attributes,
             memoization: memoizationMode,
             memoizedName: name,
             settings: settings
@@ -327,6 +328,7 @@ extension SwiftCodeGen {
         // @inlinable
         // @specialized
         let attributes = generateRuleMethodAttributes(
+            attributes: info.attributes,
             memoization: info.memoizationMode,
             memoizedName: ruleName,
             settings: settings
@@ -513,6 +515,7 @@ extension SwiftCodeGen {
     /// [@specialized(where RawTokenizer == <<RawTokenizerName>>)]
     /// ```
     fileprivate func generateRuleMethodAttributes(
+        attributes: [InternalGrammar.RuleAttribute],
         memoization: MemoizationMode,
         memoizedName: String,
         settings: ParserGenSettings
@@ -522,12 +525,14 @@ extension SwiftCodeGen {
         switch memoization {
         case .none:
             break
+
         case .memoized:
             result.append(
                 .init(name: "memoized", arguments: [
                     .unlabeled(.constant(.string(memoizedName)))
                 ])
             )
+
         case .memoizedLeftRecursive:
             result.append(
                 .init(name: "memoizedLeftRecursive", arguments: [
@@ -1057,27 +1062,6 @@ extension SwiftCodeGen {
     private func failReturnExpression(for type: CommonAbstract.SwiftType?) -> Expression {
         return .constant(.nil)
     }
-
-    private func memoizationMode(for production: RemainingProduction) -> MemoizationMode {
-        switch production {
-        case .rule(let rule):
-            return memoizationMode(for: rule)
-
-        case .auxiliary(_, let info), .nonStandardRepetition(let info, _):
-            return info.memoizationMode
-        }
-    }
-
-    private func memoizationMode(for rule: InternalGrammar.Rule) -> MemoizationMode {
-        return
-            if rule.isLeftRecursiveLeader {
-                .memoizedLeftRecursive
-            } else if !rule.isLeftRecursive {
-                .memoized
-            } else {
-                .none
-            }
-    }
 }
 
 
@@ -1168,7 +1152,7 @@ fileprivate extension SwiftCodeGen {
 
 fileprivate extension SwiftCodeGen {
     /// Returns the appropriate handling of an identifier that may be a token
-    /// identifier
+    /// identifier.
     ///
     /// If the identifier matches a known token definition with explicit
     /// 'tokenCodeReference', returns `self.expect(<tokenCodeReference>)`, otherwise returns
@@ -1417,5 +1401,12 @@ internal extension CommonAbstract.SwiftType {
         case .nested(let base, let identifier):
             return .nested(base.scg_removingTupleLabels(), identifier)
         }
+    }
+}
+
+internal extension Sequence where Element == InternalGrammar.RuleAttribute {
+    /// Returns whether any of the attributes in this sequence has a given name.
+    func hasAttribute(named name: String) -> Bool {
+        contains(where: { $0.name == name })
     }
 }

@@ -128,7 +128,7 @@ public enum CommonAbstract {
     /// ```
     @GenerateCaseChecks
     public indirect enum SwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
-        /// A Swift tuple type
+        /// A Swift tuple type.
         ///
         /// `'(' swiftTypeList? ')'`
         case tuple([TupleTypeElement])
@@ -282,7 +282,7 @@ public enum CommonAbstract {
             }
         }
 
-        /// Convenience initializer for creating labeled/unlabeled tuple elements
+        /// Convenience initializer for creating labeled/unlabeled tuple elements.
         public init(label: String?, _ type: SwiftType) {
             if let label {
                 self = .labeled(label: label, type)
@@ -327,7 +327,7 @@ public enum CommonAbstract {
     /// ```
     /// genericSwiftArgumentType:
     ///     | swiftType
-    ///     | MINUS? DIGITS
+    ///     | integer
     ///     ;
     /// ```
     public enum GenericArgumentSwiftType: Hashable, CustomStringConvertible, ExpressibleByStringLiteral, Sendable {
@@ -338,7 +338,7 @@ public enum CommonAbstract {
 
         /// An integer expression generic argument type.
         ///
-        /// `MINUS? DIGITS`
+        /// `integer`
         case integer(Int)
 
         public var description: String {
@@ -368,7 +368,7 @@ public enum CommonAbstract {
 
 extension CommonAbstract {
     /// Specifies the mode for a repetition ('*'/'+') that is present in the middle
-    /// of an alternative..
+    /// of an alternative.
     public enum RepetitionMode: Sendable, BitwiseCopyable {
         /// Repeats as long as the production succeeds, without giving up on tokens.
         case standard
@@ -1078,7 +1078,7 @@ extension CommonAbstract {
         @generateGetter(accessLevel: "public")
         case literal(DualString)
 
-        /// identifier
+        /// `identifier`
         case identifier(String)
 
         /// `'.'`

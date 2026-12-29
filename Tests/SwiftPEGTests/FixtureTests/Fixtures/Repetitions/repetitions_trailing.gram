@@ -14,9 +14,8 @@ extension Parser {
     ///     | a
     ///     ;
     /// ```
-    @memoized("start")
     @inlinable
-    public func __start() throws -> Node? {
+    public func start() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if let a = try self.a() {
@@ -34,9 +33,8 @@ extension Parser {
     ///     | b+> d 'c'?
     ///     ;
     /// ```
-    @memoized("a")
     @inlinable
-    public func __a() throws -> Node? {
+    public func a() throws -> Node? {
         let _mark: Mark = self.mark()
 
         if case let (b?, c?) = self.shuffleTuple(try self._a_nsr()) {
@@ -59,9 +57,8 @@ extension Parser {
     ///     | b+< c 'd'
     ///     ;
     /// ```
-    @memoized("_a_nsr")
     @inlinable
-    public func ___a_nsr() throws -> ([Token], Token)? {
+    public func _a_nsr() throws -> ([Token], Token)? {
         let _mark: Mark = self.mark()
 
         var _current: [Token] = []
@@ -91,9 +88,8 @@ extension Parser {
     ///     | b+> d 'c'?
     ///     ;
     /// ```
-    @memoized("_a_nsr1")
     @inlinable
-    public func ___a_nsr1() throws -> ([Token], Token)? {
+    public func _a_nsr1() throws -> ([Token], Token)? {
         let _mark: Mark = self.mark()
 
         // Start by fetching as many productions as possible

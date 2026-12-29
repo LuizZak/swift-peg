@@ -29,7 +29,7 @@ extension GrammarProcessor {
     func computeLeftRecursive(
         in grammar: SwiftPEGGrammar.Grammar,
         _ graph: StringDirectedGraph,
-        _ rules: [String : SwiftPEGGrammar.Rule]
+        _ rules: [String: SwiftPEGGrammar.Rule]
     ) throws {
         printIfVerbose("Computing left-recursion...")
 
@@ -57,7 +57,16 @@ extension GrammarProcessor {
                     }
                 }
 
-                if let first = leaders.first {
+                let leadersSorted = leaders.sorted(by: {
+                    switch (rules[$0], rules[$1]) {
+                    case (let lhs?, let rhs?):
+                        return lhs.ruleName < rhs.ruleName
+                    default:
+                        return false
+                    }
+                })
+
+                if let first = leadersSorted.first {
                     guard let rule = rules[first] else { continue }
 
                     rule.isLeftRecursiveLead = true

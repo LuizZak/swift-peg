@@ -104,9 +104,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | '+'
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Producer.AProduction? {
+                public func a() throws -> Producer.AProduction? {
                     let _mark: Mark = self.mark()
 
                     if let _ = try self.expect(.ADD) {
@@ -124,9 +123,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | '-'
                 ///     ;
                 /// ```
-                @memoized("b")
                 @inlinable
-                public func __b() throws -> Producer.BProduction? {
+                public func b() throws -> Producer.BProduction? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -153,9 +151,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | a b a
                 ///     ;
                 /// ```
-                @memoized("aAndB")
                 @inlinable
-                public func __aAndB() throws -> Producer.AAndBProduction? {
+                public func aAndB() throws -> Producer.AAndBProduction? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -242,9 +239,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | in
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Producer.AProduction? {
+                public func a() throws -> Producer.AProduction? {
                     let _mark: Mark = self.mark()
 
                     if let `inout` = try self.`inout`() {
@@ -311,9 +307,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | (ADD+)?
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Producer.AProduction? {
+                public func a() throws -> Producer.AProduction? {
                     let _mark: Mark = self.mark()
 
                     if case let add = try self._a__group_() {
@@ -330,9 +325,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | ADD+ { add }
                 ///     ;
                 /// ```
-                @memoized("_a__group_")
                 @inlinable
-                public func ___a__group_() throws -> [Token]? {
+                public func _a__group_() throws -> [Token]? {
                     let _mark: Mark = self.mark()
 
                     if
@@ -412,9 +406,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | (ADD+)?
                 ///     ;
                 /// ```
-                @memoized("a")
                 @inlinable
-                public func __a() throws -> Producer.AProduction? {
+                public func a() throws -> Producer.AProduction? {
                     let _mark: Mark = self.mark()
 
                     if case let add = try self._a__group_() {
@@ -431,9 +424,8 @@ struct SwiftCodeGen_ProducerProtocolTests {
                 ///     | ADD+ { add }
                 ///     ;
                 /// ```
-                @memoized("_a__group_")
                 @inlinable
-                public func ___a__group_() throws -> [Token]? {
+                public func _a__group_() throws -> [Token]? {
                     let _mark: Mark = self.mark()
 
                     if
