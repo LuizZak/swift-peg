@@ -101,10 +101,10 @@ public enum CommonAbstract {
     ///     | '[' DIGITS OF ~ swiftType ']'
     ///     | '[' ~ swiftType ']'
     ///     | swiftType '?'
-    ///     | swiftType '.' IDENTIFIER '<' swiftTypeList '>'
-    ///     | swiftType '.' IDENTIFIER
-    ///     | IDENTIFIER '<' swiftTypeList '>'
-    ///     | IDENTIFIER
+    ///     | swiftType '.' identifier '<' swiftTypeList '>'
+    ///     | swiftType '.' identifier
+    ///     | identifier '<' swiftTypeList '>'
+    ///     | identifier
     ///     ;
     /// ```
     ///
@@ -122,7 +122,7 @@ public enum CommonAbstract {
     ///     | ','.swiftTupleTypeElement+
     ///     ;
     /// swiftTupleTypeElement:
-    ///     | label=IDENTIFIER ':' swiftType
+    ///     | label=identifier ':' swiftType
     ///     | swiftType
     ///     ;
     /// ```
@@ -156,14 +156,14 @@ public enum CommonAbstract {
         /// A Swift nested type, with an identifier at its trail.
         ///
         /// ```
-        /// swiftType '.' IDENTIFIER '<' swiftTypeList '>'
-        /// swiftType '.' IDENTIFIER`
+        /// swiftType '.' identifier '<' swiftTypeList '>'
+        /// swiftType '.' identifier`
         /// ```
         case nested(Self, IdentifierSwiftType)
 
         /// A nominal Swift type.
         ///
-        /// `IDENTIFIER`
+        /// `identifier`
         case nominal(IdentifierSwiftType)
 
         public var description: String {
@@ -226,7 +226,7 @@ public enum CommonAbstract {
     ///     | ','.swiftTupleTypeElement+
     ///     ;
     /// swiftTupleTypeElement:
-    ///     | label=IDENTIFIER ':' swiftType
+    ///     | label=identifier ':' swiftType
     ///     | swiftType
     ///     ;
     /// ```
