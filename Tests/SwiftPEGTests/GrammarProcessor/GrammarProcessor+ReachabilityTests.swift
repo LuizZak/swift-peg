@@ -225,7 +225,7 @@ private func makeNamedItem(atom: SwiftPEGGrammar.Atom) -> SwiftPEGGrammar.NamedI
     )
 }
 
-private func makeIdent(_ ident: String) -> SwiftPEGGrammar.Token {
+private func makeIdent(_ ident: String) -> SwiftPEGGrammar.RawToken {
     .identifier(Substring(ident))
 }
 

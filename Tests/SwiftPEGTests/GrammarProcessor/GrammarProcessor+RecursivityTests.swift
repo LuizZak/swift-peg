@@ -132,6 +132,6 @@ private func makeItem(_ ident: String, identity: SwiftPEGGrammar.IdentAtom.Ident
     )
 }
 
-private func makeIdent(_ ident: String) -> SwiftPEGGrammar.Token {
+private func makeIdent(_ ident: String) -> SwiftPEGGrammar.RawToken {
     .identifier(Substring(ident))
 }

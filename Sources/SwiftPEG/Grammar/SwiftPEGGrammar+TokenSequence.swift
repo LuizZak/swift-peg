@@ -21,15 +21,15 @@ extension SwiftPEGGrammar {
             .init(pieces: pieces + segments.flatMap(\.pieces))
         }
 
-        public static func from(_ token: SwiftPEGGrammar.Token) -> Self {
+        public static func from(_ token: RawToken) -> Self {
             .init(pieces: [.token(String(token.string))])
         }
 
-        public static func from(_ string: SwiftPEGGrammar.GrammarString) -> Self {
+        public static func from(_ string: GrammarString) -> Self {
             .init(pieces: [.string(string)])
         }
 
-        public static func from(_ token: SwiftPEG.Token<GrammarParserToken>) -> Self {
+        public static func from(_ token: Token<RawToken>) -> Self {
             .from(token.rawToken)
         }
 

@@ -44,7 +44,7 @@ extension SwiftPEGGrammar {
         /// terminators surrounding the string are not recognized, or if the
         /// string contains unrecognized escape sequences.
         public static func fromStringToken(
-            _ token: SwiftPEGGrammar.Token,
+            _ token: SwiftPEGGrammar.RawToken,
             _ location: FileSourceLocation
         ) throws -> Self {
             guard token.kind == .string else {
@@ -160,7 +160,7 @@ extension SwiftPEGGrammar {
         }
 
         public static func fromStringToken(
-            _ token: SwiftPEG.Token<GrammarParserToken>
+            _ token: Token<RawToken>
         ) throws -> Self {
             try .fromStringToken(token.rawToken, token.location)
         }

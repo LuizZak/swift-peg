@@ -117,7 +117,7 @@ private func makeLocation(line: Int, column: Int) -> FileSourceLocation {
 
 private func assertTokens(
     _ sut: inout GrammarRawTokenizer,
-    _ tokens: [SwiftPEGGrammar.Token],
+    _ tokens: [SwiftPEGGrammar.RawToken],
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
     for (i, expected) in tokens.enumerated() {
@@ -144,7 +144,7 @@ private func assertTokens(
 
 private func assertTokensAndLocations(
     _ sut: inout GrammarRawTokenizer,
-    _ values: [(SwiftPEGGrammar.Token, FileSourceLocation)],
+    _ values: [(SwiftPEGGrammar.RawToken, FileSourceLocation)],
     sourceLocation: SourceLocation = #_sourceLocation
 ) throws {
     for (i, expected) in values.enumerated() {

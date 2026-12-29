@@ -516,7 +516,7 @@ private func makeAtom(ident: String, identity: SwiftPEGGrammar.IdentAtom.Identit
     SwiftPEGGrammar.IdentAtom(identifier: makeIdent(ident), parameters: nil, identity: identity)
 }
 
-private func makeIdent(_ ident: String) -> SwiftPEGGrammar.Token {
+private func makeIdent(_ ident: String) -> SwiftPEGGrammar.RawToken {
     .identifier(Substring(ident))
 }
 

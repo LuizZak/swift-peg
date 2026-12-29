@@ -302,6 +302,6 @@ private func makeAtom(group: [SwiftPEGGrammar.Alt]) -> SwiftPEGGrammar.Atom {
     SwiftPEGGrammar.GroupAtom(alts: group)
 }
 
-private func makeIdent(_ ident: String) -> SwiftPEGGrammar.Token {
+private func makeIdent(_ ident: String) -> SwiftPEGGrammar.RawToken {
     .identifier(Substring(ident))
 }

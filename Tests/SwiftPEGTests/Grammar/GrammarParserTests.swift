@@ -98,8 +98,8 @@ struct GrammarParserTests {
 
     @Test
     func grammar_largeGrammar_returnsGrammar() throws {
-        var tokens: [SwiftPEGGrammar.Token] = []
-        let tokensToCopy: [SwiftPEGGrammar.Token] = [
+        var tokens: [SwiftPEGGrammar.RawToken] = []
+        let tokensToCopy: [SwiftPEGGrammar.RawToken] = [
             "ruleA", ":",
                 "|", "'a'",
                 "|", "'b'",

@@ -49,13 +49,13 @@ struct SwiftPEGGrammar_StringTests {
 // MARK: - Test internals
 
 private func makeSut(
-    fromStringToken token: SwiftPEGGrammar.Token
+    fromStringToken token: SwiftPEGGrammar.RawToken
 ) throws -> SwiftPEGGrammar.GrammarString {
     try .fromStringToken(token, .invalid)
 }
 
 private func makeStringToken(
     _ string: some StringProtocol
-) -> SwiftPEGGrammar.Token {
+) -> SwiftPEGGrammar.RawToken {
     .string(Substring(string))
 }

@@ -2,7 +2,7 @@
 public enum SwiftPEGGrammar {}
 
 extension SwiftPEGGrammar {
-    public typealias Token = GrammarParserToken
+    public typealias RawToken = GrammarParserToken
 
     /// Base class for grammar nodes.
     public class GrammarNode: Node {
@@ -48,7 +48,7 @@ extension SwiftPEGGrammar {
     public final class Meta: GrammarNode {
         /// The name of this meta-property.
         @NodeRequired
-        public var name: Token
+        public var name: RawToken
 
         /// The values associated with this meta-property.
         @NodeProperty
@@ -58,7 +58,7 @@ extension SwiftPEGGrammar {
             "@\(name.string) \(values.map(\.shortDebugDescription).joined(separator: " "))"
         }
 
-        public init(name: Token, value: MetaValue?) {
+        public init(name: RawToken, value: MetaValue?) {
             self._values = value.map { [$0] } ?? []
             self.name = name
 
@@ -101,7 +101,7 @@ extension SwiftPEGGrammar {
     public final class MetaIdentifierValue: MetaValue {
         /// The associated identifier value.
         @NodeRequired
-        public var identifier: Token
+        public var identifier: RawToken
 
         public override var shortDebugDescription: String { String(identifier.string) }
 
@@ -229,7 +229,7 @@ extension SwiftPEGGrammar {
     public final class RuleName: GrammarNode {
         /// The rule's name.
         @NodeRequired
-        public var name: Token
+        public var name: RawToken
 
         /// A type name directly associated with this rule.
         @NodeRequired
@@ -271,7 +271,7 @@ extension SwiftPEGGrammar {
     public final class RuleParameter: GrammarNode {
         /// The name associated with this parameter.
         @NodeRequired
-        public var name: Token
+        public var name: RawToken
 
         /// The type associated with this parameter.
         @NodeRequired
@@ -358,7 +358,7 @@ extension SwiftPEGGrammar {
     public final class AltLabel: GrammarNode {
         /// The identifier associated with this alt label.
         @NodeRequired
-        public var name: Token
+        public var name: RawToken
     }
 
     /// An item, or segment of an alt, for which a name can be attributed.
@@ -376,7 +376,7 @@ extension SwiftPEGGrammar {
     public final class NamedItem: GrammarNode {
         /// An optional name associated with this item.
         @NodeRequired
-        public var name: Token?
+        public var name: RawToken?
 
         /// Item associated with this named item.
         @NodeProperty
@@ -938,7 +938,7 @@ extension SwiftPEGGrammar {
     public final class IdentAtom: Atom {
         /// The identifier associated with this atom.
         @NodeRequired
-        public var identifier: Token
+        public var identifier: RawToken
 
         /// An optional list of arguments associated with this atom.
         @NodeProperty
@@ -1019,7 +1019,7 @@ extension SwiftPEGGrammar {
     public final class AtomParameter: GrammarNode {
         /// The label associated with this atom parameter.
         @NodeRequired
-        public var label: Token
+        public var label: RawToken
 
         /// The action associated with this atom parameter.
         @NodeProperty
@@ -1084,7 +1084,7 @@ extension SwiftPEGGrammar {
     public final class ActionAttribute: GrammarNode {
         /// The name of this attribute.
         @NodeRequired
-        public var name: Token
+        public var name: RawToken
 
         /// Accepts a given grammar-node visitor into this node.
         public override func accept<Visitor>(_ visitor: Visitor) throws(Visitor.VisitError) -> Visitor.VisitResult where Visitor: GrammarNodeVisitorType {
@@ -1125,7 +1125,7 @@ extension SwiftPEGGrammar {
     public final class TokenDefinition: TokenFileDeclaration {
         /// The identifier for the token.
         @NodeRequired
-        public var name: Token
+        public var name: RawToken
 
         @NodeRequired
         public var isFragment: Bool
@@ -1153,7 +1153,7 @@ extension SwiftPEGGrammar {
     @GeneratedNodeType<Node>(overrideDeepCopyType: "TokenFileDeclaration")
     public final class TokenChannelDeclaration: TokenFileDeclaration {
         @NodeRequired
-        public var name: Token?
+        public var name: RawToken?
 
         @NodeProperty
         var _target: TokenChannelTarget?
@@ -1170,7 +1170,7 @@ extension SwiftPEGGrammar {
     @GeneratedNodeType<Node>
     public final class TokenChannelTarget: GrammarNode {
         @NodeRequired
-        public var identifier: Token
+        public var identifier: RawToken
     }
 
     /// Protocol for visiting Grammar node types.

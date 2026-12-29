@@ -47,7 +47,7 @@ private func makeAction(
 }
 
 private func makeTokenSequence(
-    _ tokens: [SwiftPEGGrammar.Token]
+    _ tokens: [SwiftPEGGrammar.RawToken]
 ) -> SwiftPEGGrammar.TokenSequence {
     .from(tokens.map(SwiftPEGGrammar.TokenSequence.from))
 }

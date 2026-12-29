@@ -780,7 +780,7 @@ private func makeRule(name: String, _ alts: [SwiftPEGGrammar.Alt]) -> SwiftPEGGr
     )
 }
 
-private func makeIdent(_ ident: String) -> SwiftPEGGrammar.Token {
+private func makeIdent(_ ident: String) -> SwiftPEGGrammar.RawToken {
     .identifier(Substring(ident))
 }
 
