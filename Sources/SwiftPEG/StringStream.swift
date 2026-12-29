@@ -87,7 +87,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func peek() -> StringType.Element {
-        return source[index]
+        source[index]
     }
 
     /// Performs an unchecked peek at the current character offset + `offset` in
@@ -118,7 +118,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNext(character: StringType.Element) -> Bool {
-        return !isEof && peek() == character
+        !isEof && peek() == character
     }
 
     /// Checks that the next characters in the stream match `match`.
@@ -127,7 +127,7 @@ public struct StringStream<StringType: StringProtocol> {
     /// `false`.
     @inlinable
     public func isNext<S: StringProtocol>(_ match: S) -> Bool {
-        return source[index...].hasPrefix(match)
+        source[index...].hasPrefix(match)
     }
 
     /// Checks that the next character in the stream is within a given range.
@@ -135,7 +135,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNextInRange(_ range: Range<StringType.Element>) -> Bool {
-        return range.contains(peek())
+        range.contains(peek())
     }
 
     /// Checks that the next character in the stream is within a given range.
@@ -143,7 +143,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNextInRange(_ range: ClosedRange<StringType.Element>) -> Bool {
-        return range.contains(peek())
+        range.contains(peek())
     }
 
     /// Checks that the next character in the stream matches a given predicate.
@@ -153,7 +153,7 @@ public struct StringStream<StringType: StringProtocol> {
     @specialized(where StringType == String)
     @specialized(where StringType == Substring)
     public func isNext(where predicate: (StringType.Element) -> Bool) -> Bool {
-        return !isEof && predicate(peek())
+        !isEof && predicate(peek())
     }
 
     /// Checks that the next character in the stream is `character`, and if it
