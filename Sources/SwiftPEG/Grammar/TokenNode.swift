@@ -1,5 +1,5 @@
 /// A terminal Token node.
-@available(*, deprecated, message: "Use Tokenizer<RawTokenizer>.Token instead")
+@available(*, deprecated, message: "Use Token<RawToken> instead")
 open class TokenNode<RawTokenizer>: Node where RawTokenizer: RawTokenizerType {
     public typealias RawToken = RawTokenizer.RawToken
     public typealias Location = RawTokenizer.Location
@@ -25,7 +25,7 @@ open class TokenNode<RawTokenizer>: Node where RawTokenizer: RawTokenizerType {
         self.location = token.location
     }
 
-    public init(_ token: Tokenizer<RawTokenizer>.Token) {
+    public init(_ token: Token<RawToken>) {
         self.rawToken = token.rawToken
 
         super.init()

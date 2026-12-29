@@ -4,7 +4,7 @@ open class PEGParser<RawTokenizer: RawTokenizerType> {
     public typealias Mark = Tokenizer<RawTokenizer>.Mark
     public typealias CacheEntry = ParserCache<RawTokenizer>.CacheEntry
     /// Alias for results of parsing methods that query single tokens.
-    public typealias Token = Tokenizer<RawTokenizer>.Token
+    public typealias Token = SwiftPEG.Token<RawToken>
 
     /// The cache associated with this parser.
     public var cache: ParserCache<RawTokenizer> = ParserCache()

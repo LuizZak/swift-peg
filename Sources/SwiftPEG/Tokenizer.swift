@@ -1,5 +1,3 @@
-import Foundation
-
 /// A tokenizer with built-in caching support.
 public class Tokenizer<Raw: RawTokenizerType> {
     public typealias RawToken = Raw.RawToken
@@ -21,7 +19,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
 
     /// Cached tokens to be returned for index-based token requests.
     @usableFromInline
-    internal var cachedTokens: [Token] = []
+    internal var cachedTokens: [Token<RawToken>] = []
 
     /// Index into `_cachedTokens` that tokens are fetched from, currently.
     @usableFromInline
@@ -93,7 +91,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     /// Peeks the next token from the underlying raw stream without advancing the
     /// token index.
     @inlinable
-    public func peekToken() throws(TokenizerError) -> Token? {
+    public func peekToken() throws(TokenizerError) -> Token<RawToken>? {
         _reach = max(_reach, tokenIndex + 1)
 
         // Look into cached tokens
@@ -126,7 +124,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     ///
     /// Returns `nil` to indicate the end of the token stream.
     @inlinable
-    public func next() throws(TokenizerError) -> Token? {
+    public func next() throws(TokenizerError) -> Token<RawToken>? {
         if let next = try peekToken() {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
@@ -142,7 +140,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     ///
     /// Always returns `nil` if the token stream has reached the end.
     @inlinable
-    public func nextIf(_ token: RawToken) throws(TokenizerError) -> Token? {
+    public func nextIf(_ token: RawToken) throws(TokenizerError) -> Token<RawToken>? {
         if let next = try peekToken(), next.rawToken == token {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
@@ -158,7 +156,7 @@ public class Tokenizer<Raw: RawTokenizerType> {
     ///
     /// Always returns `nil` if the token stream has reached the end.
     @inlinable
-    public func nextIf(kind: RawTokenKind) throws(TokenizerError) -> Token? {
+    public func nextIf(kind: RawTokenKind) throws(TokenizerError) -> Token<RawToken>? {
         if let next = try peekToken(), next.rawToken.kind == kind {
             tokenIndex += 1
             _reach = max(_reach, tokenIndex)
@@ -220,25 +218,6 @@ public class Tokenizer<Raw: RawTokenizerType> {
         return oldReach
     }
 
-    /// Type for tokens produced by a tokenizer.
-    ///
-    /// Pairs a raw token and location from the raw tokenizer.
-    public struct Token: Hashable, Sendable {
-        public var rawToken: RawToken
-        public var location: Location
-
-        @inlinable
-        public init(rawToken: RawToken, location: Location) {
-            self.rawToken = rawToken
-            self.location = location
-        }
-
-        @inlinable
-        public init(_ token: (rawToken: RawToken, location: Location)) {
-            self.init(rawToken: token.rawToken, location: token.location)
-        }
-    }
-
     /// A marker created by `Tokenizer.mark()`. Can be used to later restore the
     /// token stream to a previous location.
     public struct Mark: Hashable, Comparable, Sendable, BitwiseCopyable {
@@ -268,13 +247,5 @@ public class Tokenizer<Raw: RawTokenizerType> {
         public static func < (lhs: Mark, rhs: Mark) -> Bool {
             lhs.index < rhs.index
         }
-    }
-}
-
-extension Tokenizer.Token: CustomStringConvertible where Raw.RawToken: CustomStringConvertible {
-    /// Returns `rawToken.description`.
-    @inlinable
-    public var description: String {
-        rawToken.description
     }
 }

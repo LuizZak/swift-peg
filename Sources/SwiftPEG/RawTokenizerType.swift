@@ -5,8 +5,7 @@ public protocol RawTokenizerType {
     /// A type that indicates locations of tokens that are produced by this
     /// tokenizer.
     ///
-    /// Normally used to diagnose parsing errors according to line/column or some
-    /// other locatable, indexable value.
+    /// Normally used to diagnose parsing errors according to line/column.
     typealias Location = FileSourceLocation
 
     /// The token type that this tokenizer produces.

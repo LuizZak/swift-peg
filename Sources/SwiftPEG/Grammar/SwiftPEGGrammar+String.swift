@@ -159,9 +159,9 @@ extension SwiftPEGGrammar {
             return .init(pieces: pieces, quote: quote, location: location)
         }
 
-        public static func fromStringToken<Raw>(
-            _ token: Tokenizer<Raw>.Token
-        ) throws -> Self where Raw.RawToken == SwiftPEGGrammar.Token {
+        public static func fromStringToken(
+            _ token: SwiftPEG.Token<GrammarParserToken>
+        ) throws -> Self {
             try .fromStringToken(token.rawToken, token.location)
         }
 

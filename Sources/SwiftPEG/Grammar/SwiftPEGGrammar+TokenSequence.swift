@@ -29,7 +29,7 @@ extension SwiftPEGGrammar {
             .init(pieces: [.string(string)])
         }
 
-        public static func from<Raw>(_ token: Tokenizer<Raw>.Token) -> Self where Raw.RawToken == SwiftPEGGrammar.Token {
+        public static func from(_ token: SwiftPEG.Token<GrammarParserToken>) -> Self {
             .from(token.rawToken)
         }
 
