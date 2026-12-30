@@ -367,18 +367,80 @@ struct GrammarProcessorTests {
         _ = try sut.process(grammar)
 
         assertEqual(sut.test_diagnosticMessages(), """
-            Maximal repetition 'a+>' @ line 3 column 15 at the end of an alternative will behave as a standard repetition.
-            Minimal repetition 'a+<' @ line 4 column 24 at the end of an alternative will behave as a standard repetition.
-            Maximal repetition 'a+>' @ line 4 column 36 at the end of an alternative will behave as a standard repetition.
-            Minimal repetition 'a*<' @ line 4 column 46 at the end of an alternative will behave as a standard repetition.
-            Maximal repetition 'a*>' @ line 4 column 54 at the end of an alternative will behave as a standard repetition.
-            Minimal repetition 'a+<' @ line 5 column 13 at the end of an alternative will behave as a standard repetition.
-            Minimal repetition 'a+<' @ line 6 column 22 at the end of an alternative will behave as a standard repetition.
-            Maximal repetition 'a+>' @ line 6 column 34 at the end of an alternative will behave as a standard repetition.
-            Minimal repetition 'a*<' @ line 6 column 44 at the end of an alternative will behave as a standard repetition.
-            Maximal repetition 'a*>' @ line 6 column 52 at the end of an alternative will behave as a standard repetition.
-            Maximal repetition 'a*>' @ line 7 column 11 at the end of an alternative will behave as a standard repetition.
-            Minimal repetition 'a*<' @ line 8 column 9 at the end of an alternative will behave as a standard repetition.
+            Maximal repetition 'a+>' in rule 'start' @ line 3 column 15 at the end of an alternative will behave as a standard repetition.
+            Minimal repetition 'a+<' in rule 'start' @ line 4 column 24 at the end of an alternative will behave as a standard repetition.
+            Maximal repetition 'a+>' in rule 'start' @ line 4 column 36 at the end of an alternative will behave as a standard repetition.
+            Minimal repetition 'a*<' in rule 'start' @ line 4 column 46 at the end of an alternative will behave as a standard repetition.
+            Maximal repetition 'a*>' in rule 'start' @ line 4 column 54 at the end of an alternative will behave as a standard repetition.
+            Minimal repetition 'a+<' in rule 'start' @ line 5 column 13 at the end of an alternative will behave as a standard repetition.
+            Minimal repetition 'a+<' in rule 'start' @ line 6 column 22 at the end of an alternative will behave as a standard repetition.
+            Maximal repetition 'a+>' in rule 'start' @ line 6 column 34 at the end of an alternative will behave as a standard repetition.
+            Minimal repetition 'a*<' in rule 'start' @ line 6 column 44 at the end of an alternative will behave as a standard repetition.
+            Maximal repetition 'a*>' in rule 'start' @ line 6 column 52 at the end of an alternative will behave as a standard repetition.
+            Maximal repetition 'a*>' in rule 'start' @ line 7 column 11 at the end of an alternative will behave as a standard repetition.
+            Minimal repetition 'a*<' in rule 'start' @ line 8 column 9 at the end of an alternative will behave as a standard repetition.
+            """)
+    }
+
+    @Test
+    func diagnoseNonStandardRepetitionAsLastNonNullableItem() throws {
+        let grammarString = """
+        @token A ; @token B ; @token C ;
+        start:
+            | e
+            | f
+            | g
+            | h
+            | i
+            | j
+            | k
+            | l
+            | m
+            | n
+            | o
+            | p
+            | q
+            | r
+            ;
+        a: A ;
+        b: B ;
+        c: C ;
+        d: c C ;
+        e: a+> b? c* ;
+        f: a+> (b c d)? ;
+        g: a+> (b+ c d*)? ;
+        h: a+> (b* c? d*)+ ;
+        i: a+< b? c* ;
+        j: a+< (b c d)? ;
+        k: a+< (b+ c d*)? ;
+        l: b a*> b? c* ;
+        m: a*> (b c d)? ;
+        n: a*> (b* c d+)? ;
+        o: a*< b? c* ;
+        p: a*< (b c d)? ;
+        q: a*< (b* c d*)? ;
+        r: a (b*> c? d*) ;
+        """
+        let grammar = try parseGrammar(grammarString)
+        let sut = makeSut()
+
+        _ = try sut.process(grammar)
+
+        assertEqual(sut.test_diagnosticMessages(), """
+            Maximal repetition 'a+>' in rule 'e' @ line 22 column 4 before nullable productions 'b? c*' will always succeed before the remaining productions.
+            Maximal repetition 'a+>' in rule 'f' @ line 23 column 4 before nullable productions '(b c d)?' will always succeed before the remaining productions.
+            Maximal repetition 'a+>' in rule 'g' @ line 24 column 4 before nullable productions '(b+ c d*)?' will always succeed before the remaining productions.
+            Maximal repetition 'a+>' in rule 'h' @ line 25 column 4 before nullable productions '(b* c? d*)+' will always succeed before the remaining productions.
+            Minimal repetition 'a+<' in rule 'i' @ line 26 column 4 before nullable productions 'b? c*' will always succeed before the remaining productions.
+            Minimal repetition 'a+<' in rule 'j' @ line 27 column 4 before nullable productions '(b c d)?' will always succeed before the remaining productions.
+            Minimal repetition 'a+<' in rule 'k' @ line 28 column 4 before nullable productions '(b+ c d*)?' will always succeed before the remaining productions.
+            Maximal repetition 'a*>' in rule 'l' @ line 29 column 6 before nullable productions 'b? c*' will always succeed before the remaining productions.
+            Maximal repetition 'a*>' in rule 'm' @ line 30 column 4 before nullable productions '(b c d)?' will always succeed before the remaining productions.
+            Maximal repetition 'a*>' in rule 'n' @ line 31 column 4 before nullable productions '(b* c d+)?' will always succeed before the remaining productions.
+            Minimal repetition 'a*<' in rule 'o' @ line 32 column 4 before nullable productions 'b? c*' will always succeed before the remaining productions.
+            Minimal repetition 'a*<' in rule 'p' @ line 33 column 4 before nullable productions '(b c d)?' will always succeed before the remaining productions.
+            Minimal repetition 'a*<' in rule 'q' @ line 34 column 4 before nullable productions '(b* c d*)?' will always succeed before the remaining productions.
+            Maximal repetition 'b*>' in rule 'r' @ line 35 column 7 before nullable productions 'c? d*' will always succeed before the remaining productions.
             """)
     }
 
