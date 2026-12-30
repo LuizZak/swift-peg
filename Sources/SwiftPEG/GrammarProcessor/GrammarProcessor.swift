@@ -129,6 +129,7 @@ public class GrammarProcessor {
 
         diagnoseRedundantCuts(in: grammar)
         diagnoseNonStandardRepetitions(in: grammar)
+        diagnoseNonStandardRepetitionAsLastNonNullableItem(in: grammar)
         diagnoseMemoizedAttributes(in: grammar)
 
         let internalGrammar = InternalGrammar.Grammar.from(grammar)
@@ -431,13 +432,28 @@ public class GrammarProcessor {
     }
 
     func diagnoseNonStandardRepetitions(in grammar: SwiftPEGGrammar.Grammar) {
-        let visitor = NonStandardRepetitionVisitor { (rule, item, repetitionMode) in
+        let visitor = NonStandardRepetitionAsLastItemVisitor { (rule, item, repetitionMode) in
             guard repetitionMode != .standard else {
                 return
             }
 
             self.diagnostics.append(
                 .nonStandardRepetitionAsLastItem(rule, item, repetitionMode)
+            )
+        }
+
+        let walker = NodeWalker(visitor: visitor)
+        walker.walk(grammar)
+    }
+
+    func diagnoseNonStandardRepetitionAsLastNonNullableItem(in grammar: SwiftPEGGrammar.Grammar) {
+        let visitor = NonStandardRepetitionAsLastNonNullableItemVisitor { (rule, item, repetitionMode, remainingProductions) in
+            guard repetitionMode != .standard else {
+                return
+            }
+
+            self.diagnostics.append(
+                .nonStandardRepetitionAsLastNonNullableItem(rule, item, repetitionMode, remaining: remainingProductions)
             )
         }
 
@@ -656,6 +672,10 @@ public class GrammarProcessor {
         /// alternative.
         case nonStandardRepetitionAsLastItem(SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode)
 
+        /// A non-standard repetition (`<`/`>`) was found as the last non-nullable
+        /// production of an alternative.
+        case nonStandardRepetitionAsLastNonNullableItem(SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode, remaining: [SwiftPEGGrammar.NamedItem])
+
         /// A cut was found in the last alt, which is redundant.
         case cutItemInLastAlt(SwiftPEGGrammar.Rule, SwiftPEGGrammar.Alt, SwiftPEGGrammar.Cut)
 
@@ -737,13 +757,24 @@ public class GrammarProcessor {
             case .metaPropertyDiagnostic(_, let message):
                 return message
 
-            case .nonStandardRepetitionAsLastItem(_, let item, let mode):
+            case .nonStandardRepetitionAsLastItem(let rule, let item, let mode):
                 let itemInt = InternalGrammar.Item.from(item)
                 let modeString = mode == .minimal ? "Minimal" : "Maximal"
 
                 return """
-                    \(modeString) repetition '\(itemInt)' @ \(item.location) at \
+                    \(modeString) repetition '\(itemInt)' in rule '\(rule.ruleName)' @ \(item.location) at \
                     the end of an alternative will behave as a standard repetition.
+                    """
+
+            case .nonStandardRepetitionAsLastNonNullableItem(let rule, let item, let mode, let remaining):
+                let itemInt = InternalGrammar.Item.from(item)
+                let remaining = remaining.map(InternalGrammar.NamedItem.from(_:))
+                let modeString = mode == .minimal ? "Minimal" : "Maximal"
+
+                return """
+                    \(modeString) repetition '\(itemInt)' in rule '\(rule.ruleName)' @ \(item.location) before \
+                    nullable productions '\(remaining.map(\.description).joined(separator: " "))' \
+                    will always succeed before the remaining productions.
                     """
 
             case .cutItemInLastAlt(let rule, _, _):
@@ -984,7 +1015,7 @@ private extension GrammarProcessor {
 
     /// Visitor used to diagnose non-standard repetitions (`<`/`>`) at the end
     /// of alternatives.
-    final class NonStandardRepetitionVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+    final class NonStandardRepetitionAsLastItemVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
         typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode) -> Void
         typealias VisitError = Never
 
@@ -1027,6 +1058,147 @@ private extension GrammarProcessor {
             if node === currentRule {
                 currentRule = nil
             }
+        }
+    }
+
+    /// Visitor used to diagnose non-standard repetitions (`<`/`>`) as the last
+    /// non-nullable production of an alternative.
+    final class NonStandardRepetitionAsLastNonNullableItemVisitor: SwiftPEGGrammar.GrammarNodeVisitorType {
+        typealias Callback = (SwiftPEGGrammar.Rule, SwiftPEGGrammar.Item, CommonAbstract.RepetitionMode, [SwiftPEGGrammar.NamedItem]) -> Void
+        typealias VisitError = Never
+
+        var currentRule: SwiftPEGGrammar.Rule?
+        var callback: Callback
+
+        init(_ callback: @escaping Callback) {
+            self.callback = callback
+        }
+
+        func willVisit(_ node: Node) {
+            if let rule = node as? SwiftPEGGrammar.Rule {
+                currentRule = rule
+            }
+        }
+
+        func visit(_ node: SwiftPEGGrammar.Alt) -> NodeVisitChildrenResult {
+            guard let currentRule, !node.namedItems.isEmpty else {
+                return .visitChildren
+            }
+
+            var lastNonNullableIndex = node.namedItems.count - 1
+
+            while lastNonNullableIndex > 0 {
+                if _isNonStandardRepetition(node.namedItems[lastNonNullableIndex]) {
+                    break
+                }
+                if !_isNullable(node.namedItems[lastNonNullableIndex]) {
+                    break
+                }
+
+                lastNonNullableIndex -= 1
+            }
+
+            guard lastNonNullableIndex < node.namedItems.count - 1 else {
+                return .visitChildren
+            }
+
+            let lastNonNullableItem = node.namedItems[lastNonNullableIndex].item
+            let remainingProductions = Array(node.namedItems[(lastNonNullableIndex + 1)...])
+
+            switch lastNonNullableItem {
+            case let node as SwiftPEGGrammar.ZeroOrMoreItem:
+                callback(currentRule, node, node.repetitionMode, remainingProductions)
+
+            case let node as SwiftPEGGrammar.OneOrMoreItem:
+                callback(currentRule, node, node.repetitionMode, remainingProductions)
+
+            case let node as SwiftPEGGrammar.GatherItem:
+                callback(currentRule, node, node.repetitionMode, remainingProductions)
+
+            default:
+                break
+            }
+
+            return .visitChildren
+        }
+
+        func didVisit(_ node: Node) {
+            if node === currentRule {
+                currentRule = nil
+            }
+        }
+
+        func _isNonStandardRepetition(_ namedItem: SwiftPEGGrammar.NamedItem) -> Bool {
+            switch namedItem.item {
+            case let node as SwiftPEGGrammar.ZeroOrMoreItem:
+                return node.repetitionMode != .standard
+
+            case let node as SwiftPEGGrammar.OneOrMoreItem:
+                return node.repetitionMode != .standard
+
+            case let node as SwiftPEGGrammar.GatherItem:
+                return node.repetitionMode != .standard
+
+            default:
+                return false
+            }
+        }
+
+        func _isNullable(_ namedItem: SwiftPEGGrammar.NamedItem) -> Bool {
+            if let item = namedItem.item {
+                return _isNullable(item)
+            } else {
+                return true
+            }
+        }
+
+        func _isNullable(_ item: SwiftPEGGrammar.Item) -> Bool {
+            switch item {
+            case is SwiftPEGGrammar.OptionalItem:
+                return true
+
+            case is SwiftPEGGrammar.ZeroOrMoreItem:
+                return true
+
+            case is SwiftPEGGrammar.OptionalItems:
+                return true
+
+            case let node as SwiftPEGGrammar.GatherItem:
+                return _isNullable(node.item)
+
+            case let node as SwiftPEGGrammar.AtomItem:
+                return _isNullable(node.atom)
+
+            case let node as SwiftPEGGrammar.OneOrMoreItem:
+                return _isNullable(node.atom)
+
+            default:
+                return false
+            }
+        }
+
+        func _isNullable(_ atom: SwiftPEGGrammar.Atom) -> Bool {
+            switch atom {
+            case let atom as SwiftPEGGrammar.GroupAtom:
+                return _isNullable(atom.alts)
+
+            default:
+                return false
+            }
+        }
+
+        func _isNullable(_ alts: [SwiftPEGGrammar.Alt]) -> Bool {
+            alts.allSatisfy(_isNullable(_:))
+        }
+
+        func _isNullable(_ alt: SwiftPEGGrammar.Alt) -> Bool {
+            for namedItem in alt.namedItems {
+                if !_isNullable(namedItem) {
+                    return false
+                }
+            }
+
+            return true
         }
     }
 
