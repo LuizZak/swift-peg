@@ -22,7 +22,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", exact: "604.0.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", exact: "1.8.2"),
-        .package(url: "https://github.com/LuizZak/Console.git", exact: "0.15.0"),
+        .package(url: "https://github.com/LuizZak/Console.git", exact: "0.17.0"),
         .package(url: "https://github.com/LuizZak/MiniDigraph.git", exact: "0.10.0"),
         .package(url: "https://github.com/LuizZak/SwiftAST.git", exact: "0.26.0"),
     ],

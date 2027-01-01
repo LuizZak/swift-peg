@@ -1,13 +1,13 @@
 {
-  "originHash" : "931a5076f3ea7093e72400db39ec0d9f76d995cb01b7a09e935db0089d62eb6e",
+  "originHash" : "3b8afa0482b3efdede33b4aa531f12951254ffb38e5c8881039b7f5506a674c9",
   "pins" : [
     {
       "identity" : "console",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LuizZak/Console.git",
       "state" : {
-        "revision" : "9a6ce066b21f470ad02ac93ddcc3fe2b460e14f5",
-        "version" : "0.15.0"
+        "revision" : "ec395ba0afa550ce6395d5a1ebd77ecca98188a4",
+        "version" : "0.17.0"
       }
     },
     {
